@@ -1137,7 +1137,7 @@ table.t th{font-size:13px;color:var(--muted);font-weight:700}
 .fs-x{display:none;position:absolute;z-index:3;top:12px;left:50%;transform:translateX(-50%);border:0;border-radius:999px;padding:9px 16px;font-weight:700;font-size:14px;color:#fff;background:rgba(11,42,58,.82);cursor:pointer;box-shadow:var(--sh)}
 .mapcard.fs{position:fixed;inset:0;z-index:80;height:100%!important;border-radius:0}
 .mapcard.fs .fs-x{display:block}
-#mapHead,#sceneCard{scroll-margin-top:84px}
+#mapHead,#sceneCard{scroll-margin-top:84px}#muRoute{scroll-margin-top:100px}
 .toast{position:absolute;z-index:3;left:50%;bottom:18px;transform:translate(-50%,20px);opacity:0;max-width:min(520px,90%);background:rgba(11,42,58,.9);color:#fff;border-radius:14px;padding:10px 16px;font-size:14.5px;text-align:center;transition:opacity .3s,transform .3s;pointer-events:none}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 @media (max-width:620px){.mapcard{height:72vh}#sceneFrame{height:520px}}
@@ -1910,7 +1910,7 @@ const UI = {
   posterTh:{th:'',en:'Poster text is in Thai.'},
   secSteps:{th:'ชุมชนทำอย่างไร',en:'What the community does'},
   secRes:{th:'ผลที่ได้',en:'Results'},
-  onMap:{th:'ดูบนแผนที่',en:'View on map'},
+  onMap:{th:'ดูบนแผนที่พิพิธภัณฑ์',en:'View on museum map'},
   close:{th:'ปิด',en:'Close'},
   source:{th:'ที่มา',en:'Source'},
   proto:{th:'ต้นแบบ · ยังไม่ใช่แอปจริง',en:'Prototype · not the live app'},
@@ -2713,6 +2713,28 @@ function renderMuseum() {
   observeReveal();
 }
 
+/* หัวข้อความรู้ → จุดบนแผนที่เส้นทางพิพิธภัณฑ์ */
+function muLoc(id) {
+  if (id === 'route') return {s: -1};
+  for (let i = 0; i < MUSEUM_STOPS.length; i++) {
+    const st = MUSEUM_STOPS[i];
+    if (st.topic === id) return {s: i};
+    const j = (st.sub || []).findIndex(x => x.topic === id);
+    if (j >= 0) return {s: i, j};
+  }
+  return null;
+}
+function goMuseum(loc) {
+  if (!loc) return;
+  if (TAB !== 3) selectTab(3);
+  setTimeout(() => {
+    const rt = $('#muRoute'); if (!rt) return;
+    rt.scrollIntoView({behavior: REDUCE ? 'auto' : 'smooth', block: 'start'});
+    if (loc.s < 0) return;
+    const b = loc.j != null ? $(`#muRoute .mu-sli[data-s="${loc.s}"][data-j="${loc.j}"]`) : $(`#muRoute .mu-li[data-s="${loc.s}"]`);
+    setTimeout(() => b && b.click(), REDUCE ? 0 : 500);
+  }, 120);
+}
 let MUM = null, MUMK = [];
 function ensureMuMap() {
   const el = $('#muMapEl');
@@ -2892,10 +2914,10 @@ function openTopic(id, keep, from) {
       <img src="${pSrc}" alt="${esc(L(t.poster.t))}"><span><b>${esc(L(t.poster.t))}</b><small>${esc(L(t.poster.s))}${pThOnly ? ' ' + esc(L(UI.posterTh)) : ''}</small><em>${esc(L(UI.zoomFull))} →</em></span></button></div>` : ''}
     <div class="dr-sec"><h4>${esc(L(UI.secSteps))}</h4><ol class="steps">${t.steps.map(s => `<li>${esc(L(s)).replace(/thaiwater\.net/i, m => `<a href="https://www.thaiwater.net/" target="_blank" rel="noopener">${m}</a>`)}</li>`).join('')}</ol></div>
     ${res}
-    <div class="dr-sec btns">${t.map ? `<button type="button" class="btn" id="goMap">${esc(L(UI.onMap))}</button>` : ''}<button type="button" class="btn ghost" id="drClose2">${esc(L(UI.close))}</button></div>`;
+    <div class="dr-sec btns">${muLoc(id) ? `<button type="button" class="btn" id="goMap">${esc(L(UI.onMap))}</button>` : ''}<button type="button" class="btn ghost" id="drClose2">${esc(L(UI.close))}</button></div>`;
   if (mod && mod.init) mod.init($('#mod'), t);
   if (!keep) body.scrollTop = 0;
-  $('#goMap') && ($('#goMap').onclick = () => { closeTopic(true); selectTab(0, id); });
+  $('#goMap') && ($('#goMap').onclick = () => { closeTopic(true); goMuseum(muLoc(id)); });
   $('#drClose2').onclick = () => closeTopic();
   $$('#drBody .g2').forEach(b => b.onclick = () => openImg(GALLERY_IMG[t.id][+b.dataset.i], L(t.gallery.caps[+b.dataset.i])));
   if ($('#resMapBtn')) $('#resMapBtn').onclick = () => openImg(RES_MAP[t.id].full, L(t.resMap.t));
