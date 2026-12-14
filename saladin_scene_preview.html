@@ -1,0 +1,633 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ศาลาดิน — ตัวอย่างฉากประตูระบายน้ำ</title>
+<style>
+:root{
+  --ink:#0b2a3a; --muted:#46606f; --line:rgba(11,60,90,.12); --bg:#eaf4fa;
+  --accent:#1c86b0; --accent-2:#e0a94f; --left:#1b79ac; --right:#2b8a68; --delta:#f5b942;
+  --ease:cubic-bezier(.32,.72,0,1);
+  --font:"IBM Plex Sans Thai","Noto Sans Thai","Sarabun",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:linear-gradient(180deg,#e4f1f9,#eef7fb);color:var(--ink);font-family:var(--font);line-height:1.5;padding:18px 0 40px}
+.wrap{max-width:1080px;margin:0 auto;padding:0 16px}
+h1{font-size:20px;margin:0 0 4px}
+.sub{color:var(--muted);font-size:13.5px;margin:0 0 14px}
+
+/* ── การ์ดฉาก ── */
+.card{border-radius:24px;overflow:hidden;background:#fff;box-shadow:0 14px 34px -16px rgba(10,60,90,.35),0 2px 6px rgba(10,60,90,.06);border:1px solid rgba(255,255,255,.7)}
+.scene{position:relative;height:clamp(250px,34vw,372px);--sky-1:#8fd0ef;--sky-2:#e4f4fb}
+.scene svg{display:block;width:100%;height:100%}
+/* ชุดสีตามช่วงเวลา (อ้างอิงแนวคิดหน้าแม่นาเรือ ปรับให้เข้ากับ Aqua Glass) */
+.scene.day{
+  --sky-1:color-mix(in srgb,var(--accent) 30%,#fff);--sky-2:color-mix(in srgb,var(--accent) 7%,#fff);
+  --water-1:color-mix(in srgb,var(--accent) 65%,#fff);--water-2:color-mix(in srgb,var(--accent) 100%,#000 18%);
+  --far:#7fb274;--far2:#5c9a62;--leaf:#2f7a45;--trunk:#7a5a3a;--roof:#b4533c;--soil:#8a6a46;
+  --orb:#ffe29a;--orb-glow:rgba(255,214,130,.55);--core:#fbfdfe;--strong:#0b1c27;--muted2:#5a7384;--cloud:#fff;
+}
+.scene.dusk{
+  --sky-1:color-mix(in srgb,#ff8f5e 55%,#3a4a7a);--sky-2:color-mix(in srgb,#ffd7a1 82%,var(--accent));
+  --water-1:color-mix(in srgb,var(--accent) 62%,#ffb98a);--water-2:color-mix(in srgb,var(--accent) 100%,#1a1030 35%);
+  --far:#7a8a62;--far2:#566b52;--leaf:#2b5a42;--trunk:#5a4430;--roof:#8c4a3a;--soil:#6d523a;
+  --orb:#ffc98a;--orb-glow:rgba(255,160,90,.6);--core:#fbf3ea;--strong:#2a1a24;--muted2:#6a5a60;--cloud:#fbe7dc;
+}
+.scene.night{
+  --sky-1:color-mix(in srgb,var(--accent) 36%,#040b12);--sky-2:color-mix(in srgb,var(--accent) 13%,#0a1a26);
+  --water-1:var(--accent);--water-2:color-mix(in srgb,var(--accent) 100%,#000 50%);
+  --far:#1f3b36;--far2:#162e2a;--leaf:#10291f;--trunk:#2a2018;--roof:#3d2420;--soil:#3b2c1e;
+  --orb:#e6eeff;--orb-glow:rgba(190,210,255,.4);--core:#0d1e29;--strong:#eef8fa;--muted2:#a9c0c8;--cloud:#2a3d52;
+}
+.lbl{font-family:var(--font);font-size:15px;font-weight:600;fill:var(--strong);paint-order:stroke;stroke:var(--core);stroke-width:4px;stroke-linejoin:round}
+.lbl.s{font-size:12px;font-weight:500}
+.lbw{font-family:var(--font);font-size:14px;font-weight:600;fill:rgba(255,255,255,.92);paint-order:stroke;stroke:rgba(8,50,80,.35);stroke-width:3px;stroke-linejoin:round;letter-spacing:.2px}
+.tick{font-family:var(--font);font-size:11px;fill:var(--muted2)}
+.bk{font-family:var(--font);font-size:11.5px;font-weight:700;fill:#c0392b;paint-order:stroke;stroke:rgba(255,255,255,.92);stroke-width:3.5px;stroke-linejoin:round}
+.bed{font-family:var(--font);font-size:12px;font-weight:700;fill:#fff3df;paint-order:stroke;stroke:rgba(60,30,10,.45);stroke-width:3px;stroke-linejoin:round}
+.wave-a{animation:waveX 9s linear infinite}
+.wave-b{animation:waveX 14s linear infinite reverse}
+.boat{animation:bob 3.6s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
+.boat.b2{animation-duration:4.4s;animation-delay:-1.3s}.boat.b3{animation-duration:3.1s;animation-delay:-2.1s}
+.pad{animation:bob 5s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 50%}
+.cloud{animation:drift 80s linear infinite}.cloud.c2{animation-duration:120s;animation-delay:-50s}
+.star{fill:#fff;opacity:0}.night .star{animation:twinkle 3s ease-in-out infinite}.dusk .star{opacity:.3}
+.drop{stroke:#cfe6f6;stroke-width:2;stroke-linecap:round;opacity:0}
+.raining .drop{opacity:.7;animation:fall .9s linear infinite}
+.sun-glow{animation:glow 6s ease-in-out infinite}
+.lamp{opacity:0;transition:opacity .6s}.night .lamp,.dusk .lamp{opacity:1}
+.flow{stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-dasharray:6 9;opacity:0;animation:flow .8s linear infinite}
+.flow.on{opacity:.85}.flow.rev{animation-direction:reverse}
+.dlt{stroke:var(--delta);stroke-width:2.4;stroke-linecap:round}
+@keyframes waveX{to{transform:translateX(-200px)}}
+@keyframes bob{50%{transform:translateY(-3px) rotate(1.8deg)}}
+@keyframes drift{from{transform:translateX(-500px)}to{transform:translateX(1700px)}}
+@keyframes fall{from{transform:translateY(-50px)}to{transform:translateY(340px)}}
+@keyframes twinkle{50%{opacity:.9}}
+@keyframes glow{50%{opacity:.7}}
+@keyframes flow{to{stroke-dashoffset:-30}}
+
+/* ── ป้ายลอยบนฉาก ── */
+.pill{position:absolute;display:inline-flex;align-items:center;gap:8px;border-radius:999px;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 6px 18px -8px rgba(10,60,90,.45);font-weight:700;white-space:nowrap}
+.pill.season{left:14px;top:12px;padding:3px 12px;font-size:12.5px;color:#41596a;border:1px solid rgba(11,60,90,.12)}
+.pill.delta{right:14px;top:12px;padding:6px 16px 6px 14px;border:1.5px solid #0a8f8a;color:#0a5f66;flex-wrap:nowrap}
+.pill.delta .k{font-size:12.5px;font-weight:600;color:#2e5566}
+.pill.delta .v{font-size:23px;font-weight:800;color:#0a7a82;font-variant-numeric:tabular-nums;line-height:1}
+.pill.delta .u{font-size:12.5px;margin-left:-4px;color:#2e5566}
+.pill.delta .d{font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;background:#e3f4f2;color:#0a6a72}
+.pill.mock{left:14px;bottom:10px;padding:2px 10px;font-size:11px;font-weight:600;color:#7a4a00;background:rgba(255,244,214,.94);border:1px solid #e8c36a}
+.scene.night .pill.season{background:rgba(20,36,52,.8);color:#d7e6ee;border-color:rgba(255,255,255,.18)}
+
+/* ── แถบย้อนดู ── */
+.dock{display:flex;align-items:center;gap:12px;padding:10px 14px;background:linear-gradient(180deg,#f6fbfd,#eaf4f8);border-top:1px solid var(--line)}
+.play{flex:none;width:42px;height:42px;border-radius:50%;border:0;background:linear-gradient(145deg,#1b8fb8,#0a6a7c);color:#fff;display:grid;place-items:center;cursor:pointer;box-shadow:0 6px 14px -6px rgba(10,90,120,.6);transition:transform .15s}
+.play:hover{transform:scale(1.06)}.play svg{width:20px;height:20px;fill:#fff}
+.dtxt{flex:none;min-width:150px;line-height:1.25}
+.dtxt small{display:block;font-size:11.5px;color:var(--muted)}
+.dtxt b{font-size:14px}
+.track{position:relative;flex:1;min-width:0;height:34px}
+.track svg{position:absolute;inset:0;width:100%;height:100%;border-radius:8px;background:#dfeaf0}
+.track input{position:absolute;inset:-4px 0;width:100%;height:42px;margin:0;opacity:0;cursor:pointer}
+.cursor{position:absolute;top:-3px;bottom:-3px;width:3px;border-radius:2px;background:#0b2a3a;pointer-events:none;box-shadow:0 0 0 2px rgba(255,255,255,.8)}
+.live-btn{flex:none;border:1px solid rgba(11,60,90,.18);background:#fff;border-radius:999px;padding:6px 14px;font:700 13px var(--font);color:#0a6a7c;cursor:pointer}
+.live-btn:hover{background:#eef8fa}
+
+/* ── สรุปตัวเลข ── */
+.readout{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line);border-top:1px solid var(--line)}
+.ro{background:#fff;padding:12px 16px;min-width:0}
+.ro .t{font-size:12.5px;color:var(--muted);display:flex;align-items:center;gap:6px}
+.ro .dot{width:9px;height:9px;border-radius:50%}
+.ro .n{font-size:27px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.15}
+.ro .n small{font-size:13px;font-weight:600;color:var(--muted);margin-left:3px}
+.ro .s{font-size:12.5px;color:var(--muted)}
+.ro.dl .n{color:#0a7a82}
+.cap{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:8px;margin-top:8px;padding-top:8px;border-top:1px dashed var(--line)}
+.cap .cl{grid-column:1/-1;font-size:11.5px;color:var(--muted);margin-bottom:-4px}
+.cap .cb{display:block;height:9px;border-radius:99px;background:#e6eef2;overflow:hidden}
+.cap .cb i{display:block;height:100%;border-radius:99px;background:var(--cc,#16a34a)}
+.cap b{font-size:20px;font-weight:800;color:var(--cc,#16a34a);font-variant-numeric:tabular-nums;line-height:1}.cap b small{font-size:11.5px;font-weight:600;color:var(--muted);margin-left:1px}
+.cap .st{font-size:11px;font-weight:700;color:#fff;background:var(--cc,#16a34a);border-radius:7px;padding:3px 8px;white-space:nowrap}
+.ro.dl .capn{margin-top:8px;padding-top:8px;border-top:1px dashed var(--line);font-size:11.5px;color:var(--muted);line-height:1.5}
+
+/* ── ทดลอง ── */
+.ctrl{margin-top:16px;padding:14px 16px;border-radius:18px;background:#fff;border:1px dashed rgba(11,60,90,.25);display:flex;flex-wrap:wrap;gap:16px 24px;align-items:center;font-size:13.5px}
+.ctrl b{font-size:13px;color:#7a4a00}
+.ctrl label{display:flex;align-items:center;gap:8px}
+.ctrl select,.ctrl input[type=range]{font:inherit}
+.note{margin-top:14px;font-size:13px;color:var(--muted)}
+@media(max-width:640px){
+  #dLbl{display:none}
+  .dock{flex-wrap:wrap}.dtxt{min-width:0;flex:1}.track{order:3;flex-basis:100%}
+  .readout{grid-template-columns:1fr 1fr}.ro.dl{grid-column:1/-1}
+  .pill.delta{right:10px;top:10px;padding:4px 12px;gap:5px}.pill.delta .k{display:none}.pill.delta .v{font-size:20px}
+  .pill.season{left:10px;top:10px}
+}
+@media (prefers-reduced-motion:reduce){
+  .wave-a,.wave-b,.boat,.pad,.cloud,.star,.drop,.sun-glow,.flow{animation:none!important}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>ศาลาดิน · ฉากประตูระบายน้ำ (ตัวอย่างดีไซน์)</h1>
+  <p class="sub">ท่าจีน (ซ้าย) · ประตูระบายน้ำ (กลาง) · คลองมหาสวัสดิ์ (ขวา) — ค่าล่าสุดจากโทรมาตร สสน. ย้อนหลังเป็นค่าตัวอย่าง</p>
+
+  <section class="card">
+    <div class="scene day" id="scene">
+      <div id="svgHost" style="position:absolute;inset:0"></div>
+      <div class="pill season" id="seasonPill"></div>
+      <div class="pill delta" id="deltaPill" role="status" aria-live="polite">
+        <span class="k" data-i="dk"></span>
+        <span class="v" id="dV">0.00</span><span class="u" data-i="m"></span>
+        <span class="d" id="dD">—</span>
+      </div>
+      <div class="pill mock" data-i="mock"></div>
+    </div>
+
+    <div class="dock">
+      <button class="play" id="play" data-ia="play"><svg viewBox="0 0 24 24"><path id="playIc" d="M8 5v14l11-7z"/></svg></button>
+      <div class="dtxt"><b id="dockLbl">ปัจจุบัน</b><small id="dockSub">ย้อนดู 84 ชม.</small></div>
+      <div class="track">
+        <svg id="strip" preserveAspectRatio="none"></svg>
+        <div class="cursor" id="cursor"></div>
+        <input type="range" id="slider" min="0" max="83" value="83" data-ia="slider">
+      </div>
+      <button class="live-btn" id="toLive" data-i="live"></button>
+    </div>
+
+    <div class="readout">
+      <div class="ro"><div class="t"><i class="dot" style="background:var(--left)"></i><span data-i="tL"></span></div><div class="n"><span id="rL">—</span><small data-i="msl"></small></div><div class="s" id="sL">—</div><div class="cap" id="cL"><span class="cl" data-i="cap"></span><span class="cb"><i></i></span><b>—</b><span class="st">—</span></div></div>
+      <div class="ro"><div class="t"><i class="dot" style="background:var(--right)"></i><span data-i="tR"></span></div><div class="n"><span id="rR">—</span><small data-i="msl"></small></div><div class="s" id="sR">—</div><div class="cap" id="cR"><span class="cl" data-i="cap"></span><span class="cb"><i></i></span><b>—</b><span class="st">—</span></div></div>
+      <div class="ro dl"><div class="t"><i class="dot" style="background:var(--delta)"></i><span data-i="tD"></span></div><div class="n"><span id="rD">—</span><small data-i="m"></small></div><div class="s" id="sD">—</div><div class="capn" data-ih="capn"></div></div>
+    </div>
+  </section>
+
+  <div class="ctrl">
+    <b>ทดลองหน้าตา (ไม่ใช่ข้อมูลจริง)</b>
+    <label>ช่วงเวลา
+      <select id="selPhase"><option value="auto">ตามเวลาของข้อมูล</option><option value="day">กลางวัน</option><option value="dusk">พลบค่ำ</option><option value="night">กลางคืน</option></select>
+    </label>
+    <label><input type="checkbox" id="chkRain"> ฝนตก</label>
+    <label>บานประตูเปิด <input type="range" id="rngOpen" min="0" max="100" value="0" style="width:140px"> <span id="lblOpen">0%</span></label>
+  </div>
+  <p class="note">บานประตูเปิด: ตอนนี้ยังไม่มีข้อมูลสถานะบานจากโทรมาตร ตัวเลื่อนนี้มีไว้ดูท่าทางการไหลเท่านั้น ถ้ามีข้อมูลจริงจึงผูกกับฉากได้</p>
+</div>
+
+<script>
+'use strict';
+const $ = (s, r = document) => r.querySelector(s);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const p2 = n => String(n).padStart(2, '0');
+let LG = 'th';
+const T = (th, en) => LG === 'en' ? en : th;
+const I18N = {
+  dk: ['ต่างระดับหน้า–หลัง ปตร.', 'Difference across the gate'], m: ['ม.', 'm'], msl: ['ม.รทก.', 'm MSL'],
+  mock: ['ค่าล่าสุดจากโทรมาตร สสน. 14 ธ.ค. 12:00 · ย้อนหลังเป็นค่าตัวอย่าง', 'Latest HII telemetry, 14 Dec 12:00 · history is sample data'],
+  play: ['เล่นย้อนหลัง', 'Play back'], slider: ['ย้อนดูเวลา', 'Scroll back in time'], live: ['ล่าสุด', 'Latest'],
+  tL: ['แม่น้ำท่าจีน · สถานีสะพานนครชัยศรี', 'Tha Chin River · Nakhon Chai Si Bridge station'],
+  tR: ['คลองมหาสวัสดิ์ · สถานีศาลาดิน', 'Khlong Maha Sawat · Saladin station'],
+  tD: ['ความต่างของระดับน้ำ', 'Water-level difference'], cap: ['ระดับน้ำเทียบความจุลำน้ำ', 'Level vs channel capacity'],
+  capn: ['ความจุลำน้ำ = (ระดับน้ำ − ท้องน้ำ) ÷ (ตลิ่ง − ท้องน้ำ)<br>เกณฑ์สถานะตาม ThaiWater: ≤10% น้ำน้อยวิกฤต · 10–30% น้ำน้อย · 30–70% ปกติ · 70–100% น้ำมาก · &gt;100% ล้นตลิ่ง',
+         'Capacity = (level − bed) ÷ (bank − bed)<br>ThaiWater status bands: ≤10% critically low · 10–30% low · 30–70% normal · 70–100% high · &gt;100% overflowing'],
+};
+function applyStatic() {
+  document.documentElement.lang = LG;
+  document.querySelectorAll('[data-i]').forEach(e => e.textContent = I18N[e.dataset.i][LG === 'en' ? 1 : 0]);
+  document.querySelectorAll('[data-ih]').forEach(e => e.innerHTML = I18N[e.dataset.ih][LG === 'en' ? 1 : 0]);
+  document.querySelectorAll('[data-ia]').forEach(e => e.setAttribute('aria-label', I18N[e.dataset.ia][LG === 'en' ? 1 : 0]));
+  const m = REAL.t.getMonth() + 1;
+  $('#seasonPill').textContent = m >= 6 && m <= 10 ? T('ฤดูฝน', 'Rainy season') : m >= 3 && m <= 5 ? T('ฤดูร้อน', 'Hot season') : T('ฤดูหนาว', 'Cool season');
+}
+const fmtDT = d => `${d.getDate()}/${d.getMonth() + 1} ${p2(d.getHours())}:${p2(d.getMinutes())}`;
+
+/* ───────── ค่าล่าสุดจริงจากโทรมาตร สสน. (12 ธ.ค. 2569 13:00) ─────────
+   ท่าจีน = สถานีสะพานนครชัยศรี · มหาสวัสดิ์ = สถานีศาลาดิน (VLGE20)
+   ย้อนหลัง 83 ชม. ยังเป็นค่าตัวอย่าง (เส้นโค้งที่ปรับให้จบที่ค่าจริง) จนกว่าจะเชื่อม API */
+const REAL = { t: new Date(2026, 11, 14, 12, 0), L: 1.28, R: 0.649, bankL: 1.946, bankR: 2.311, bedL: -7.99, bedR: -2.017 };
+function rng(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const N = 84, HR = 3600e3;
+const fL = i => 0.27 * Math.sin(2 * Math.PI * i / 12.42 + 0.6) + 0.0016 * i;
+const fR = i => 0.02 * Math.sin(2 * Math.PI * i / 12.42 + 1.9) + 0.05 * Math.sin(2 * Math.PI * i / 60);
+let REAL_N = 1;   /* จำนวนชั่วโมงล่าสุดที่เป็นค่าจริง (ที่เหลือเป็นค่าตัวอย่าง) */
+const SER = (() => {
+  const end = REAL.t;
+  return Array.from({ length: N }, (_, i) => ({
+    t: new Date(end.getTime() - (N - 1 - i) * HR),
+    L: i === N - 1 ? REAL.L : REAL.L + fL(i) - fL(N - 1),
+    R: i === N - 1 ? REAL.R : REAL.R + fR(i) - fR(N - 1),
+    rain: 0, real: i === N - 1,
+  }));
+})();
+let E0 = Math.floor((Math.min(...SER.map(s => Math.min(s.L, s.R))) - 0.4) * 2) / 2;
+let E1 = Math.ceil((Math.max(REAL.bankL, REAL.bankR, ...SER.map(s => Math.max(s.L, s.R))) + 0.3) * 2) / 2;
+const Y0 = 332, Y1 = 128;
+const yOf = e => Y0 - (e - E0) / (E1 - E0) * (Y0 - Y1);
+const Y_BASE = yOf((E0 + E1) / 2);
+
+/* ───────── ช่วงเวลา ───────── */
+const PH_COL = { day: '#f6d77f', dusk: '#ee9a5a', night: '#27365a' };
+function phaseOf(d) {
+  const h = d.getHours() + d.getMinutes() / 60;
+  const day = h >= 6.5 && h < 17.5, dusk = (h >= 5.5 && h < 6.5) || (h >= 17.5 && h < 18.5), sun = h >= 5.5 && h < 18.5;
+  const frac = sun ? (h - 5.5) / 13 : ((h < 5.5 ? h + 24 : h) - 18.5) / 11;
+  return { cls: day ? 'day' : dusk ? 'dusk' : 'night', txt: day ? T('กลางวัน', 'daytime') : dusk ? (h < 12 ? T('เช้ามืด', 'dawn') : T('พลบค่ำ', 'dusk')) : T('กลางคืน', 'night'), frac: clamp(frac, 0, 1) };
+}
+const FORCE = { day: 0.6, dusk: 0.97, night: 0.5 };
+
+/* ───────── ตัววาดองค์ประกอบ ───────── */
+const palm = (x, y, h, lean = 0, s = 1) => {
+  const tx = x + lean, ty = y - h; let fr = '';
+  [[-50, -4], [-40, -22], [-16, -32], [16, -32], [40, -22], [50, -4]].forEach(([dx, dy]) => {
+    fr += `<path d="M${tx},${ty} Q${tx + dx * .55 * s},${ty + dy * s - 14 * s} ${tx + dx * s},${ty + dy * s + 18 * s}" style="fill:none;stroke:var(--leaf)" stroke-width="${4.2 * s}" stroke-linecap="round"/>`;
+  });
+  return `<g><path d="M${x},${y} Q${x + lean * .15},${y - h * .55} ${tx},${ty}" style="fill:none;stroke:var(--trunk)" stroke-width="${5 * s}" stroke-linecap="round"/>${fr}<circle cx="${tx}" cy="${ty + 3}" r="${3.6 * s}" style="fill:var(--trunk)"/></g>`;
+};
+const tree = (x, y, s = 1, fruit = false) => {
+  const dots = fruit ? [[-9, -6], [7, -12], [11, 2], [-3, 4], [0, -18]].map(([a, b]) => `<circle cx="${a}" cy="${b - 22}" r="3.1" fill="#f0a02c"/>`).join('') : '';
+  return `<g transform="translate(${x},${y}) scale(${s})"><rect x="-2.2" y="-18" width="4.4" height="18" style="fill:var(--trunk)"/><circle cx="0" cy="-30" r="17" style="fill:var(--leaf)"/><circle cx="-12" cy="-22" r="12" style="fill:var(--leaf)"/><circle cx="12" cy="-22" r="12" style="fill:var(--leaf)"/>${dots}</g>`;
+};
+const sala = (x, y) => `<g transform="translate(${x},${y})">
+  <rect x="-36" y="-5" width="72" height="5" rx="1.5" style="fill:var(--trunk)"/>
+  ${[-30, -10, 10, 30].map(p => `<rect x="${p - 1.6}" y="-34" width="3.2" height="30" style="fill:var(--trunk)"/>`).join('')}
+  <rect x="-26" y="-30" width="52" height="25" class="lamp" fill="#ffd27a" opacity=".0"/>
+  <path d="M-46,-32 Q-20,-34 0,-60 Q20,-34 46,-32 L40,-28 L-40,-28Z" style="fill:var(--roof)"/>
+  <path d="M-46,-32 Q-20,-34 0,-60 Q20,-34 46,-32" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="1.4"/>
+  <path d="M-3,-62 L0,-70 L3,-62Z" style="fill:var(--roof)"/>
+  <circle class="lamp" cx="0" cy="-20" r="16" fill="url(#gLamp)"/>
+</g>`;
+const marketBoat = (x, c1, c2, cls) => `<g transform="translate(${x},${Y_BASE})"><g class="boat ${cls}">
+  <path d="M-32,-2 L32,-2 L23,9 L-23,9Z" style="fill:var(--trunk)"/>
+  <path d="M-34,-2 L34,-2" stroke="rgba(255,255,255,.35)" stroke-width="1.4"/>
+  <path d="M-26,-4 Q0,-30 26,-4Z" fill="${c1}"/><path d="M-13,-4 Q-6,-24 0,-18 Q6,-24 13,-4Z" fill="${c2}" opacity=".95"/>
+  <circle cx="-17" cy="-6" r="3.2" fill="#f0a02c"/><circle cx="-10" cy="-5" r="3" fill="#e8742c"/><circle cx="19" cy="-5" r="3.2" fill="#9acd4a"/>
+</g></g>`;
+const longtail = (x, cabin = '#e9eef2', roof = '#c0463b', cls = 'b3', cargo = '') => `<g transform="translate(${x},${Y_BASE})"><g class="boat ${cls}">
+  <path d="M-46,-5 Q-4,6 44,-10 L36,5 Q0,11 -40,5Z" style="fill:var(--trunk)"/><path d="M-44,-4 Q-4,6 42,-9" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1.4"/>
+  <rect x="-14" y="-18" width="28" height="13" rx="2" fill="${cabin}"/><rect x="-16" y="-21" width="32" height="4" rx="1.5" fill="${roof}"/>
+  ${cargo === 'fruit' ? '<circle cx="22" cy="-8" r="3.4" fill="#f0a02c"/><circle cx="28" cy="-8" r="3.2" fill="#e8742c"/><circle cx="25" cy="-12" r="3.2" fill="#9acd4a"/>' : cargo === 'lotus' ? '<circle cx="24" cy="-9" r="3.6" fill="#f4a6c2"/><circle cx="30" cy="-8" r="3.2" fill="#f8c4d8"/><circle cx="27" cy="-13" r="3.2" fill="#f4a6c2"/>' : ''}
+  <path d="M-44,-4 L-66,-14" stroke="#555" stroke-width="2.4" stroke-linecap="round"/><circle cx="-67" cy="-15" r="3" fill="#777"/>
+</g></g>`;
+const lotus = (x) => `<g transform="translate(${x},${Y_BASE + 1})">
+  <ellipse class="pad" cx="0" cy="1" rx="12" ry="3" fill="#4f9d58"/><ellipse class="pad b2" cx="20" cy="2" rx="9" ry="2.4" fill="#5fae62"/>
+  <g><path d="M-3,0 Q0,-12 3,0Z" fill="#f4a6c2"/><path d="M-7,0 Q-6,-8 -1,0Z" fill="#f8c4d8"/><path d="M7,0 Q6,-8 1,0Z" fill="#f8c4d8"/></g>
+</g>`;
+
+/* ───── อัตลักษณ์ศาลาดิน (อ้างอิงจากบทความท่องเที่ยวชุมชน/ภาพ Gemini) ───── */
+const paddies = (x0, x1) => { // นาข้าวริมตลิ่งฝั่งท่าจีน
+  let g = '';
+  for (let i = 0; i < 4; i++) g += `<rect x="${x0}" y="${168 + i * 5}" width="${x1 - x0}" height="4.2" style="fill:color-mix(in srgb,var(--far2) ${70 - i * 8}%,#d9c25a)" opacity=".92"/>`;
+  for (let x = x0 + 12; x < x1; x += 30) g += `<path d="M${x},170 l-3,-6 M${x + 5},170 l1,-7 M${x + 10},170 l4,-5" stroke="var(--leaf)" stroke-width="1.2" fill="none" opacity=".7"/>`;
+  return `<g>${g}</g>`;
+};
+const eTaen = (x, y) => `<g transform="translate(${x},${y})"><g class="boat b3">
+  <rect x="-34" y="-17" width="26" height="9" rx="1.5" style="fill:var(--trunk)"/><rect x="-34" y="-18" width="26" height="2" fill="rgba(255,255,255,.3)"/>
+  <circle cx="-27" cy="-4" r="5.6" fill="#333"/><circle cx="-14" cy="-4" r="5.6" fill="#333"/><circle cx="-27" cy="-4" r="2" fill="#999"/><circle cx="-14" cy="-4" r="2" fill="#999"/>
+  <rect x="-6" y="-20" width="16" height="13" rx="2" fill="#c0463b"/><rect x="-3" y="-17" width="8" height="5" fill="#bfe3f2" opacity=".9"/><rect x="-8" y="-23" width="22" height="3" rx="1" fill="#7a2e26"/>
+  <circle cx="4" cy="-4" r="7" fill="#333"/><circle cx="4" cy="-4" r="2.6" fill="#999"/>
+  <rect x="12" y="-32" width="2" height="14" fill="#555"/><circle cx="13" cy="-34" r="2.4" fill="#bbb" opacity=".7"/>
+</g></g>`;
+const sign = (x, y, text, w = 78) => `<g transform="translate(${x},${y})"><rect x="${-w / 2 + 4}" y="-30" width="3" height="30" style="fill:var(--trunk)"/><rect x="${w / 2 - 7}" y="-30" width="3" height="30" style="fill:var(--trunk)"/>
+  <rect x="${-w / 2}" y="-40" width="${w}" height="17" rx="3" style="fill:color-mix(in srgb,var(--trunk) 78%,#e9c88c)" stroke="rgba(0,0,0,.25)"/>
+  <text x="0" y="-27.6" text-anchor="middle" style="font:700 11px var(--font);fill:#fff;letter-spacing:.1px">${text}</text></g>`;
+const tonglang = (x, y, s = 1) => { // ต้นทองหลาง ไม้ร่มบังส้มโอ ทนน้ำท่วม
+  const fl = [[-18, -64], [-4, -74], [12, -66], [22, -56], [-26, -54], [4, -58], [-12, -50]].map(([a, b]) => `<circle cx="${a}" cy="${b}" r="3.6" fill="#e0532f"/>`).join('');
+  return `<g transform="translate(${x},${y}) scale(${s})"><path d="M0,0 L-2,-38 M-2,-38 L-14,-56 M-2,-38 L10,-58" style="stroke:var(--trunk)" stroke-width="4.5" stroke-linecap="round" fill="none"/>
+  <ellipse cx="-2" cy="-60" rx="30" ry="15" style="fill:var(--leaf)"/><ellipse cx="-16" cy="-52" rx="16" ry="9" style="fill:var(--leaf)"/>${fl}</g>`;
+};
+const orchidShed = (x, y) => `<g transform="translate(${x},${y})">
+  ${[-30, -10, 10, 30].map(p => `<rect x="${p - 1}" y="-24" width="2" height="24" style="fill:var(--trunk)"/>`).join('')}
+  <path d="M-38,-24 L38,-24 L32,-34 L-32,-34Z" fill="#2c5a3a" opacity=".92"/><path d="M-38,-24 L38,-24" stroke="rgba(255,255,255,.25)" stroke-width="1.2"/>
+  ${[-26, -16, -6, 4, 14, 24].map((p, i) => `<path d="M${p},-3 q1,-9 ${i % 2 ? 4 : -4},-12" stroke="var(--leaf)" stroke-width="1.4" fill="none"/><circle cx="${p + (i % 2 ? 4 : -4)}" cy="-16" r="2.6" fill="${i % 2 ? '#b562d6' : '#d98ae6'}"/>`).join('')}
+</g>`;
+const banana = (x, y, s = 1) => `<g transform="translate(${x},${y}) scale(${s})"><path d="M0,0 L0,-26" style="stroke:color-mix(in srgb,var(--leaf) 55%,#8a7a4a)" stroke-width="5" stroke-linecap="round"/>
+  ${[-72, -38, 0, 38, 72].map(a => `<ellipse cx="0" cy="-15" rx="4.6" ry="17" transform="translate(0,-26) rotate(${a})" style="fill:var(--leaf)"/>`).join('')}
+  <ellipse cx="7" cy="-22" rx="3.4" ry="6" fill="#d9c74a"/><ellipse cx="11" cy="-20" rx="3" ry="5.4" fill="#e2d055"/></g>`;
+const trellis = (x, y) => `<g transform="translate(${x},${y})"><path d="M-30,0 V-34 M30,0 V-34 M-30,-34 H30" style="stroke:var(--trunk)" stroke-width="3" fill="none"/>
+  <path d="M-30,-31 q8,7 15,0 t15,0 t15,0 t15,0" fill="none" style="stroke:var(--leaf)" stroke-width="3.4"/>
+  ${[-24, -12, 0, 12, 24].map((p, i) => `<circle cx="${p}" cy="${-30 + (i % 2) * 2}" r="5" style="fill:var(--leaf)"/><ellipse cx="${p + 2}" cy="${-19 + (i % 2) * 3}" rx="3.2" ry="4.6" fill="#e2562c"/>`).join('')}</g>`;
+const khaotang = (x, y) => `<g transform="translate(${x},${y})">
+  <rect x="-28" y="-26" width="56" height="26" style="fill:color-mix(in srgb,var(--trunk) 62%,#e0bd85)"/>
+  <path d="M-35,-26 L0,-46 L35,-26Z" style="fill:var(--roof)"/><path d="M-35,-26 L0,-46 L35,-26" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="1.2"/>
+  <rect x="${T(-22, -30)}" y="-31" width="${T(44, 60)}" height="11" rx="2" fill="#5b3b25"/><text x="0" y="-22.6" text-anchor="middle" style="font:700 ${T(9.5, 8.5)}px var(--font);fill:#fff">${T('ข้าวตัง', 'Rice crackers')}</text>
+  <rect x="-26" y="-9" width="52" height="3" fill="rgba(0,0,0,.25)"/>
+  ${[-18, -6, 6, 18].map(p => `<circle cx="${p}" cy="-13" r="5.2" fill="#e8c27a" stroke="#b98d4a" stroke-width="1"/>`).join('')}
+</g>`;
+const lotusPond = (x, y) => `<g transform="translate(${x},${y})"><ellipse cx="0" cy="0" rx="44" ry="7" style="fill:var(--water-1)" opacity=".95"/><ellipse cx="0" cy="-1" rx="44" ry="7" fill="none" stroke="rgba(255,255,255,.3)"/>
+  ${[-30, -18, -4, 10, 24, 34].map((p, i) => `<ellipse cx="${p}" cy="${(i % 2) * 2 - 1}" rx="7" ry="2.2" fill="#4f9d58"/>`).join('')}
+  ${[-24, -2, 18, 30].map((p, i) => `<g transform="translate(${p},${i % 2 ? 0 : -1})"><path d="M-3,0 Q0,-9 3,0Z" fill="#f4a6c2"/><path d="M-6,0 Q-5,-6 -1,0Z" fill="#f8c4d8"/><path d="M6,0 Q5,-6 1,0Z" fill="#f8c4d8"/></g>`).join('')}</g>`;
+const cloudShape = '<ellipse cx="0" cy="0" rx="46" ry="15"/><ellipse cx="-30" cy="6" rx="28" ry="11"/><ellipse cx="32" cy="7" rx="30" ry="11"/><ellipse cx="6" cy="-12" rx="26" ry="14"/>';
+function wavePath(y, amp, len, x0, w, phase) {
+  let d = `M${x0 + (phase || 0) - 200},${y}`;
+  for (let x = x0 + (phase || 0) - 200; x < x0 + w + 420; x += len) d += ` q${len / 4},${-amp} ${len / 2},0 t${len / 2},0`;
+  return d + ` L${x0 + w + 440},${y + 700} L${x0 - 440},${y + 700} Z`;
+}
+
+/* ───────── ประกอบ SVG (สร้างใหม่เมื่อสัดส่วนจอเปลี่ยน) ───────── */
+const S = { vx0: 0, vw: 1000, ready: false };
+const sceneEl = $('#scene'), host = $('#svgHost');
+let GX0 = 478, GX1 = 522, GC = 500; const PW = 22;       // ช่องบานประตู
+let ref = {};
+function build() {
+  const w = host.clientWidth || 1000, h = host.clientHeight || 360;
+  const vw = clamp(400 * w / h, 540, 1400), vx0 = 500 - vw / 2, vx1 = vx0 + vw;
+  S.vx0 = vx0; S.vw = vw;
+  GC = vx0 + Math.max(.3 * vw, 235); GX0 = Math.round(GC - 22); GX1 = GX0 + 44;   // ประตูอยู่ซ้าย: ท่าจีน ~30% · มหาสวัสดิ์ ~70%
+  const rd = rng(7);
+  const stars = Array.from({ length: 26 }, () => `<circle class="star" cx="${(vx0 + rd() * vw).toFixed(0)}" cy="${(rd() * 140 + 8).toFixed(0)}" r="${(rd() * 1.3 + .6).toFixed(1)}" style="animation-delay:${(-rd() * 3).toFixed(1)}s"/>`).join('');
+  const drops = Array.from({ length: Math.round(vw / 24) }, () => { const x = (vx0 + rd() * vw).toFixed(0); return `<line class="drop" x1="${x}" y1="0" x2="${x - 5}" y2="15" style="animation-duration:${(.7 + rd() * .5).toFixed(2)}s;animation-delay:${(-rd() * 1.2).toFixed(2)}s"/>`; }).join('');
+  let ticksL = '', ticksR = '';
+  for (let e = Math.ceil(E0 * 2) / 2; e <= E1 + .001; e += .5) {
+    const y = yOf(e), xl = vx0 + 44, xr = vx1 - 44, len = e % 1 === 0 ? 13 : 8;
+    ticksL += `<line x1="${xl}" x2="${xl + len}" y1="${y}" y2="${y}" stroke="var(--muted2)" stroke-width="1.4" opacity=".8"/><text class="tick" x="${xl - 5}" y="${y + 4}" text-anchor="end">${e.toFixed(1)}</text>`;
+    ticksR += `<line x1="${xr}" x2="${xr - len}" y1="${y}" y2="${y}" stroke="var(--muted2)" stroke-width="1.4" opacity=".8"/><text class="tick" x="${xr + 5}" y="${y + 4}">${e.toFixed(1)}</text>`;
+  }
+  const xl = vx0 + 44, xr = vx1 - 44;
+  // ตลิ่งฝั่งไกล (หลังผืนน้ำ) — ยอดตลิ่งประมาณ y 160
+  const Lx = t => (vx0 - 60 + t * (GX0 - vx0 + 60)).toFixed(0), Rx = t => (GX1 + t * (vx1 + 60 - GX1)).toFixed(0);
+  const bankL = `M${vx0 - 60},168 C${Lx(.2)},158 ${Lx(.35)},170 ${Lx(.5)},164 C${Lx(.65)},160 ${Lx(.85)},170 ${GX0},166 L${GX0},350 L${vx0 - 60},350Z`;
+  const bankR = `M${GX1},166 C${Rx(.12)},168 ${Rx(.25)},160 ${Rx(.4)},166 C${Rx(.6)},172 ${Rx(.8)},160 ${vx1 + 60},168 L${vx1 + 60},400 L${GX1},400Z`;
+  const bankL2 = `M${vx0 - 60},186 C${Lx(.3)},178 ${Lx(.6)},190 ${GX0},184 L${GX0},350 L${vx0 - 60},350Z`;
+  const bankR2 = `M${GX1},184 C${Rx(.3)},190 ${Rx(.6)},178 ${vx1 + 60},188 L${vx1 + 60},400 L${GX1},400Z`;
+  const rocks = '';
+  // ฝั่งท่าจีน (~30%): ตลิ่งเรียบ มีแค่ต้นมะพร้าว — ไม่มีคอนเทนต์อื่น นำเสนอเฉพาะระดับน้ำ
+  const palmsL = [palm(vx0 + 70, 172, 56, -8, 1), palm(vx0 + 116, 174, 44, 7, .85), (GX0 - vx0 > 340 ? palm(vx0 + 215, 170, 60, 10, 1.05) : '')].join('');
+  // ฝั่งคลองมหาสวัสดิ์ (~70%): ที่ตั้งของบ้านศาลาดิน — วางองค์ประกอบตามระยะจากประตู ตัดบางชิ้นออกเมื่อจอแคบ
+  // ยกพื้นฝั่งคลองมหาสวัสดิ์ให้ฐานป้าย/ล้อรถไถ (y≈192) อยู่ที่ระดับตลิ่งจริง
+  const DYR = Math.round(yOf(REAL.bankR) - 192);
+  const WR = vx1 - GC, narrow = WR < 600, at = (off, fn) => (off <= WR - 36 ? fn(GC + off) : '');
+  const O = narrow ? { tl1: 90, p1: 116, p2: 142, sala: 204, home: 288 }
+    : { tl1: 112, p1: 138, p2: 164, ban1: 190, tl2: 216, mkt: 272, orch: 344, sala: 424, home: 514, trel: 584, shop: 652, eta: 718, pad: 400, pond: 790, ban2: 840 };
+  const palmsR = [
+    narrow ? '' : at(O.pad, x => paddies(x, vx1 + 60)),
+    at(O.tl1, x => tonglang(x, 172, 1)), at(O.p1, x => tree(x, 172, .8, true)), at(O.p2, x => tree(x, 174, .85, true)),
+    narrow ? '' : at(O.ban1, x => banana(x, 176, .9)), narrow ? '' : at(O.tl2, x => tonglang(x, 172, .9)),
+    narrow ? '' : at(O.orch, x => orchidShed(x, 176)), at(O.sala, x => sala(x, 168)),
+    narrow ? '' : at(O.pond, x => lotusPond(x, 180)), narrow ? '' : at(O.eta, x => eTaen(x, 190)), narrow ? '' : at(O.ban2, x => banana(x, 176, .85)),
+    narrow ? '' : at(O.trel, x => trellis(x, 180)), narrow ? '' : at(O.shop, x => khaotang(x, 182)),
+    narrow ? '' : at(O.mkt, x => sign(x, 194, T('ตลาดน้ำมหาสวัสดิ์', 'Maha Sawat floating market'), T(104, 150))),
+    at(O.home, x => sign(x, 192, T('บ้านศาลาดิน', 'Ban Saladin'), T(92, 96))),
+    narrow ? '' : palm(vx1 - 26, 174, 52, -6, .95)].join('');
+  const stripPos = (sx, sy, a) => `<rect x="${sx}" y="${sy}" width="14" height="1.6" fill="#fff" opacity="${a}"/>`;
+
+  const waterG = (id, x0, x1, extra) => `<g clip-path="url(#clip${id})"><g class="wg" id="wg${id}">
+    <path class="wave-b" d="${wavePath(Y_BASE - 3, 9, 200, x0, x1 - x0, 40)}" style="fill:var(--water-1);opacity:.7"/>
+    ${extra}
+    <path class="wave-a" d="${wavePath(Y_BASE, 6, 100, x0, x1 - x0, 0)}" fill="url(#gWater)"/>
+  </g></g>`;
+  const leftExtra = '';   // ฝั่งท่าจีน: ผิวน้ำเปล่า
+  const LT = [['#e9eef2', '#c0463b', 'b3', ''], ['#9ed0e8', '#f2c14e', 'b2', 'fruit'], ['#f3e4b8', '#3fa7a0', '', 'lotus'], ['#e9eef2', '#e8742c', 'b2', 'fruit']];
+  const rightExtra = (narrow ? [[85, 'l'], [112, 'l'], [172, 't', 0], [262, 't', 1]] :
+    [[92, 'l'], [120, 'l'], [148, 'l'], [250, 't', 0], [350, 't', 1], [450, 't', 2], [550, 't', 3]])
+    .filter(([o]) => o <= WR - 50).map(([o, k, i]) => k === 'l' ? lotus(GC + o) : longtail(GC + o, ...LT[i])).join('');
+  const hostPierY = 96;
+
+  host.innerHTML = `<svg viewBox="${vx0} 0 ${vw} 400" preserveAspectRatio="xMidYMid slice" id="sceneSvg">
+<defs>
+  <linearGradient id="gSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--sky-1)"/><stop offset="1" style="stop-color:var(--sky-2)"/></linearGradient>
+  <linearGradient id="gWater" gradientUnits="userSpaceOnUse" x1="0" y1="${Y_BASE}" x2="0" y2="${Y_BASE + 230}"><stop offset="0" style="stop-color:var(--water-1)"/><stop offset="1" style="stop-color:var(--water-2)"/></linearGradient>
+  <linearGradient id="gSoil" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--soil)"/><stop offset="1" style="stop-color:color-mix(in srgb,var(--soil) 55%,#1a0f08)"/></linearGradient>
+  <linearGradient id="gSteel" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5d6e7a"/><stop offset=".5" stop-color="#8da0ad"/><stop offset="1" stop-color="#5d6e7a"/></linearGradient>
+  <radialGradient id="gOrb"><stop offset="0" style="stop-color:var(--orb-glow)"/><stop offset="1" style="stop-color:var(--orb-glow);stop-opacity:0"/></radialGradient>
+  <radialGradient id="gLamp"><stop offset="0" stop-color="#ffd27a" stop-opacity=".95"/><stop offset="1" stop-color="#ff9a3c" stop-opacity="0"/></radialGradient>
+  <clipPath id="clipL"><rect x="${vx0 - 80}" y="0" width="${GX0 - vx0 + 80}" height="346"/></clipPath>
+  <clipPath id="clipR"><rect x="${GX1}" y="0" width="${vx1 + 80 - GX1}" height="346"/></clipPath>
+  <clipPath id="clipBay"><rect x="${GX0}" y="116" width="${GX1 - GX0}" height="226"/></clipPath>
+</defs>
+<rect x="${vx0 - 100}" width="${vw + 200}" height="420" fill="url(#gSky)"/>
+${stars}
+<g id="orb"><circle class="sun-glow" r="74" fill="url(#gOrb)"/><circle r="22" style="fill:var(--orb)"/></g>
+<g transform="translate(0,52)"><g class="cloud" style="fill:var(--cloud);opacity:.65" transform="translate(${vx0 + 60},0)">${cloudShape}</g></g>
+<g transform="translate(0,104)"><g class="cloud c2" style="fill:var(--cloud);opacity:.5" transform="translate(${vx0 + 200},0)">${cloudShape}</g></g>
+<path d="${bankL}" style="fill:var(--far)"/><path d="${bankL2}" style="fill:var(--far2)"/>
+${palmsL}
+<g transform="translate(0,${DYR})"><path d="${bankR}" style="fill:var(--far)"/><path d="${bankR2}" style="fill:var(--far2)"/>${palmsR}</g>
+<g id="wings"><path d="M${GX0 - PW},117 L${GX0 - PW - 64},174 L${GX0 - PW - 64},340 L${GX0 - PW},340Z" fill="#9fb0ba"/><path d="M${GX1 + PW},117 L${GX1 + PW + 64},174 L${GX1 + PW + 64},340 L${GX1 + PW},340Z" fill="#9fb0ba"/>
+  <path d="M${GX0 - PW},117 L${GX0 - PW - 64},174" stroke="rgba(255,255,255,.5)" stroke-width="2" fill="none"/><path d="M${GX1 + PW},117 L${GX1 + PW + 64},174" stroke="rgba(255,255,255,.5)" stroke-width="2" fill="none"/></g>
+${waterG('L', vx0 - 80, GX0, leftExtra)}
+${waterG('R', GX1, vx1 + 80, rightExtra)}
+<!-- พื้นดินด้านล่าง (ภาพตัดขวาง) -->
+<path d="M${vx0 - 100},338 C${vx0 + 200},334 ${GX0 - 60},340 ${GX0},338 L${GX1},338 C${GX1 + 80},340 ${vx1 - 200},334 ${vx1 + 100},338 L${vx1 + 100},420 L${vx0 - 100},420Z" fill="url(#gSoil)"/>
+<path d="M${vx0 - 100},366 C${vx0 + 240},358 ${vx1 - 240},376 ${vx1 + 100},364" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="2"/>
+<path d="M${vx0 - 100},386 C${vx0 + 300},392 ${vx1 - 300},380 ${vx1 + 100},388" fill="none" stroke="rgba(0,0,0,.2)" stroke-width="2"/>
+<!-- ระดับน้ำ (เส้นประ) -->
+<line id="lvLineL" x1="${xl + 14}" x2="${GX0 - 4}" y1="0" y2="0" stroke="#fff" stroke-width="1.6" stroke-dasharray="2 6" stroke-linecap="round" opacity=".7"/>
+<line id="lvLineR" x1="${GX1 + 4}" x2="${xr - 14}" y1="0" y2="0" stroke="#fff" stroke-width="1.6" stroke-dasharray="2 6" stroke-linecap="round" opacity=".7"/>
+<!-- ระดับตลิ่ง (เส้นประแดง) + ระดับท้องน้ำ (อยู่ต่ำกว่ากรอบภาพ จึงเขียนเป็นตัวเลข) -->
+<g id="banks" style="pointer-events:none">
+  <line x1="${xl + 14}" x2="${GX0 - PW - 2}" y1="${yOf(REAL.bankL)}" y2="${yOf(REAL.bankL)}" stroke="#d6453a" stroke-width="1.8" stroke-dasharray="7 5" opacity=".9"/>
+  <text class="bk" x="${GX0 - PW - 8}" y="${yOf(REAL.bankL) - 6}" text-anchor="end">${T('ตลิ่ง', 'Bank')} ${REAL.bankL.toFixed(2)} ${T('ม.รทก.', 'm MSL')}</text>
+  <line x1="${GX1 + PW + 2}" x2="${xr - 14}" y1="${yOf(REAL.bankR)}" y2="${yOf(REAL.bankR)}" stroke="#d6453a" stroke-width="1.8" stroke-dasharray="7 5" opacity=".9"/>
+  <text class="bk" x="${GX1 + PW + 8}" y="${yOf(REAL.bankR) - 6}">${T('ตลิ่ง', 'Bank')} ${REAL.bankR.toFixed(2)} ${T('ม.รทก.', 'm MSL')}</text>
+  <text class="bed" x="${(vx0 + GX0) / 2}" y="${vw < 800 ? 327 : 354}" text-anchor="middle">▼ ${T('ท้องน้ำ', 'Bed')} ${sgnN(REAL.bedL)} ${T('ม.รทก.', 'm MSL')}</text>
+  <text class="bed" x="${(vx1 + GX1) / 2}" y="${vw < 800 ? 327 : 354}" text-anchor="middle">▼ ${T('ท้องน้ำ', 'Bed')} ${sgnN(REAL.bedR)} ${T('ม.รทก.', 'm MSL')}</text>
+  <path d="M${xl - 6},${Y0 + 9} l12,-5 M${xl - 6},${Y0 + 14} l12,-5 M${xr - 6},${Y0 + 9} l12,-5 M${xr - 6},${Y0 + 14} l12,-5" stroke="var(--muted2)" stroke-width="1.6"/>
+</g>
+<!-- ประตูระบายน้ำ -->
+<g id="gate">
+  <rect x="${GX0 - PW - 10}" y="330" width="${GX1 - GX0 + 2 * PW + 20}" height="14" rx="3" fill="#7f8b93"/>
+  <rect x="${GX0 - PW}" y="117" width="${PW}" height="223" fill="#aeb8bf"/><rect x="${GX1}" y="117" width="${PW}" height="223" fill="#aeb8bf"/>
+  <rect x="${GX0 - PW}" y="117" width="4" height="223" fill="rgba(255,255,255,.35)"/><rect x="${GX1 + PW - 4}" y="117" width="4" height="223" fill="rgba(0,0,0,.14)"/>
+  <rect x="${GX0}" y="116" width="${GX1 - GX0}" height="226" fill="rgba(10,30,45,.35)"/>
+  <g clip-path="url(#clipBay)">
+    <rect id="gap" x="${GX0}" y="338" width="${GX1 - GX0}" height="0" style="fill:var(--water-2)"/>
+    <g id="flows"></g>
+    <g id="leaf"><rect x="${GX0 + 1}" y="114" width="${GX1 - GX0 - 2}" height="226" fill="url(#gSteel)"/>
+      ${Array.from({ length: 9 }, (_, i) => `<rect x="${GX0 + 1}" y="${132 + i * 23}" width="${GX1 - GX0 - 2}" height="2.6" fill="rgba(0,0,0,.22)"/>`).join('')}
+      <rect x="${GX0 + 1}" y="114" width="2.4" height="226" fill="rgba(255,255,255,.25)"/></g>
+  </g>
+  <rect x="${GX0 - PW - 12}" y="105" width="${GX1 - GX0 + 2 * PW + 24}" height="11" rx="3" fill="#c9d2d8"/><rect x="${GX0 - PW - 12}" y="113" width="${GX1 - GX0 + 2 * PW + 24}" height="3" fill="rgba(0,0,0,.18)"/>
+  ${Array.from({ length: 10 }, (_, i) => `<rect x="${GX0 - PW - 10 + i * 12.4}" y="91" width="1.8" height="14" fill="#8a97a0"/>`).join('')}
+  <rect x="${GX0 - PW - 12}" y="90" width="${GX1 - GX0 + 2 * PW + 24}" height="2.2" fill="#8a97a0"/>
+  <rect x="${GX0 - PW - 4}" y="70" width="2.2" height="21" fill="#6f7c85"/><circle class="lamp" cx="${GX0 - PW - 3}" cy="68" r="18" fill="url(#gLamp)"/><circle cx="${GX0 - PW - 3}" cy="68" r="3.6" fill="#ffe9a8"/>
+  <rect x="${GX1 + PW + 2}" y="70" width="2.2" height="21" fill="#6f7c85"/><circle class="lamp" cx="${GX1 + PW + 3}" cy="68" r="18" fill="url(#gLamp)"/><circle cx="${GX1 + PW + 3}" cy="68" r="3.6" fill="#ffe9a8"/>
+</g>
+<!-- ความต่างระดับบนบานประตู -->
+<g id="dlt"><line id="dTop" class="dlt" x1="${GX0 - PW}" x2="${GX1 + PW}" stroke-dasharray="3 5"/><line id="dBot" class="dlt" x1="${GX0 - PW}" x2="${GX1 + PW}" stroke-dasharray="3 5"/>
+  <line id="dMid" class="dlt" x1="${GC}" x2="${GC}"/><path id="dArrT" d="" fill="var(--delta)"/><path id="dArrB" d="" fill="var(--delta)"/></g>
+<text class="lbl" id="gLabel" x="${GC}" y="52" text-anchor="middle" style="font-size:13.5px;font-weight:700">${T('ปตร.มหาสวัสดิ์', 'Maha Sawat sluice gate')}</text>
+<text class="lbl s" id="dLbl" x="${GX1 + PW + 10}" y="0" style="font-weight:700;font-size:13px;fill:#b87a00"></text>
+<text class="lbw" x="${(vx0 + GX0) / 2}" y="296" text-anchor="middle">${T('แม่น้ำท่าจีน', 'Tha Chin River')}</text>
+<text class="lbw" x="${(vx1 + GX1) / 2}" y="296" text-anchor="middle">${T('คลองมหาสวัสดิ์', 'Khlong Maha Sawat')}</text>
+<!-- แกนระดับ + ป้ายระดับ -->
+<g id="axisL"><line x1="${xl}" x2="${xl}" y1="${Y1 - 6}" y2="${Y0 + 6}" stroke="var(--muted2)" stroke-width="2.4" stroke-linecap="round" opacity=".8"/>${ticksL}
+  <g id="tagL"><path d="M${xl},0 l12,-10 h96 a6,6 0 0 1 6,6 v8 a6,6 0 0 1 -6,6 h-96z" style="fill:var(--left)"/><text id="tagLt" x="${xl + 20}" y="4.5" fill="#fff" style="font:700 12px var(--font)">—</text></g></g>
+<g id="axisR"><line x1="${xr}" x2="${xr}" y1="${Y1 - 6}" y2="${Y0 + 6}" stroke="var(--muted2)" stroke-width="2.4" stroke-linecap="round" opacity=".8"/>${ticksR}
+  <g id="tagR"><path d="M${xr},0 l-12,-10 h-96 a6,6 0 0 0 -6,6 v8 a6,6 0 0 0 6,6 h96z" style="fill:var(--right)"/><text id="tagRt" x="${xr - 20}" y="4.5" text-anchor="end" fill="#fff" style="font:700 12px var(--font)">—</text></g></g>
+<g id="rainG" style="pointer-events:none">${drops}</g>
+</svg>`;
+  ref = { wgL: $('#wgL'), wgR: $('#wgR'), tagL: $('#tagL'), tagR: $('#tagR'), tagLt: $('#tagLt'), tagRt: $('#tagRt'), lnL: $('#lvLineL'), lnR: $('#lvLineR'),
+    dTop: $('#dTop'), dBot: $('#dBot'), dMid: $('#dMid'), aT: $('#dArrT'), aB: $('#dArrB'), dLbl: $('#dLbl'), orb: $('#orb'), gap: $('#gap'), leaf: $('#leaf'), flows: $('#flows') };
+  frame(CUR);
+  placeOrb();
+}
+
+/* ───────── สถานะปัจจุบัน + แอนิเมชัน ───────── */
+let CUR = { L: SER[N - 1].L, R: SER[N - 1].R, open: 0 };
+let PH = phaseOf(SER[N - 1].t), TIME = SER[N - 1].t, RAIN = false;
+const sgnN = v => (v < 0 ? '−' : '') + Math.abs(v).toFixed(2);
+const sgn = v => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(2);
+
+const CAP_ST = p => p > 100 ? [T('ล้นตลิ่ง', 'Overflowing'), '#d9443a'] : p > 70 ? [T('น้ำมาก', 'High'), '#1450d8'] : p > 30 ? [T('น้ำปกติ', 'Normal'), '#16a34a'] : p > 10 ? [T('น้ำน้อย', 'Low'), '#d99a1e'] : [T('น้ำน้อยวิกฤต', 'Critically low'), '#c2541b'];
+function capSet(el, lv, bank, bed) {
+  const p = (lv - bed) / (bank - bed) * 100, [t, c] = CAP_ST(p);
+  el.style.setProperty('--cc', c); el.querySelector('i').style.width = clamp(p, 0, 100) + '%';
+  el.querySelector('b').innerHTML = `${Math.round(Math.max(0, p))}<small>%</small>`; el.querySelector('.st').textContent = t;
+}
+function frame(s) {
+  if (!ref.wgL) return;
+  const yL = yOf(s.L), yR = yOf(s.R);
+  ref.wgL.style.transform = `translateY(${yL - Y_BASE}px)`;
+  ref.wgR.style.transform = `translateY(${yR - Y_BASE}px)`;
+  ref.tagL.style.transform = `translateY(${yL}px)`; ref.tagR.style.transform = `translateY(${yR}px)`;
+  ref.tagLt.textContent = `${T('ท่าจีน', 'Tha Chin')} ${s.L.toFixed(3)}`; ref.tagRt.textContent = `${T('มหาสวัสดิ์', 'Maha Sawat')} ${s.R.toFixed(3)}`;
+  ref.lnL.setAttribute('y1', yL); ref.lnL.setAttribute('y2', yL); ref.lnR.setAttribute('y1', yR); ref.lnR.setAttribute('y2', yR);
+  const d = s.L - s.R, hi = d >= 0 ? yL : yR, lo = d >= 0 ? yR : yL, show = Math.abs(d) >= 0.01;
+  ref.dTop.setAttribute('y1', hi); ref.dTop.setAttribute('y2', hi); ref.dBot.setAttribute('y1', lo); ref.dBot.setAttribute('y2', lo);
+  ref.dMid.setAttribute('y1', hi + 4); ref.dMid.setAttribute('y2', lo - 4);
+  ref.aT.setAttribute('d', `M${GC},${hi} l-5,9 h10z`); ref.aB.setAttribute('d', `M${GC},${lo} l-5,-9 h10z`);
+  $('#dlt').style.opacity = show ? 1 : 0;
+  ref.dLbl.textContent = show ? `Δ ${Math.abs(d).toFixed(2)} ${T('ม.', 'm')}` : ''; ref.dLbl.setAttribute('y', (hi + lo) / 2 + 5);
+  // บานประตู + การไหล
+  const lift = s.open * 190;
+  ref.leaf.style.transform = `translateY(${-lift}px)`;
+  ref.gap.setAttribute('y', 338 - lift); ref.gap.setAttribute('height', lift);
+  if (ref.flows.dataset.n !== String(Math.round(lift)) + (d >= 0 ? 'a' : 'b')) {
+    ref.flows.dataset.n = String(Math.round(lift)) + (d >= 0 ? 'a' : 'b');
+    let h = ''; if (lift > 8) { const n = Math.max(1, Math.floor(lift / 40)); for (let i = 0; i < n; i++) { const y = 338 - 12 - i * 30; h += `<line class="flow on ${d >= 0 ? '' : 'rev'}" x1="${GX0 + 4}" x2="${GX1 - 4}" y1="${y}" y2="${y}" style="animation-delay:${-i * .2}s"/>`; } }
+    ref.flows.innerHTML = h;
+  }
+  // ตัวเลขสรุป
+  $('#dV').textContent = Math.abs(d).toFixed(2);
+  $('#dD').textContent = !show ? T('ระดับเท่ากัน', 'Level') : d > 0 ? T('ท่าจีนสูงกว่า', 'Tha Chin higher') : T('คลองสูงกว่า', 'Canal higher');
+  capSet($('#cL'), s.L, REAL.bankL, REAL.bedL); capSet($('#cR'), s.R, REAL.bankR, REAL.bedR);
+  $('#rL').textContent = s.L.toFixed(3); $('#rR').textContent = s.R.toFixed(3); $('#rD').textContent = sgn(d);
+  $('#sD').textContent = !show ? T('ระดับน้ำสองฝั่งเท่ากัน', 'Both sides are level') : d > 0 ? T('แม่น้ำท่าจีนสูงกว่าคลองมหาสวัสดิ์', 'The Tha Chin is higher than Khlong Maha Sawat') : T('คลองมหาสวัสดิ์สูงกว่าแม่น้ำท่าจีน', 'Khlong Maha Sawat is higher than the Tha Chin');
+}
+let tw = null;
+function tweenTo(t, dur) {
+  cancelAnimationFrame(tw);
+  const a = { ...CUR }; if (reduced || !dur) { CUR = { ...t }; frame(CUR); return; }
+  const t0 = performance.now(), ease = x => 1 - Math.pow(1 - x, 3);
+  const step = now => { const k = ease(clamp((now - t0) / dur, 0, 1)); CUR = { L: a.L + (t.L - a.L) * k, R: a.R + (t.R - a.R) * k, open: a.open + (t.open - a.open) * k }; frame(CUR); if (k < 1) tw = requestAnimationFrame(step); };
+  tw = requestAnimationFrame(step);
+}
+function placeOrb() {
+  if (!ref.orb) return;
+  const f = PH.frac, x = S.vx0 + S.vw * (0.1 + 0.8 * f), y = 196 - Math.sin(Math.PI * f) * 150;
+  ref.orb.style.transform = `translate(${x.toFixed(0)}px,${y.toFixed(0)}px)`;
+}
+function applyPhase() {
+  const sel = $('#selPhase').value; const base = phaseOf(TIME);
+  PH = sel === 'auto' ? base : { cls: sel, txt: base.txt, frac: FORCE[sel] };
+  ['day', 'dusk', 'night'].forEach(c => sceneEl.classList.toggle(c, c === PH.cls));
+  sceneEl.classList.toggle('raining', RAIN);
+  placeOrb();
+}
+
+/* ───────── แถบย้อนดู ───────── */
+const slider = $('#slider'), strip = $('#strip'), cursor = $('#cursor'), playIc = $('#playIc');
+const PLAY = 'M8 5v14l11-7z', PAUSE = 'M7 5h4v14H7zM13 5h4v14h-4z';
+strip.setAttribute('viewBox', `0 0 ${N} 34`);
+const buildStrip = () => strip.innerHTML = SER.map((p, i) => { const ph = phaseOf(p.t), hh = p.rain > 0 ? Math.min(20, 3 + p.rain * 2.2) : 0;
+  return `<rect x="${i}" y="23" width="1.02" height="11" fill="${PH_COL[ph.cls]}" opacity=".9"/>${hh ? `<rect x="${i}" y="${(21 - hh).toFixed(1)}" width="1.02" height="${hh.toFixed(1)}" fill="#4aa3df" opacity=".9"/>` : ''}${p.real && i < N - 1 ? `<rect x="${i}" y="0" width="1.02" height="3" fill="#0a8fb4"/>` : ''}`; }).join('');
+buildStrip();
+const dockSub = () => $('#dockSub').textContent = REAL_N >= N
+  ? T(`ย้อนดู ${N - 1} ชม. · เหลือง/น้ำเงิน = วัน/คืน`, `Look back ${N - 1} hrs · yellow/blue = day/night`)
+  : REAL_N > 1
+    ? T(`ย้อนดู ${N - 1} ชม. (ค่าจริง ${REAL_N} ชม. ล่าสุด ก่อนหน้าเป็นค่าตัวอย่าง) · เหลือง/น้ำเงิน = วัน/คืน`, `Look back ${N - 1} hrs (last ${REAL_N} hrs measured, earlier is sample data) · yellow/blue = day/night`)
+    : T(`ย้อนดู ${N - 1} ชม. (ค่าตัวอย่าง) · เหลือง/น้ำเงิน = วัน/คืน`, `Look back ${N - 1} hrs (sample data) · yellow/blue = day/night`);
+dockSub();
+let timer = null;
+function stop() { clearInterval(timer); timer = null; playIc.setAttribute('d', PLAY); }
+function setLabels(i) {
+  i = +i; const p = SER[i], live = i >= N - 1, real = live || p.real;
+  $('#dockLbl').textContent = live ? `${T('ล่าสุด', 'Latest')} ${fmtDT(p.t)} · ${phaseOf(p.t).txt}` : `${fmtDT(p.t)} · ${phaseOf(p.t).txt}${real ? '' : ' · ' + T('ค่าตัวอย่าง', 'sample')}`;
+  const prev = SER[Math.max(0, i - 6)], dl = p.L - prev.L, dr = p.R - prev.R;
+  const tr = v => T(`ใน 6 ชม. ${v > 0.004 ? 'ขึ้น' : v < -0.004 ? 'ลด' : 'ทรงตัว'} ${sgn(v)} ม.`, `${v > 0.004 ? 'Up' : v < -0.004 ? 'Down' : 'Steady'} ${sgn(v)} m in 6 hrs`);
+  const bk = (bank, bed, v) => T(`ต่ำกว่าตลิ่ง ${(bank - v).toFixed(2)} ม. · ความลึกน้ำ ${(v - bed).toFixed(2)} ม.`, `${(bank - v).toFixed(2)} m below bank · ${(v - bed).toFixed(2)} m deep`);
+  $('#sL').textContent = live ? bk(REAL.bankL, REAL.bedL, p.L) : real ? tr(dl) : `${T('ค่าตัวอย่าง', 'Sample')} · ${tr(dl)}`;
+  $('#sR').textContent = live ? bk(REAL.bankR, REAL.bedR, p.R) : real ? tr(dr) : `${T('ค่าตัวอย่าง', 'Sample')} · ${tr(dr)}`;
+}
+function apply(i, dur = 900) {
+  i = +i; const p = SER[i], live = i >= N - 1;
+  cursor.style.left = `calc(${(i + .5) / N * 100}% - 1.5px)`;
+  TIME = p.t; RAIN = $('#chkRain').checked || (!live && p.rain > 0);
+  applyPhase();
+  setLabels(i);
+  tweenTo({ L: p.L, R: p.R, open: CUR.open }, dur);
+}
+slider.addEventListener('input', () => { stop(); apply(slider.value, 500); });
+$('#play').addEventListener('click', () => {
+  if (timer) { stop(); return; }
+  if (+slider.value >= N - 1) slider.value = 0;
+  playIc.setAttribute('d', PAUSE);
+  timer = setInterval(() => { slider.value = +slider.value + 1; apply(slider.value, 360); if (+slider.value >= N - 1) stop(); }, reduced ? 900 : 380);
+  apply(slider.value, 360);
+});
+$('#toLive').addEventListener('click', () => { stop(); slider.value = N - 1; apply(N - 1); });
+
+/* ───────── ตัวควบคุมทดลอง ───────── */
+$('#selPhase').addEventListener('change', applyPhase);
+$('#chkRain').addEventListener('change', () => { RAIN = $('#chkRain').checked; applyPhase(); });
+$('#rngOpen').addEventListener('input', e => { $('#lblOpen').textContent = e.target.value + '%'; tweenTo({ ...CUR, open: e.target.value / 100 }, 500); });
+
+/* ───────── เริ่มต้น ───────── */
+let rzT; new ResizeObserver(() => { clearTimeout(rzT); rzT = setTimeout(build, 80); }).observe(host);
+/* ───────── ค่าจริงจาก Supabase (หน้าแอปส่งมาทาง postMessage) ───────── */
+const MOCK0 = I18N.mock.slice();
+function applyLive(m) {
+  if (!m || !m.L || !m.R || !m.L.latest || !m.R.latest) return;
+  const A = m.L, B = m.R, num = v => v == null ? NaN : +v;
+  const end = new Date(Math.max(new Date(A.latest.t), new Date(B.latest.t))); end.setMinutes(0, 0, 0);
+  const bank = o => { const v = [o.latest.left_bank, o.latest.right_bank].map(num).filter(isFinite); return v.length ? Math.min(...v) : NaN; };
+  const idx = arr => { const mp = new Map(); (arr || []).forEach(([t, v]) => { const k = Math.round((end - new Date(t)) / HR); if (k >= 0 && k < N && isFinite(num(v))) mp.set(N - 1 - k, num(v)); }); return mp; };
+  const mL = idx(A.series), mR = idx(B.series);
+  if (!mL.has(N - 1)) mL.set(N - 1, num(A.latest.level));
+  if (!mR.has(N - 1)) mR.set(N - 1, num(B.latest.level));
+  if (!isFinite(mL.get(N - 1)) || !isFinite(mR.get(N - 1))) return;
+  REAL.t = end; REAL.L = mL.get(N - 1); REAL.R = mR.get(N - 1);
+  if (isFinite(bank(A))) REAL.bankL = bank(A); if (isFinite(bank(B))) REAL.bankR = bank(B);
+  if (isFinite(num(A.latest.ground))) REAL.bedL = num(A.latest.ground); if (isFinite(num(B.latest.ground))) REAL.bedR = num(B.latest.ground);
+  /* ช่วงที่ไม่มีค่าจริง: ใช้เส้นตัวอย่างต่อจากค่าจริงตัวแรกที่มี */
+  const first = mp => Math.min(...mp.keys());
+  const iL = first(mL), iR = first(mR), aL = mL.get(iL), aR = mR.get(iR);
+  for (let i = 0; i < N; i++) {
+    const p = SER[i];
+    p.t = new Date(end.getTime() - (N - 1 - i) * HR);
+    p.L = mL.has(i) ? mL.get(i) : aL + fL(i) - fL(iL);
+    p.R = mR.has(i) ? mR.get(i) : aR + fR(i) - fR(iR);
+    p.real = mL.has(i) && mR.has(i);
+  }
+  let k = 0; for (let i = N - 1; i >= 0 && SER[i].real; i--) k++;
+  REAL_N = Math.max(1, k);
+  E0 = Math.floor((Math.min(...SER.map(s => Math.min(s.L, s.R))) - 0.4) * 2) / 2;
+  E1 = Math.ceil((Math.max(REAL.bankL, REAL.bankR, ...SER.map(s => Math.max(s.L, s.R))) + 0.3) * 2) / 2;
+  const mo = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'], moE = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const hm = `${String(end.getHours()).padStart(2, '0')}:00`;
+  I18N.mock = REAL_N >= N
+    ? [`ค่าจากโทรมาตร สสน. ล่าสุด ${end.getDate()} ${mo[end.getMonth()]} ${hm}`, `HII telemetry, latest ${end.getDate()} ${moE[end.getMonth()]} ${hm}`]
+    : [`ค่าล่าสุดจากโทรมาตร สสน. ${end.getDate()} ${mo[end.getMonth()]} ${hm} · ค่าจริง ${REAL_N} ชม. ก่อนหน้าเป็นค่าตัวอย่าง`, `Latest HII telemetry, ${end.getDate()} ${moE[end.getMonth()]} ${hm} · ${REAL_N} hrs measured, earlier is sample data`];
+  stop(); applyStatic(); dockSub(); buildStrip(); build();
+  slider.value = N - 1; apply(N - 1, 600);
+}
+window.addEventListener('message', e => { if (e.data && e.data.kind === 'live') applyLive(e.data); });
+window.addEventListener('message', e => { if (e.data && e.data.kind === 'lang' && (e.data.lang === 'en' || e.data.lang === 'th') && e.data.lang !== LG) {
+  LG = e.data.lang; applyStatic(); dockSub(); build(); setLabels(+slider.value); } });
+try { const q = new URLSearchParams(location.hash.slice(1)).get('lang'); if (q === 'en') LG = 'en'; } catch (e) {}
+applyStatic(); dockSub();
+build(); setLabels(N - 1);
+if (reduced) apply(N - 1, 0);
+else {
+  CUR = { L: E0, R: E0, open: 0 }; frame(CUR);
+  let done = false; const go = () => { if (done) return; done = true; apply(N - 1, 1600); };
+  if ('IntersectionObserver' in window) { const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); setTimeout(go, 200); } }, { threshold: .35 }); io.observe($('#scene')); }
+  else go();
+  setTimeout(go, 15000);
+}
+window.__ready = true;
+</script>
+</body>
+</html>
