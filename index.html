@@ -1127,7 +1127,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
 .rt-tot>div{background:#f3f8fa;border-radius:12px;padding:8px 10px;text-align:center}.rt-tot>div span{display:block;font-size:12.5px;color:var(--muted)}
 .rt-tot>div b{font-size:20px}.rt-tot>div.b b{color:#d9822b}.rt-tot>div.s{background:#fff5ea}.rt-tot>div.s b{color:#b45309}.rt-tot>div.s small{margin-left:6px;font-weight:800;color:#b45309}
 .rt-tot p{grid-column:1/-1;margin:0;text-align:right;font-size:12px;color:var(--muted)}
-.rt-facts{grid-template-columns:repeat(3,minmax(0,1fr))!important}.rt-facts b{color:#b45309!important;font-size:16px!important}
+.rt-facts{grid-template-columns:repeat(2,minmax(0,1fr))!important}.rt-facts b{color:#b45309!important;font-size:16px!important}
 .rt-val{display:flex;flex-direction:column;gap:6px}
 .rt-vr{display:grid;grid-template-columns:minmax(120px,170px) 1fr 64px;gap:8px;align-items:center}
 .rt-vr .n{font-size:13.5px;font-weight:700;display:flex;flex-direction:column}.rt-vr .n small{font-weight:500;font-size:11.5px;color:var(--muted)}
@@ -2219,7 +2219,7 @@ const TOPICS = [
 
  {id:'ratoon',introPics:[{th:'นาข้าวในแปลงเกษตรคุณวรรณา',en:'Rice in Khun Wanna’s field'}],group:'dry',icon:'rice',module:'ratoon',map:false,
   title:{th:'ข้าวล้มตอซัง',en:'Ratoon rice'},
-  hook:{th:'หว่านครั้งเดียว เก็บเกี่ยวได้ถึง 3 รอบ ต้นทุนลดลง 1,860 บาท/ไร่',en:'Sow once, harvest up to three times, and cut costs by 1,860 baht a rai'},
+  hook:{th:'หว่านครั้งเดียว เก็บเกี่ยวได้ถึง 3 รอบ ต้นทุนลดลง 2,040 บาท/ไร่',en:'Sow once, harvest up to three times, and cut costs by 2,040 baht a rai'},
   intro:{th:'การทำนาแบบล้มตอซัง (ไว้ตอ) คือหลังเกี่ยวข้าวรอบหว่านแล้ว ตัดหรือย่ำตอซังให้ราบ ปล่อยให้หน่อข้าวแตกขึ้นมาใหม่แล้วเลี้ยงเป็นข้าวรอบต่อไป โดยไม่ต้องทำเทือกและไม่ต้องซื้อเมล็ดพันธุ์ใหม่ ชาวนาบ้านศาลาดินใช้เทคนิคนี้ในพื้นที่ที่น้ำไม่ท่วมและควบคุมน้ำได้ ช่วยร่นเวลาเก็บเกี่ยว และใช้น้ำ ยา และแรงงานน้อยลง',
          en:'Ratoon rice means that after the sown crop is harvested, the stubble is cut or rolled flat and left to sprout again as the next crop, with no field puddling and no new seed. Ban Saladin farmers use it on land that does not flood and where water can be controlled. The crop is ready sooner and needs less water, fewer sprays and less labour.'},
   steps:[
@@ -2229,7 +2229,7 @@ const TOPICS = [
    {th:'ถ้าดินชื้นพอ หน่อจะแตกเขียวเต็มแปลงในราว 7 วัน ถ้าดินแห้งให้สูบน้ำราด ไม่ต้องขังน้ำลึก จุดที่ต้นบางให้หว่านข้าวอายุสั้นเสริม',en:'If the soil is moist, new shoots cover the field in about 7 days; if dry, spray water on rather than flooding deep. Patch thin spots with a very short-season variety'},
    {th:'ใส่ปุ๋ยเร็วขึ้น เริ่ม 7–15 วันหลังตัดตอ ใส่ 3 ครั้งเท่าเดิม เพราะข้าวตออายุสั้นลงราว 20 วัน',en:'Fertilise earlier, starting 7–15 days after cutting, still three times, because the ratoon crop matures about 20 days sooner'},
    {th:'เลี้ยงตอได้ 1–2 รอบ รวมเก็บเกี่ยวสูงสุด 3 รอบ รอบหลังต้นข้าวจะบางลงจากรอยล้อรถเกี่ยว',en:'Grow 1–2 ratoon crops, up to three harvests in all; later rounds thin out where harvester wheels have run'}],
-  res:[{v:'1,860',u:{th:'บาท/ไร่',en:'baht/rai'},l:{th:'ต้นทุนที่ลดลง (5,600 → 3,740 บาท/ไร่)',en:'lower cost (5,600 → 3,740 baht a rai)'}},
+  res:[{v:'2,040',u:{th:'บาท/ไร่',en:'baht/rai'},l:{th:'ต้นทุนที่ลดลง (5,600 → 3,560 บาท/ไร่)',en:'lower cost (5,600 → 3,560 baht a rai)'}},
        {v:'3',u:{th:'รอบ',en:'harvests'},l:{th:'เก็บเกี่ยวสูงสุดจากการหว่าน 1 ครั้ง',en:'at most from one sowing'}},
        {v:'101',u:{th:'ถัง',en:'tang'},l:{th:'ผลผลิตเลี้ยงตอรอบแรก มากกว่ารอบหว่าน (90 ถัง)',en:'from the first ratoon crop, more than the sown crop (90 tang)'}},
        {v:'≈20',u:{th:'วัน',en:'days'},l:{th:'อายุเก็บเกี่ยวสั้นลง',en:'shorter to harvest'}}],
@@ -3634,7 +3634,7 @@ const RT_ROUNDS = [
 const RT_COST = [
   [{th:'ค่าทำเทือก', en:'Field puddling'}, 600, 0],
   [{th:'ค่าข้าวปลูก', en:'Seed'}, 500, 0],
-  [{th:'ค่าฉีดยาคุมหญ้า', en:'Weed spray'}, 360, 180],
+  [{th:'ค่าฉีดยาคุมหญ้า (ไม่ฉีดเลย)', en:'Weed spray (none needed)'}, 360, 0],
   [{th:'ค่ายาฆ่าแมลง (5 → 3 ครั้ง)', en:'Insecticide (5 → 3 sprays)'}, 1000, 600],
   [{th:'ค่าปุ๋ย 3 ครั้ง', en:'Fertiliser, 3 rounds'}, 1200, 1200],
   [{th:'ค่าเกี่ยว', en:'Harvesting'}, 600, 600],
@@ -3679,6 +3679,7 @@ MODULES.ratoon = {
       <div class="kv hfacts rt-facts">
         <div><b>${T('ไม่ทำเทือก', 'No puddling')}</b><span>${T('ไม่ต้องขังน้ำลึก 15 ซม. ถ้าดินแห้งใช้สูบน้ำราดแทน ผู้ให้ข้อมูลประเมินว่าใช้น้ำน้อยลงราว 50% (ยังไม่ได้ตวงวัด)', 'No 15 cm of standing water; if the soil is dry, water is sprayed on. The farmer estimates about 50% less water (not yet measured)')}</span></div>
         <div><b>${T('ไม่ซื้อเมล็ดพันธุ์', 'No new seed')}</b><span>${T('ใช้หน่อที่แตกจากตอเดิม หว่านเสริมเฉพาะจุดที่บาง', 'The new crop grows from the old stubble; only thin spots are reseeded')}</span></div>
+        <div><b>${T('ไม่ฉีดยาคุมหญ้า', 'No weed spray')}</b><span>${T('ข้าวตอขึ้นคลุมแปลงเร็ว ไม่ต้องฉีดยาคุมหญ้าเลย ประหยัด 360 บาท/ไร่', 'The ratoon crop covers the field quickly, so no weed spray is needed, saving 360 baht a rai')}</span></div>
         <div><b>${T('ยาฆ่าแมลง 5–7 → 3 ครั้ง', 'Sprays 5–7 → 3')}</b><span>${T('ข้าวอายุสั้นลงราว 20 วัน จึงฉีดยาน้อยลง', 'The crop is about 20 days shorter, so fewer sprays are needed')}</span></div>
       </div>
 
