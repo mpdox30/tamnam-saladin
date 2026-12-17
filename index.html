@@ -1136,6 +1136,12 @@ svg.leaflet-image-layer.leaflet-interactive path {
 @keyframes rtBar{from{transform:scaleX(0)}}
 .rt-vr>b{text-align:right;font-size:15px}
 .rt-x{margin:4px 0 0;font-size:13px;color:#3c4a54}
+.rt-st{width:100%;height:auto;display:block;background:linear-gradient(#fffdf7,#fff);border:1px solid var(--line);border-radius:12px;margin-top:6px}
+.rt-st .st-b{transform-box:fill-box;transform-origin:bottom;animation:stUp .7s cubic-bezier(.3,1.2,.5,1) both}
+@keyframes stUp{from{transform:scaleY(0)}}
+.rt-st .st-v{font-size:17px;font-weight:800;fill:#7c2d12}.rt-st .st-n{font-size:12.5px;font-weight:700;fill:#1e2b33}
+.rt-st .st-s{font-size:10.5px;fill:#5d6b75}.rt-st .st-d{font-size:12px;font-weight:800;fill:#3f8a32}
+@media (max-width:620px){.rt-st .st-v{font-size:25px}.rt-st .st-n{font-size:20px}.rt-st .st-s{display:none}.rt-st .st-d{font-size:21px}}
 .rt-warn{margin-top:16px;background:#fff7ed;border:1px solid #fed7aa;border-radius:12px;padding:10px 14px;display:flex;flex-direction:column;gap:4px;font-size:13.5px;line-height:1.5}
 .rt-warn b{color:#b45309}
 @media (max-width:620px){.rt-row{grid-template-columns:1fr auto}.rt-row .bars{grid-column:1/-1;order:3}.rt-facts{grid-template-columns:1fr!important}.rt-vr{grid-template-columns:110px 1fr 54px}}
@@ -2229,10 +2235,7 @@ const TOPICS = [
    {th:'ถ้าดินชื้นพอ หน่อจะแตกเขียวเต็มแปลงในราว 7 วัน ถ้าดินแห้งให้สูบน้ำราด ไม่ต้องขังน้ำลึก จุดที่ต้นบางให้หว่านข้าวอายุสั้นเสริม',en:'If the soil is moist, new shoots cover the field in about 7 days; if dry, spray water on rather than flooding deep. Patch thin spots with a very short-season variety'},
    {th:'ใส่ปุ๋ยเร็วขึ้น เริ่ม 7–15 วันหลังตัดตอ ใส่ 3 ครั้งเท่าเดิม เพราะข้าวตออายุสั้นลงราว 20 วัน',en:'Fertilise earlier, starting 7–15 days after cutting, still three times, because the ratoon crop matures about 20 days sooner'},
    {th:'เลี้ยงตอได้ 1–2 รอบ รวมเก็บเกี่ยวสูงสุด 3 รอบ รอบหลังต้นข้าวจะบางลงจากรอยล้อรถเกี่ยว',en:'Grow 1–2 ratoon crops, up to three harvests in all; later rounds thin out where harvester wheels have run'}],
-  res:[{v:'2,040',u:{th:'บาท/ไร่',en:'baht/rai'},l:{th:'ต้นทุนที่ลดลง (5,600 → 3,560 บาท/ไร่)',en:'lower cost (5,600 → 3,560 baht a rai)'}},
-       {v:'3',u:{th:'รอบ',en:'harvests'},l:{th:'เก็บเกี่ยวสูงสุดจากการหว่าน 1 ครั้ง',en:'at most from one sowing'}},
-       {v:'101',u:{th:'ถัง',en:'tang'},l:{th:'ผลผลิตเลี้ยงตอรอบแรก มากกว่ารอบหว่าน (90 ถัง)',en:'from the first ratoon crop, more than the sown crop (90 tang)'}},
-       {v:'≈20',u:{th:'วัน',en:'days'},l:{th:'อายุเก็บเกี่ยวสั้นลง',en:'shorter to harvest'}}],
+  res:[],
   src:{th:'เอกสาร การทำนาแบบล้มตอซัง บ้านศาลาดิน',en:'Ban Saladin ratoon rice document'}}
 
 ];
@@ -3683,10 +3686,12 @@ MODULES.ratoon = {
         <div><b>${T('ยาฆ่าแมลง 5–7 → 3 ครั้ง', 'Sprays 5–7 → 3')}</b><span>${T('ข้าวอายุสั้นลงราว 20 วัน จึงฉีดยาน้อยลง', 'The crop is about 20 days shorter, so fewer sprays are needed')}</span></div>
       </div>
 
-      <p class="rt-h">${T('มูลค่าข้าว 1 กก. เมื่อแปรรูป (บาท)', 'What 1 kg of rice is worth once processed (baht)')}</p>
-      <div class="rt-val" id="rtVal"></div>
-      <p class="cap">${T('ข้าวตังคิดจากข้าวสาร 1 กก. · ข้าวเปลือกสีเป็นข้าวสารได้ราว 60% ที่เหลือเป็นปลายข้าวและรำ', 'Crackers are counted from 1 kg of milled rice · milling paddy gives about 60% milled rice; the rest is broken rice and bran')}</p>
+      <div id="rtValSec">
+      <svg viewBox="0 0 560 300" id="rtVal" class="rt-st" role="img" aria-label="${T('บันไดมูลค่าข้าว 1 กก. เมื่อแปรรูป', 'Value staircase of 1 kg of rice when processed')}"></svg>
+      <p class="rt-x">${T('ข้าวสาร 1 กก. ทำเป็นข้าวตังซอง มีมูลค่า', '1 kg of milled rice as bagged crackers is worth')} <b>25 ${T('เท่า', '×')}</b> ${T('ของการขายเป็นข้าวสาร ขั้นที่มูลค่าเพิ่มมากที่สุดคือการทำข้าวตัง (+750 บาท)', 'its value as milled rice; the biggest jump comes from making crackers (+750 baht)')}</p>
+      <p class="cap">${T('ความสูงขั้นตามมูลค่าจริง · ตัวเลขสีเขียวคือมูลค่าที่เพิ่มในขั้นนั้น · ข้าวตังคิดจากข้าวสาร 1 กก. · ข้าวเปลือกสีเป็นข้าวสารได้ราว 60% ที่เหลือเป็นปลายข้าวและรำ', 'Step heights show real values · green figures are the value added at each step · crackers are counted from 1 kg of milled rice · milling paddy gives about 60% milled rice; the rest is broken rice and bran')}</p>
       ${typeof openProduct === 'function' && typeof PRODUCTS !== 'undefined' && PRODUCTS.some(p => p.id === 'khaotang') ? `<div class="ctrl"><button type="button" class="tog" id="rtProd">${T('ดูผลิตภัณฑ์ข้าวตังบ้านศาลาดิน →', 'See Ban Saladin rice crackers →')}</button></div>` : ''}
+      </div>
 
       <div class="rt-warn"><b>${T('ข้อควรระวัง', 'Watch out for')}</b>
         <span>${T('ต้องทำในพื้นที่ที่น้ำไม่ท่วมและควบคุมน้ำได้ ถ้าฝนชุกหรือน้ำขังหลังตัดตอขณะหน่อยังไม่งอก หน่อข้าวจะเน่าตาย', 'Only on land that does not flood and where water can be controlled: heavy rain or standing water before the shoots emerge rots them')}</span>
@@ -3735,11 +3740,23 @@ MODULES.ratoon = {
         .map(([v, l]) => `<div><b class="num">${fmt(v)}</b><span>${l}</span></div>`).join(''); };
     inp.oninput = upd; upd();
 
-    const vmx = Math.log10(RT_VAL[RT_VAL.length - 1][1]);
-    $('#rtVal', r).innerHTML = RT_VAL.map((v, i) => `<div class="rt-vr" style="--d:${i * 120}ms"><span class="n">${esc(L(v[0]))}<small>${esc(L(v[2]))}</small></span>
-      <span class="bar"><i style="width:${Math.max(6, Math.log10(v[1]) / vmx * 100).toFixed(1)}%"></i></span><b class="num">${fmt(v[1])}</b></div>`).join('') +
-      `<p class="rt-x">${T('ข้าวสาร 1 กก. ทำเป็นข้าวตังซอง มีมูลค่า', '1 kg of milled rice as bagged crackers is worth')} <b>${fmt(1250 / 50)} ${T('เท่า', '×')}</b> ${T('ของการขายเป็นข้าวสาร (สเกลกราฟแบบลอการิทึม)', 'its value as milled rice (log-scale bars)')}</p>`;
+    { const W = 560, x0 = 8, base = 222, top = 46, sw = (W - x0 - 8) / RT_VAL.length, mx = RT_VAL[RT_VAL.length - 1][1], y = v => base - (base - top) * v / mx;
+      const C = ['#d9b45a', '#cf9a3e', '#c2741f', '#b45309', '#92400e'];
+      const LB = LANG === 'en' ? [['Paddy'], ['Milled', 'rice'], ['Rice', 'crackers'], ['Canned', 'crackers'], ['Bagged', 'crackers']] : [['ข้าวเปลือก'], ['ข้าวสาร'], ['ข้าวตัง', 'แผ่น'], ['ข้าวตัง', 'กระป๋อง'], ['ข้าวตัง', 'ซอง']];
+      let g = `<line x1="0" x2="${W}" y1="${base}" y2="${base}" stroke="#d6dde2"/>`;
+      RT_VAL.forEach((v, i) => { const x = x0 + i * sw, w = sw - 8, yy = y(v[1]), cx = x + w / 2;
+        g += `<rect class="st-b" x="${x}" y="${yy}" width="${w}" height="${Math.max(3, base - yy)}" rx="6" fill="${C[i]}" style="animation-delay:${i * 140}ms"/>
+          <text class="st-v" x="${cx}" y="${yy - 8}" text-anchor="middle">${fmt(v[1])}</text>
+          <text class="st-n" x="${cx}" y="${base + 20}" text-anchor="middle">${LB[i].map((t, k) => `<tspan x="${cx}" dy="${k ? '1.15em' : 0}">${esc(t)}</tspan>`).join('')}</text>
+          <text class="st-s" x="${cx}" y="${base + 22 + LB[i].length * 16}" text-anchor="middle">${esc(L(v[2]))}</text>`;
+        if (i) { const d = v[1] - RT_VAL[i - 1][1], py = Math.min(yy, y(RT_VAL[i - 1][1])) - 30;
+          g += `<text class="st-d" x="${x - 4}" y="${py}" text-anchor="middle">+${fmt(d)}</text>`; } });
+      $('#rtVal', r).innerHTML = g; }
     const pb = $('#rtProd', r); if (pb) pb.onclick = () => openProduct('khaotang');
+    const vs = $('#rtValSec', r), btns = document.querySelector('#drBody .dr-sec.btns');
+    if (vs && btns) { const sec = document.createElement('div'); sec.className = 'dr-sec';
+      sec.innerHTML = `<h4>${esc(T('มูลค่าข้าว 1 กก. เมื่อแปรรูป (บาท)', 'What 1 kg of rice is worth once processed (baht)'))}</h4><div class="box mod rt"></div>`;
+      sec.lastChild.appendChild(vs); btns.before(sec); }
   }
 };
 
