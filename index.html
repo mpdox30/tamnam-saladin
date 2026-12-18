@@ -1400,6 +1400,14 @@ table.t th{font-size:13px;color:var(--muted);font-weight:700}
 @media (max-width:620px){.lp-steps{flex-direction:column}.lp-steps em{display:none}.lp-mon{font-size:10px}}
 @media (prefers-reduced-motion:reduce){.lp *{animation:none!important}}
 </style>
+<!--PWA:start-->
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ศาลาดิน">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<!--PWA:end-->
 </head>
 <body>
 <header class="hero">
@@ -3999,4 +4007,72 @@ addEventListener('message', e => { if (e.data && e.data.kind === 'ready') livePo
   setInterval(liveLoad, 10 * 60e3);
 })();
 </script>
+<!--PWA-BAR:start-->
+<style>
+#pwa-bar{position:fixed;left:0;right:0;bottom:0;z-index:55;display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:space-between;
+ padding:12px 18px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(135deg,#07566a,#0a6a7c 55%,#2f8f5b);color:#fff;
+ font-family:var(--font,'Sarabun',Tahoma,sans-serif);box-shadow:0 -10px 30px -12px rgba(5,40,60,.45);transform:translateY(110%);transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+#pwa-bar.on{transform:none}
+#pwa-bar[hidden]{display:none}
+#pwa-bar .pw-t{display:flex;align-items:center;gap:12px;flex:1 1 240px;min-width:0}
+#pwa-bar img{width:40px;height:40px;border-radius:10px;flex:none;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+#pwa-bar b{display:block;font-size:14px;line-height:1.35}
+#pwa-bar small{display:block;font-size:12px;line-height:1.45;opacity:.85}
+#pwa-bar .pw-b{display:flex;gap:8px;flex:none}
+#pwa-bar button{font:inherit;font-size:13px;font-weight:700;border:0;border-radius:9px;padding:8px 16px;cursor:pointer}
+#pwa-bar .pw-go{background:#fff;color:#07566a}
+#pwa-bar .pw-x{background:rgba(255,255,255,.2);color:#fff;padding:8px 12px}
+#pwa-bar button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){#pwa-bar{transition:none}}
+@media print{#pwa-bar{display:none}}
+</style>
+<div id="pwa-bar" role="dialog" aria-live="polite" hidden>
+ <div class="pw-t"><img src="icons/icon-192.png" alt=""><div><b class="pw-h"></b><small class="pw-s"></small></div></div>
+ <div class="pw-b"><button type="button" class="pw-go" hidden></button><button type="button" class="pw-x"></button></div>
+</div>
+<script>
+(function () {
+  var KEY = "sal_pwa_dismiss_until", WEEK = 7 * 864e5;
+  if ("serviceWorker" in navigator && location.protocol !== "file:") {
+    window.addEventListener("load", function () { navigator.serviceWorker.register("sw.js", { scope: "./" }).catch(function () {}); });
+  }
+  var T = {
+    th: { h: "เพิ่ม App ลงหน้าจอมือถือ", s: "เปิดได้ทันทีโดยไม่ต้องพิมพ์ URL · ดูข้อมูลล่าสุดที่โหลดไว้ได้แม้สัญญาณหลุด",
+          ios: "แตะปุ่มแชร์ (สี่เหลี่ยมมีลูกศรขึ้น) ใน Safari แล้วเลือก \u201Cเพิ่มลงในหน้าจอโฮม\u201D", go: "ติดตั้ง", ok: "เข้าใจแล้ว", x: "ปิด" },
+    en: { h: "Add the app to your home screen", s: "Open instantly without typing a URL · view the last loaded data even when the signal drops",
+          ios: "Tap the Share button (square with an up arrow) in Safari, then choose \u201CAdd to Home Screen\u201D", go: "Install", ok: "Got it", x: "Close" }
+  };
+  var bar = document.getElementById("pwa-bar"), prompt = null, shown = false;
+  function standalone() { try { return matchMedia("(display-mode: standalone)").matches || navigator.standalone === true; } catch (e) { return false; } }
+  function ios() { var u = navigator.userAgent || ""; var d = /iPad|iPhone|iPod/.test(u) || (u.indexOf("Mac") > -1 && navigator.maxTouchPoints > 1);
+    return d && /Safari/.test(u) && !/CriOS|FxiOS|EdgiOS|OPiOS|Line\//.test(u); }
+  function dismissed() { try { return +(localStorage.getItem(KEY) || 0) > Date.now(); } catch (e) { return false; } }
+  function remember() { try { localStorage.setItem(KEY, String(Date.now() + WEEK)); } catch (e) {} }
+  function text() {
+    var t = T[(document.documentElement.lang || "th").slice(0, 2) === "en" ? "en" : "th"];
+    bar.querySelector(".pw-h").textContent = t.h;
+    bar.querySelector(".pw-s").textContent = prompt ? t.s : t.ios;
+    var go = bar.querySelector(".pw-go"), x = bar.querySelector(".pw-x");
+    go.textContent = t.go; go.hidden = !prompt;
+    x.textContent = prompt ? "\u2715" : t.ok; x.setAttribute("aria-label", t.x);
+  }
+  function show() {
+    if (shown || standalone() || dismissed()) return;
+    shown = true; text(); bar.hidden = false;
+    requestAnimationFrame(function () { requestAnimationFrame(function () { bar.classList.add("on"); }); });
+  }
+  function hide() { bar.classList.remove("on"); setTimeout(function () { bar.hidden = true; }, 500); }
+  new MutationObserver(function () { if (shown) text(); }).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
+  window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); prompt = e; if (shown) text(); else setTimeout(show, 3000); });
+  window.addEventListener("appinstalled", function () { prompt = null; hide(); });
+  if (ios() && !standalone()) setTimeout(show, 3000);
+  bar.querySelector(".pw-go").addEventListener("click", function () {
+    if (!prompt) return;
+    prompt.prompt();
+    prompt.userChoice.then(function (r) { if (r.outcome !== "accepted") remember(); prompt = null; hide(); });
+  });
+  bar.querySelector(".pw-x").addEventListener("click", function () { remember(); hide(); });
+})();
+</script>
+<!--PWA-BAR:end-->
 </body></html>

@@ -1,0 +1,38 @@
+{
+  "id": "./",
+  "name": "สถานการณ์น้ำ · ชุมชนบ้านศาลาดิน",
+  "short_name": "ศาลาดิน",
+  "description": "ระดับน้ำ แผนที่ ผังน้ำ องค์ความรู้ และพิพิธภัณฑ์ ชุมชนบ้านศาลาดิน ต.มหาสวัสดิ์ จ.นครปฐม",
+  "lang": "th",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#eaf4fa",
+  "theme_color": "#0a6a7c",
+  "categories": [
+    "utilities",
+    "weather",
+    "education"
+  ],
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
