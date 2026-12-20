@@ -183,7 +183,8 @@ td .act button{border:1px solid #c9d6dd;background:#fff;border-radius:9px;paddin
   function renderList() {
     const base = SUMMARY ? SUMMARY.baseline.reduce((a, b) => a + +b.kg, 0) : 0;
     const monthly = ROWS.reduce((a, r) => a + +r.kg, 0);
-    const y = nowYM().slice(0, 4), thisYear = ROWS.filter(r => r.m.startsWith(y)).reduce((a, r) => a + +r.kg, 0);
+    const y = nowYM().slice(0, 4), yb = SUMMARY ? SUMMARY.baseline.find(x => +x.y === +y + 543) : null,
+      thisYear = (yb ? +yb.kg : 0) + ROWS.filter(r => r.m.startsWith(y)).reduce((a, r) => a + +r.kg, 0);   // ปีที่อยู่ในยอดรายปีเดิม (เช่น 2569) ใช้ยอดนั้น
     $('#sum').innerHTML = `<div><b>${fmt(base + monthly)}</b><span>${esc(t().total)} (${t().kgU})</span></div>
       <div><b>${fmt(thisYear)}</b><span>${esc(t().year(t().yr(+y)))} (${t().kgU})</span></div>`;
     $('#list').innerHTML = ROWS.length ? `<table><thead><tr><th>${esc(t().colM)}</th><th style="text-align:right">${esc(t().colKg)}</th><th></th></tr></thead><tbody>${
