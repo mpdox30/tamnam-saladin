@@ -1093,7 +1093,8 @@ svg.leaflet-image-layer.leaflet-interactive path {
 .btns{display:flex;flex-wrap:wrap;gap:10px}
 .btn{border:0;font-weight:700;font-size:14px;padding:10px 16px;border-radius:14px;cursor:pointer;color:#fff;background:linear-gradient(135deg,#0b4f78,#0a6a7c);box-shadow:0 10px 20px -10px rgba(10,80,120,.8);transition:transform .2s}
 .btn:hover{transform:translateY(-2px)}
-.hy-entry{margin-top:18px;padding-top:12px;border-top:1px dashed #c9d6dd;font-size:13.5px}.hy-entry a{color:#0a6a7c;font-weight:700;text-decoration:none}.hy-entry a:hover{text-decoration:underline}
+.btn.hy-entry{display:inline-flex;align-items:center;gap:6px;text-decoration:none;background:linear-gradient(135deg,#2f6b25,#4d9a3a);box-shadow:0 10px 20px -10px rgba(47,107,37,.8)}
+.btn.hy-entry::before{content:'';width:15px;height:15px;flex:none;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 20h9'/%3E%3Cpath d='M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 20h9'/%3E%3Cpath d='M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z'/%3E%3C/svg%3E") center/contain no-repeat}
 .btn.ghost{background:#fff;color:var(--b1);box-shadow:none;border:1.5px solid color-mix(in srgb,var(--b1) 35%,#fff)}
 .mod svg{display:block;width:100%;height:auto}
 .mod .cap{font-size:14px;color:var(--muted);margin:8px 2px 0}
@@ -2980,7 +2981,7 @@ function openTopic(id, keep, from) {
       <img src="${pSrc}" alt="${esc(L(t.poster.t))}"><span><b>${esc(L(t.poster.t))}</b><small>${esc(L(t.poster.s))}${pThOnly ? ' ' + esc(L(UI.posterTh)) : ''}</small><em>${esc(L(UI.zoomFull))} →</em></span></button></div>` : ''}
     <div class="dr-sec"><h4>${esc(L(UI.secSteps))}</h4><ol class="steps">${t.steps.map(s => `<li>${esc(L(s)).replace(/thaiwater\.net/i, m => `<a href="https://www.thaiwater.net/" target="_blank" rel="noopener">${m}</a>`)}</li>`).join('')}</ol></div>
     ${res}
-    <div class="dr-sec btns">${muLoc(id) ? `<button type="button" class="btn" id="goMap">${esc(L(UI.onMap))}</button>` : ''}<button type="button" class="btn ghost" id="drClose2">${esc(L(UI.close))}</button></div>`;
+    <div class="dr-sec btns">${muLoc(id) ? `<button type="button" class="btn" id="goMap">${esc(L(UI.onMap))}</button>` : ''}${id === 'hyacinth' ? `<a class="btn hy-entry" href="entry.html" target="_blank" rel="noopener" title="${esc(T('สำหรับผู้จดบันทึกข้อมูลของชุมชน', 'For community record-keepers'))}">${esc(T('บันทึกยอดรับซื้อผักตบชวา', 'Record hyacinth purchases'))}</a>` : ''}<button type="button" class="btn ghost" id="drClose2">${esc(L(UI.close))}</button></div>`;
   if (mod && mod.init) mod.init($('#mod'), t);
   if (!keep) body.scrollTop = 0;
   $('#goMap') && ($('#goMap').onclick = () => { closeTopic(true); goMuseum(muLoc(id)); });
@@ -3466,8 +3467,7 @@ MODULES.hyacinth = {
       </div>
       <div style="margin-top:20px;font-size:14px;font-weight:700">${T('ฤดูกาลของผักตบชวาและดินพร้อมปลูก (ค่าเฉลี่ยรายเดือน)','Seasons of hyacinth and potting soil (monthly average)')}</div>
       <svg viewBox="0 0 560 232" id="hSeason" role="img" aria-label="${T('กราฟฤดูกาลรายเดือน ผักตบที่รับซื้อและยอดขายดิน','Monthly seasons: hyacinth bought and soil sold')}"></svg>
-      <div style="font-size:12.5px;color:#46606f;margin-top:2px">${T('ผักตบเข้ามามากช่วง ต.ค.–พ.ย. และน้อยสุดช่วง ก.ค.–ก.ย. ส่วนดินขายดีช่วง พ.ย.–มี.ค. และขายน้อยช่วงฝน มิ.ย.–ก.ย. · ผักตบ: เฉลี่ยปี 2562–2566 เฉพาะเดือนที่มีบันทึก · ดิน: เฉลี่ยปี 2564–2566','Most hyacinth comes in during Oct–Nov and least in Jul–Sep; soil sells best Nov–Mar and least in the rainy months Jun–Sep. Hyacinth: 2019–2023 average of recorded months. Soil: 2021–2023 average.')}</div>
-      <div class="hy-entry"><a href="entry.html" target="_blank" rel="noopener">${T('บันทึกยอดรับซื้อผักตบชวาแห้งรายเดือน (สำหรับผู้จดบันทึกของชุมชน) →','Record monthly dry hyacinth purchases (for community record-keepers) →')}</a></div>`;
+      <div style="font-size:12.5px;color:#46606f;margin-top:2px">${T('ผักตบเข้ามามากช่วง ต.ค.–พ.ย. และน้อยสุดช่วง ก.ค.–ก.ย. ส่วนดินขายดีช่วง พ.ย.–มี.ค. และขายน้อยช่วงฝน มิ.ย.–ก.ย. · ผักตบ: เฉลี่ยปี 2562–2566 เฉพาะเดือนที่มีบันทึก · ดิน: เฉลี่ยปี 2564–2566','Most hyacinth comes in during Oct–Nov and least in Jul–Sep; soil sells best Nov–Mar and least in the rainy months Jun–Sep. Hyacinth: 2019–2023 average of recorded months. Soil: 2021–2023 average.')}</div>`;
   },
   init(r) {
     const SPLIT = [
