@@ -1093,6 +1093,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
 .btns{display:flex;flex-wrap:wrap;gap:10px}
 .btn{border:0;font-weight:700;font-size:14px;padding:10px 16px;border-radius:14px;cursor:pointer;color:#fff;background:linear-gradient(135deg,#0b4f78,#0a6a7c);box-shadow:0 10px 20px -10px rgba(10,80,120,.8);transition:transform .2s}
 .btn:hover{transform:translateY(-2px)}
+.hy-entry{margin-top:18px;padding-top:12px;border-top:1px dashed #c9d6dd;font-size:13.5px}.hy-entry a{color:#0a6a7c;font-weight:700;text-decoration:none}.hy-entry a:hover{text-decoration:underline}
 .btn.ghost{background:#fff;color:var(--b1);box-shadow:none;border:1.5px solid color-mix(in srgb,var(--b1) 35%,#fff)}
 .mod svg{display:block;width:100%;height:auto}
 .mod .cap{font-size:14px;color:var(--muted);margin:8px 2px 0}
@@ -3440,6 +3441,10 @@ MODULES.solar = {
 };
 
 /* ผักตบชวาและกองทุน */
+/* ผักตบชวา: ยอดรายปี ค่าที่ฝังไว้ถึง ธ.ค. 2569 · p4c_live (hyacApply) อัปเดตจากระบบบันทึกรายเดือนเมื่อดึงข้อมูลได้ */
+const HYAC = {yr: [['2558–61','2015–18',7016.5],['2562','2019',4485],['2563','2020',4408],['2564','2021',2212],['2565','2022',1890],['2566','2023',2340],['2567','2024',1507],['2568','2025',1360],['2569','2026',1103]],
+  end: {th: 'ธ.ค. 2569', en: 'Dec 2026'}, live: false};
+const hyacTotal = () => HYAC.yr.reduce((a, y) => a + y[2], 0);
 MODULES.hyacinth = {
   html() {
     return `<div class="ctrl" style="margin-top:0"><label for="hA">${T('พื้นที่ผักตบที่เก็บได้','Hyacinth cleared')}</label><input type="range" id="hA" min="1" max="50" value="10"><b class="num" id="hAv"></b></div>
@@ -3452,16 +3457,17 @@ MODULES.hyacinth = {
       <div style="margin-top:18px;font-size:14px;font-weight:700">${T('ผักตบชวาแห้งที่ลดได้ รายปีและสะสม ตั้งแต่ พ.ค. 2558 (กก.)','Dry hyacinth removed per year and in total since May 2015 (kg)')}</div>
       <div style="display:flex;gap:16px;font-size:12.5px;color:#46606f;margin-top:4px"><span><i style="display:inline-block;width:12px;height:10px;border-radius:2px;background:#a7c99a;margin-right:6px"></i>${T('รายปี (แกนซ้าย)','Per year (left axis)')}</span><span><i style="display:inline-block;width:16px;height:3px;background:#0a6a7c;vertical-align:middle;margin-right:6px"></i>${T('สะสม (แกนขวา)','Running total (right axis)')}</span></div>
       <svg viewBox="0 0 560 196" id="hChart" role="img" aria-label="${T('กราฟผักตบชวาแห้งรายปีและสะสม','Yearly and cumulative dry hyacinth chart')}"></svg>
-      <div style="font-size:12.5px;color:#46606f;margin-top:2px">${T('แท่งแรกรวม พ.ค. 2558 – ธ.ค. 2561 · ปี 2567–2569 จากสมุดบันทึกยอดรับซื้อผักตบชวาแห้ง · ผลลัพธ์นับถึง ธ.ค. 2569','First bar covers May 2015 – Dec 2018 · 2024–2026 from the hyacinth purchase notebook · Results count to Dec 2026')}</div>
+      <div style="font-size:12.5px;color:#46606f;margin-top:2px">${T(`แท่งแรกรวม พ.ค. 2558 – ธ.ค. 2561 · ปี 2567–2569 จากสมุดบันทึกยอดรับซื้อผักตบชวาแห้ง${HYAC.yr.length > 9 ? ' · ตั้งแต่ปี 2570 จากระบบบันทึกรายเดือนของชุมชน (แท่งเส้นประ = ปีที่ยังไม่ครบ)' : ''} · ผลลัพธ์นับถึง ${HYAC.end.th}`,`First bar covers May 2015 – Dec 2018 · 2024–2026 from the hyacinth purchase notebook${HYAC.yr.length > 9 ? ' · from 2027, the community’s monthly records (dashed bar = year in progress)' : ''} · Results count to ${HYAC.end.en}`)}</div>
       <div style="margin-top:20px;font-size:14px;font-weight:700">${T('ข้อมูลน่ารู้จากบันทึกของกลุ่ม','What the group’s records show')}</div>
       <div class="kv hfacts" style="grid-template-columns:repeat(3,minmax(0,1fr))">
         <div><b class="num">3 ${T('เท่า','×')}</b><span>${T('ผักตบแห้ง 1 กก. รับซื้อ 20 บาท กลายเป็นดิน 6 ถุง ขายได้ 60 บาท','1 kg of dry hyacinth bought for 20 baht becomes 6 bags of soil worth 60 baht')}</span></div>
-        <div><b class="num">≈658 ${T('ตัน','t')}</b><span>${T('ผักตบชวาสดที่ถูกเก็บออกจากคลอง พ.ค. 2558 – ธ.ค. 2569 (ผักตบสด 25 กก. ตากได้แห้ง 1 กก.)','of fresh hyacinth pulled out of the canals, May 2015 – Dec 2026 (25 kg fresh dries to 1 kg)')}</span></div>
+        <div><b class="num">≈${fmt(Math.round(hyacTotal() * 25 / 1000))} ${T('ตัน','t')}</b><span>${T(`ผักตบชวาสดที่ถูกเก็บออกจากคลอง พ.ค. 2558 – ${HYAC.end.th} (ผักตบสด 25 กก. ตากได้แห้ง 1 กก.)`,`of fresh hyacinth pulled out of the canals, May 2015 – ${HYAC.end.en} (25 kg fresh dries to 1 kg)`)}</span></div>
         <div><b class="num">≈125,000</b><span>${T('บาทต่อปี ยอดขายดินปี 2564–2566 คงที่ทุกปี (122,650–128,030 บาท)','baht a year: soil sales held steady in 2021–2023 (122,650–128,030 baht)')}</span></div>
       </div>
       <div style="margin-top:20px;font-size:14px;font-weight:700">${T('ฤดูกาลของผักตบชวาและดินพร้อมปลูก (ค่าเฉลี่ยรายเดือน)','Seasons of hyacinth and potting soil (monthly average)')}</div>
       <svg viewBox="0 0 560 232" id="hSeason" role="img" aria-label="${T('กราฟฤดูกาลรายเดือน ผักตบที่รับซื้อและยอดขายดิน','Monthly seasons: hyacinth bought and soil sold')}"></svg>
-      <div style="font-size:12.5px;color:#46606f;margin-top:2px">${T('ผักตบเข้ามามากช่วง ต.ค.–พ.ย. และน้อยสุดช่วง ก.ค.–ก.ย. ส่วนดินขายดีช่วง พ.ย.–มี.ค. และขายน้อยช่วงฝน มิ.ย.–ก.ย. · ผักตบ: เฉลี่ยปี 2562–2566 เฉพาะเดือนที่มีบันทึก · ดิน: เฉลี่ยปี 2564–2566','Most hyacinth comes in during Oct–Nov and least in Jul–Sep; soil sells best Nov–Mar and least in the rainy months Jun–Sep. Hyacinth: 2019–2023 average of recorded months. Soil: 2021–2023 average.')}</div>`;
+      <div style="font-size:12.5px;color:#46606f;margin-top:2px">${T('ผักตบเข้ามามากช่วง ต.ค.–พ.ย. และน้อยสุดช่วง ก.ค.–ก.ย. ส่วนดินขายดีช่วง พ.ย.–มี.ค. และขายน้อยช่วงฝน มิ.ย.–ก.ย. · ผักตบ: เฉลี่ยปี 2562–2566 เฉพาะเดือนที่มีบันทึก · ดิน: เฉลี่ยปี 2564–2566','Most hyacinth comes in during Oct–Nov and least in Jul–Sep; soil sells best Nov–Mar and least in the rainy months Jun–Sep. Hyacinth: 2019–2023 average of recorded months. Soil: 2021–2023 average.')}</div>
+      <div class="hy-entry"><a href="entry.html" target="_blank" rel="noopener">${T('บันทึกยอดรับซื้อผักตบชวาแห้งรายเดือน (สำหรับผู้จดบันทึกของชุมชน) →','Record monthly dry hyacinth purchases (for community record-keepers) →')}</a></div>`;
   },
   init(r) {
     const SPLIT = [
@@ -3480,15 +3486,16 @@ MODULES.hyacinth = {
       $('#hLeg', r).innerHTML = SPLIT.map(s => `<div><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${s.c};margin-right:6px"></span>${esc(L(s.l))} <b class="num">${s.k} ${T('บาท/กก.','baht/kg')}</b></div>`).join('');
     };
     inp.oninput = draw; draw();
-    const YR = [['2558–61','2015–18',7016.5],['2562','2019',4485],['2563','2020',4408],['2564','2021',2212],['2565','2022',1890],['2566','2023',2340],['2567','2024',1507],['2568','2025',1360],['2569','2026',1103]];
+    const YR = HYAC.yr;
     let cum = 0;
     const D = YR.map(([th, en, v, part]) => ({l: T(th, en), v, c: (cum += v), part}));
-    const px0 = 56, px1 = 504, top = 40, base = 172, ph = base - top, slot = (px1 - px0) / D.length, bw = 38;
-    const yB = v => base - v / 8000 * ph, yL = v => base - v / 30000 * ph, cx = i => px0 + slot * i + slot / 2;
+    const px0 = 56, px1 = 504, top = 40, base = 172, ph = base - top, slot = (px1 - px0) / D.length, bw = Math.min(38, slot * .76);
+    const lmax = Math.max(30000, Math.ceil(D[D.length - 1].c / 15000) * 15000);
+    const yB = v => base - v / 8000 * ph, yL = v => base - v / lmax * ph, cx = i => px0 + slot * i + slot / 2;
     const halo = 'paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round"';
     let g = [0, 4000, 8000].map(t => `<line x1="${px0}" x2="${px1}" y1="${yB(t)}" y2="${yB(t)}" stroke="${t ? '#e3ecef' : '#9fb6c2'}"/>
       <text x="${px0 - 6}" y="${yB(t) + 4}" text-anchor="end" font-size="11" fill="#4d7a3f">${fmt(t)}</text>`).join('') +
-      [0, 15000, 30000].map(t => `<text x="${px1 + 6}" y="${yL(t) + 4}" font-size="11" fill="#0a6a7c">${fmt(t)}</text>`).join('');
+      [0, lmax / 2, lmax].map(t => `<text x="${px1 + 6}" y="${yL(t) + 4}" font-size="11" fill="#0a6a7c">${fmt(t)}</text>`).join('');
     g += `<text x="${px0 - 6}" y="${top - 14}" text-anchor="end" font-size="11" font-weight="700" fill="#4d7a3f">${T('รายปี','Yearly')}</text>
       <text x="${px1 + 6}" y="${top - 14}" font-size="11" font-weight="700" fill="#0a6a7c">${T('สะสม','Total')}</text>`;
     g += D.map((p, i) => {
@@ -3500,9 +3507,10 @@ MODULES.hyacinth = {
     const pts = D.map((p, i) => [cx(i), yL(p.c)]);
     g += `<polyline points="${pts.map(q => q.join(',')).join(' ')}" fill="none" stroke="#0a6a7c" stroke-width="2.5"/>`;
     g += D.map((p, i) => {
-      const key = i === D.length - 1;
+      const key = i === D.length - 1, w = c => String(fmt(c, c % 1 ? 1 : 0)).length * 6.4,
+        crowd = !key && i + 1 < pts.length && Math.abs(pts[i + 1][1] - pts[i][1]) < 14 && slot < (w(p.c) + w(D[i + 1].c)) / 2 + 4;
       return `<circle cx="${pts[i][0]}" cy="${pts[i][1]}" r="${key ? 6 : 4.5}" fill="${p.part ? '#fff' : '#0a6a7c'}" stroke="#0a6a7c" stroke-width="2"><title>${T('สะสม','Cumulative')} ${p.l}: ${fmt(p.c, 1)} ${T('กก.','kg')}</title></circle>
-        <text x="${pts[i][0]}" y="${pts[i][1] - 10}" text-anchor="middle" font-size="${key ? 13 : 11.5}" font-weight="${key ? 800 : 700}" fill="#0a5a6a" ${halo}>${fmt(p.c, p.c % 1 ? 1 : 0)}</text>`;
+        <text x="${pts[i][0]}" y="${pts[i][1] + (crowd ? 20 : -10)}" text-anchor="middle" font-size="${key ? 13 : 11.5}" font-weight="${key ? 800 : 700}" fill="#0a5a6a" ${halo}>${fmt(p.c, p.c % 1 ? 1 : 0)}</text>`;
     }).join('');
     $('#hChart', r).innerHTML = g;
     const MON = LANG === 'en' ? ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'] : ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
@@ -3955,6 +3963,41 @@ async function liveYearRain() {
   const sum = rows.reduce((a, r) => a + (+r.rainfall_mm || 0), 0);
   WX.ryr = Math.round(((y === RYR_BASE.year ? RYR_BASE.mm : 0) + sum) * 10) / 10; WX.yr = y;
 }
+/* ---------- ผักตบชวาแห้งที่รับซื้อ (Supabase RPC get_hyacinth_summary) ----------
+   ยอดรายปีถึง ธ.ค. 2569 + ยอดรายเดือนที่ผู้จดบันทึกกรอกผ่าน entry.html · ดึงไม่ได้ใช้ค่าที่ฝังไว้ (HYAC ใน p4_app) */
+function hyacApply(d) {
+  if (!d || !Array.isArray(d.baseline) || !d.baseline.length || typeof HYAC === 'undefined') return;
+  const mTH = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'], mEN = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const yr = d.baseline.map(b => [String(b.th), String(b.en), +b.kg]);
+  const by = {}; let last = d.baseline_end || '2026-12';
+  (d.monthly || []).forEach(r => { const y = +r.m.slice(0, 4); by[y] = (by[y] || 0) + (+r.kg || 0); if (r.m > last) last = r.m; });
+  const nowY = +new Intl.DateTimeFormat('en-GB', {timeZone: 'Asia/Bangkok', year: 'numeric'}).format(new Date());
+  Object.keys(by).map(Number).sort((a, b) => a - b).forEach(y => {
+    const done = y < nowY || (last.slice(0, 4) === String(y) && last.slice(5) === '12');
+    yr.push([String(y + 543), String(y), Math.round(by[y] * 10) / 10, done ? 0 : 1]);
+  });
+  const ly = +last.slice(0, 4), lm = +last.slice(5, 7);
+  HYAC.yr = yr; HYAC.end = {th: `${mTH[lm - 1]} ${ly + 543}`, en: `${mEN[lm - 1]} ${ly}`}; HYAC.live = true;
+  const total = yr.reduce((a, y) => a + y[2], 0);
+  const since67 = d.baseline.filter(b => +b.y >= 2567).reduce((a, b) => a + +b.kg, 0) + Object.values(by).reduce((a, v) => a + v, 0);
+  const f1 = v => Number(v).toLocaleString('en-US', {maximumFractionDigits: 1}), f0 = v => Math.round(v).toLocaleString('en-US');
+  const tp = TOPICS.find(x => x.id === 'hyacinth'); if (!tp) return;
+  const pTH = `พ.ค. 2558 – ${HYAC.end.th}`, pEN = `May 2015 – ${HYAC.end.en}`;
+  tp.hook = {th: `${pTH} ลดผักตบชวาในคลองได้กว่า ${f1(total)} กก. (แห้ง)`, en: `${f1(total)} kg of dry hyacinth removed from the canals, ${pEN}`};
+  if (tp.res && tp.res.length >= 3) {
+    tp.res[0] = {...tp.res[0], v: f1(total), l: {th: `ผักตบชวาแห้งที่ลดได้ ${pTH}`, en: `dry hyacinth removed, ${pEN}`}};
+    // กองทุน: บันทึกถึงปี 2566 = 158,227 บาท + ตั้งแต่ปี 2567 ผักตบแห้ง 1 กก. = ดิน 6 ถุง × 2 บาทเข้ากองทุน
+    tp.res[1] = {...tp.res[1], v: '≈' + f0(158227 + since67 * 12),
+      l: {th: 'เงินกองทุนสิ่งแวดล้อม (ถึงปี 2566 ตามบันทึก 158,227 บาท + ตั้งแต่ปี 2567 คิดตามสูตร 2 บาท/ถุง)',
+          en: 'in the environment fund (158,227 baht recorded to 2023 + from 2024 estimated at 2 baht a bag)'}};
+    // รายได้ชุมชน: ค่าผักตบ 20 + ค่าแรง 12 บาท ต่อผักตบแห้ง 1 กก.
+    tp.res[2] = {...tp.res[2], v: f0(total * 32), l: {th: `รายได้สู่ชุมชน (ค่าผักตบ + ค่าแรง) ${pTH}`, en: `income to villagers (hyacinth + labour), ${pEN}`}};
+  }
+  if (typeof renderCards === 'function') renderCards();
+  if (typeof OPEN !== 'undefined' && OPEN === 'hyacinth') openTopic('hyacinth', true);
+}
+async function hyacLoad() { try { hyacApply(await nwRest('rpc/get_hyacinth_summary', {method: 'POST', body: '{}'})); } catch (e) { /* ใช้ค่าที่ฝังไว้ */ } }
+hyacLoad();
 /* ข้อมูลสำหรับคลิกโหนดโทรมาตรในผังน้ำ (คีย์ = รหัสสถานี) */
 const TELE_META = {
   THA008: {name: {th: 'สะพานนครชัยศรี', en: 'Nakhon Chai Si Bridge'}, water: {th: 'แม่น้ำท่าจีน', en: 'Tha Chin River'}},

@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>บันทึกยอดรับซื้อผักตบชวาแห้ง · ชุมชนบ้านศาลาดิน</title>
+<meta name="theme-color" content="#0a6a7c">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0b2a3a;--muted:#46606f;--line:rgba(11,60,90,.12);--b1:#0a6a7c;--g:#3f8a32;--bg:#eaf4fa;--bad:#b91c1c;
+  --font:'Sarabun','Noto Sans Thai','Leelawadee UI',Tahoma,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+.hero{color:#fff;background:linear-gradient(125deg,#07566a 0%,#0a7a82 48%,#2f8f5b 100%);padding:18px 0 40px}
+.wrap{max-width:640px;margin:0 auto;padding:0 16px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.top a{color:#fff;opacity:.9;font-size:14px;text-decoration:none}
+.top a:hover{text-decoration:underline}
+.lang{display:inline-flex;padding:3px;border-radius:999px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3)}
+.lang button{border:0;background:none;color:#fff;font-weight:700;font-size:13px;padding:6px 13px;border-radius:999px;cursor:pointer}
+.lang button.on{background:#fff;color:var(--b1)}
+h1{font-size:clamp(22px,5vw,28px);line-height:1.3;margin:18px 0 4px}
+.hero p{margin:0;opacity:.9;font-size:15px}
+.card{background:#fff;border-radius:20px;box-shadow:0 14px 34px -16px rgba(10,60,90,.32),0 2px 6px rgba(10,60,90,.05);padding:20px;margin:-24px 0 18px;position:relative}
+.card + .card{margin-top:0}
+h2{font-size:17px;margin:0 0 12px}
+label{display:block;font-weight:700;font-size:14px;margin:12px 0 6px}
+input,select,textarea{width:100%;border:1.5px solid #c9d6dd;border-radius:12px;padding:10px 12px;background:#fff;font-size:16px}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--b1);box-shadow:0 0 0 3px rgba(10,106,124,.15)}
+.kg{display:flex;align-items:center;gap:8px}.kg input{font-size:22px;font-weight:800;text-align:right}.kg span{font-weight:700;color:var(--muted)}
+.hint{font-size:13px;color:var(--muted);margin-top:4px}
+.btn{border:0;font-weight:700;font-size:15px;padding:12px 18px;border-radius:14px;cursor:pointer;color:#fff;background:linear-gradient(135deg,#0b4f78,#0a6a7c);box-shadow:0 10px 20px -10px rgba(10,80,120,.8)}
+.btn:disabled{opacity:.55;cursor:default}
+.btn.ghost{background:#fff;color:var(--b1);box-shadow:none;border:1.5px solid #b7d3da}
+.btn.danger{background:#fff;color:var(--bad);box-shadow:none;border:1.5px solid #f3b4b4}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.row .btn{flex:1 1 auto}
+.msg{margin-top:12px;padding:10px 12px;border-radius:12px;font-size:14.5px;display:none}
+.msg.on{display:block}.msg.ok{background:#e8f5e4;color:#24611b}.msg.err{background:#fdecec;color:var(--bad)}.msg.info{background:#e6f3f7;color:#0a5566}
+.sum{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:6px}
+.sum div{background:#f3f8fa;border-radius:14px;padding:10px 12px}.sum b{display:block;font-size:20px;font-variant-numeric:tabular-nums}.sum span{font-size:13px;color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:15px;margin-top:8px}
+th,td{padding:9px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:13px;color:var(--muted);font-weight:600}
+td.n{text-align:right;font-variant-numeric:tabular-nums;font-weight:700;white-space:nowrap}
+td small{display:block;color:var(--muted);font-size:12.5px;font-weight:400}
+td .act{display:flex;gap:6px;justify-content:flex-end}
+td .act button{border:1px solid #c9d6dd;background:#fff;border-radius:9px;padding:4px 10px;font-size:13px;cursor:pointer}
+.confirm{display:none;margin-top:12px;padding:12px;border-radius:14px;background:#fff7ed;border:1px solid #fed7aa;font-size:14.5px}
+.confirm.on{display:block}
+.empty{color:var(--muted);font-size:14.5px;padding:10px 0}
+.foot{font-size:12.5px;color:var(--muted);text-align:center;margin:8px 0 28px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <div class="top"><a href="./" data-t="back"></a><div class="lang" role="group" aria-label="ภาษา / Language"><button type="button" data-lang="th">ไทย</button><button type="button" data-lang="en">EN</button></div></div>
+    <h1 data-t="title"></h1>
+    <p data-t="sub"></p>
+  </div>
+</header>
+<main class="wrap">
+  <!-- เข้าสู่ระบบด้วยรหัสผ่าน -->
+  <section class="card" id="login">
+    <h2 data-t="loginH"></h2>
+    <form id="loginF">
+      <label for="pin" data-t="pin"></label>
+      <input id="pin" type="password" autocomplete="current-password" required>
+      <div class="row"><button class="btn" type="submit" id="loginB" data-t="loginB"></button></div>
+      <div class="msg" id="loginM" role="alert"></div>
+    </form>
+  </section>
+
+  <!-- กรอกยอด -->
+  <section class="card" id="entry" hidden>
+    <h2 data-t="entryH"></h2>
+    <div class="msg info" id="notYet"></div>
+    <form id="saveF">
+      <label for="month" data-t="month"></label>
+      <select id="month" required></select>
+      <label for="kg" data-t="kg"></label>
+      <div class="kg"><input id="kg" type="number" inputmode="decimal" min="0" max="50000" step="0.1" required><span data-t="kgU"></span></div>
+      <div class="hint" id="kgHint"></div>
+      <label for="note" data-t="note"></label>
+      <input id="note" type="text" maxlength="200">
+      <div class="hint" data-t="noteHint"></div>
+      <div class="row"><button class="btn" type="submit" id="saveB" data-t="save"></button></div>
+      <div class="msg" id="saveM" role="status"></div>
+    </form>
+  </section>
+
+  <!-- รายการที่บันทึกแล้ว -->
+  <section class="card" id="listC" hidden>
+    <h2 data-t="listH"></h2>
+    <div class="sum" id="sum"></div>
+    <div id="list"></div>
+    <div class="confirm" id="conf" role="alertdialog" aria-live="assertive"><div id="confT"></div>
+      <div class="row"><button type="button" class="btn danger" id="confY" data-t="delY"></button><button type="button" class="btn ghost" id="confN" data-t="cancel"></button></div></div>
+    <div class="row"><button type="button" class="btn ghost" id="logout" data-t="logout"></button></div>
+  </section>
+  <p class="foot" data-t="foot"></p>
+</main>
+<script>
+(function () {
+  const API = {url: 'https://khfixycxjwxcpayiwxap.supabase.co', key: 'sb_publishable_1Iju7_QORaqhtYE4HryrGQ_KzYGx_1i'};
+  const FIRST = '2027-01';   // ยอดถึง ธ.ค. 2569 อยู่ในระบบแล้ว เริ่มกรอกรายเดือนตั้งแต่ ม.ค. 2570
+  const PRICE = 20;          // บาท/กก. ที่กลุ่มรับซื้อ (ใช้คำนวณยอดเงินให้ดูเท่านั้น)
+  const T = {
+    th: {back: '← กลับหน้าเว็บศาลาดิน', title: 'บันทึกยอดรับซื้อผักตบชวาแห้ง', sub: 'ชุมชนบ้านศาลาดิน · สำหรับผู้จดบันทึกข้อมูลของชุมชน',
+      loginH: 'ใส่รหัสผ่านเพื่อบันทึกข้อมูล', pin: 'รหัสผ่าน', loginB: 'เข้าสู่ระบบ', entryH: 'บันทึกยอดรายเดือน', month: 'เดือน',
+      kg: 'ผักตบชวาแห้งที่รับซื้อทั้งเดือน', kgU: 'กก.', note: 'หมายเหตุ (ถ้ามี)', noteHint: 'ไม่ต้องใส่ชื่อคนที่นำผักตบมาขาย',
+      save: 'บันทึก', listH: 'ยอดที่บันทึกแล้ว', delY: 'ลบ', cancel: 'ยกเลิก', logout: 'ออกจากระบบ', edit: 'แก้ไข', del: 'ลบ',
+      foot: 'ยอดที่บันทึกจะแสดงในหัวข้อ "ผักตบชวาและกองทุนสิ่งแวดล้อม" บนหน้าเว็บทันทีที่มีผู้เปิดหน้าเว็บ',
+      wrong: 'รหัสผ่านไม่ถูกต้อง', locked: 'ใส่รหัสผิดหลายครั้ง ระบบพักการกรอกไว้ 15 นาที', noPw: 'ยังไม่ได้ตั้งรหัสผ่านในระบบ',
+      net: 'เชื่อมต่อไม่ได้ ลองใหม่อีกครั้ง', badMonth: 'เลือกเดือนไม่ถูกต้อง', badKg: 'ใส่จำนวน กก. ระหว่าง 0 ถึง 50,000',
+      saved: m => `บันทึก ${m} แล้ว`, replaced: (m, o) => `แก้ไข ${m} แล้ว (ค่าเดิม ${o} กก.)`, deleted: m => `ลบ ${m} แล้ว`,
+      exists: (m, v) => `${m} มีบันทึกแล้ว ${v} กก. ถ้ากดบันทึกจะแทนค่าเดิม`, money: v => `≈ ${v} บาท (รับซื้อ ${PRICE} บาท/กก.)`,
+      confirm: (m, v) => `ลบยอดของ ${m} (${v} กก.)? ลบแล้วกู้คืนไม่ได้`, notYet: 'เริ่มบันทึกรายเดือนได้ตั้งแต่ ม.ค. 2570 · ยอดถึง ธ.ค. 2569 อยู่ในระบบแล้ว',
+      total: 'รวมทั้งหมดตั้งแต่ พ.ค. 2558', year: y => `ปี ${y}`, empty: 'ยังไม่มียอดรายเดือน', colM: 'เดือน', colKg: 'กก.', upd: 'บันทึกเมื่อ',
+      mon: ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'], yr: y => y + 543},
+    en: {back: '← Back to the Saladin site', title: 'Record dry hyacinth purchases', sub: 'Ban Saladin community · for community record-keepers',
+      loginH: 'Enter the password to record data', pin: 'Password', loginB: 'Sign in', entryH: 'Monthly total', month: 'Month',
+      kg: 'Dry hyacinth bought this month', kgU: 'kg', note: 'Note (optional)', noteHint: 'Do not enter the names of people who sold hyacinth',
+      save: 'Save', listH: 'Recorded totals', delY: 'Delete', cancel: 'Cancel', logout: 'Sign out', edit: 'Edit', del: 'Delete',
+      foot: 'Saved totals appear in the “Water hyacinth and the environment fund” topic as soon as someone opens the site',
+      wrong: 'Wrong password', locked: 'Too many wrong attempts. Entry is paused for 15 minutes', noPw: 'No password has been set yet',
+      net: 'Cannot connect. Please try again', badMonth: 'Invalid month', badKg: 'Enter between 0 and 50,000 kg',
+      saved: m => `Saved ${m}`, replaced: (m, o) => `Updated ${m} (was ${o} kg)`, deleted: m => `Deleted ${m}`,
+      exists: (m, v) => `${m} already has ${v} kg. Saving will replace it`, money: v => `≈ ${v} baht (bought at ${PRICE} baht/kg)`,
+      confirm: (m, v) => `Delete the total for ${m} (${v} kg)? This cannot be undone`, notYet: 'Monthly entries start from January 2027 · totals up to December 2026 are already in the system',
+      total: 'Total since May 2015', year: y => `${y}`, empty: 'No monthly totals yet', colM: 'Month', colKg: 'kg', upd: 'Saved',
+      mon: ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'], yr: y => y}
+  };
+  let LANG = 'th', PIN = null, ROWS = [], SUMMARY = null, pendingDel = null;
+  try { LANG = localStorage.getItem('sal-entry-lang') === 'en' ? 'en' : 'th'; } catch (e) {}
+  const $ = s => document.querySelector(s);
+  const t = () => T[LANG];
+  const fmt = (v, d = 1) => Number(v).toLocaleString(LANG === 'en' ? 'en-US' : 'th-TH', {minimumFractionDigits: 0, maximumFractionDigits: d});
+  const mLabel = ym => { const [y, m] = ym.split('-').map(Number); return `${t().mon[m - 1]} ${t().yr(y)}`; };
+  const nowYM = () => { const p = new Intl.DateTimeFormat('en-CA', {timeZone: 'Asia/Bangkok', year: 'numeric', month: '2-digit'}).format(new Date()); return p.slice(0, 7); };
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+
+  async function rpc(fn, body) {
+    const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 12000);
+    try {
+      const r = await fetch(`${API.url}/rest/v1/rpc/${fn}`, {method: 'POST', signal: ctl.signal,
+        headers: {apikey: API.key, 'Content-Type': 'application/json', Accept: 'application/json'}, body: JSON.stringify(body || {})});
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return await r.json();
+    } finally { clearTimeout(to); }
+  }
+  const errText = e => ({wrong_password: t().wrong, locked: t().locked, no_password: t().noPw, bad_month: t().badMonth, bad_kg: t().badKg}[e] || t().net);
+  function msg(el, kind, text) { el.className = 'msg on ' + kind; el.textContent = text; }
+  function clearMsg(el) { el.className = 'msg'; el.textContent = ''; }
+
+  function months() {
+    const out = [], end = nowYM();
+    let [y, m] = FIRST.split('-').map(Number);
+    while (`${y}-${String(m).padStart(2, '0')}` <= end) { out.push(`${y}-${String(m).padStart(2, '0')}`); if (++m > 12) { m = 1; y++; } }
+    return out.reverse();
+  }
+  function fillMonths(keep) {
+    const sel = $('#month'), ms = months(), cur = keep || sel.value;
+    sel.innerHTML = ms.map(ym => { const r = ROWS.find(x => x.m === ym); return `<option value="${ym}">${esc(mLabel(ym))}${r ? ` · ${fmt(r.kg)} ${t().kgU}` : ''}</option>`; }).join('');
+    if (cur && ms.includes(cur)) sel.value = cur;
+    const none = !ms.length;
+    $('#notYet').className = 'msg info' + (none ? ' on' : ''); $('#notYet').textContent = none ? t().notYet : '';
+    $('#saveF').hidden = none;
+    hintExisting();
+  }
+  function hintExisting() {
+    const ym = $('#month').value, r = ROWS.find(x => x.m === ym), kg = +$('#kg').value;
+    const parts = [];
+    if (r) parts.push(t().exists(mLabel(ym), fmt(r.kg)));
+    if ($('#kg').value !== '' && kg >= 0) parts.push(t().money(fmt(kg * PRICE, 0)));
+    $('#kgHint').textContent = parts.join(' · ');
+  }
+  function renderList() {
+    const base = SUMMARY ? SUMMARY.baseline.reduce((a, b) => a + +b.kg, 0) : 0;
+    const monthly = ROWS.reduce((a, r) => a + +r.kg, 0);
+    const y = nowYM().slice(0, 4), thisYear = ROWS.filter(r => r.m.startsWith(y)).reduce((a, r) => a + +r.kg, 0);
+    $('#sum').innerHTML = `<div><b>${fmt(base + monthly)}</b><span>${esc(t().total)} (${t().kgU})</span></div>
+      <div><b>${fmt(thisYear)}</b><span>${esc(t().year(t().yr(+y)))} (${t().kgU})</span></div>`;
+    $('#list').innerHTML = ROWS.length ? `<table><thead><tr><th>${esc(t().colM)}</th><th style="text-align:right">${esc(t().colKg)}</th><th></th></tr></thead><tbody>${
+      ROWS.map(r => `<tr><td>${esc(mLabel(r.m))}${r.note ? `<small>${esc(r.note)}</small>` : ''}</td><td class="n">${fmt(r.kg)}</td>
+        <td><div class="act"><button type="button" data-edit="${r.m}">${esc(t().edit)}</button><button type="button" data-del="${r.m}">${esc(t().del)}</button></div></td></tr>`).join('')
+    }</tbody></table>` : `<div class="empty">${esc(t().empty)}</div>`;
+    document.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => {
+      const r = ROWS.find(x => x.m === b.dataset.edit); $('#month').value = r.m; $('#kg').value = r.kg; $('#note').value = r.note || '';
+      hintExisting(); $('#entry').scrollIntoView({behavior: 'smooth', block: 'start'}); $('#kg').focus({preventScroll: true});
+    });
+    document.querySelectorAll('[data-del]').forEach(b => b.onclick = () => {
+      const r = ROWS.find(x => x.m === b.dataset.del); pendingDel = r.m;
+      $('#confT').textContent = t().confirm(mLabel(r.m), fmt(r.kg)); $('#conf').classList.add('on');
+    });
+  }
+  async function reload() {
+    const [list, sum] = await Promise.all([rpc('hyacinth_list', {p_pin: PIN}), rpc('get_hyacinth_summary').catch(() => null)]);
+    if (!list.ok) { if (list.error === 'wrong_password' || list.error === 'locked') logout(errText(list.error)); throw new Error(list.error); }
+    ROWS = list.rows; SUMMARY = sum; fillMonths(); renderList();
+  }
+  function showApp(on) { $('#login').hidden = on; $('#entry').hidden = !on; $('#listC').hidden = !on; }
+  function logout(reason) {
+    PIN = null; ROWS = []; try { sessionStorage.removeItem('sal-entry-pin'); } catch (e) {}
+    showApp(false); $('#pin').value = ''; if (reason) msg($('#loginM'), 'err', reason); else clearMsg($('#loginM'));
+  }
+
+  $('#loginF').onsubmit = async e => {
+    e.preventDefault(); const b = $('#loginB'); b.disabled = true; clearMsg($('#loginM'));
+    try {
+      const r = await rpc('hyacinth_check_pin', {p_pin: $('#pin').value});
+      if (!r.ok) { msg($('#loginM'), 'err', errText(r.error)); return; }
+      PIN = $('#pin').value; try { sessionStorage.setItem('sal-entry-pin', PIN); } catch (e2) {}
+      showApp(true); await reload();
+    } catch (err) { msg($('#loginM'), 'err', t().net); }
+    finally { b.disabled = false; }
+  };
+  $('#saveF').onsubmit = async e => {
+    e.preventDefault(); const b = $('#saveB'), ym = $('#month').value, kg = +$('#kg').value;
+    if (!($('#kg').value !== '' && kg >= 0 && kg <= 50000)) { msg($('#saveM'), 'err', t().badKg); return; }
+    b.disabled = true; clearMsg($('#saveM'));
+    try {
+      const r = await rpc('hyacinth_save', {p_pin: PIN, p_month: ym + '-01', p_kg: kg, p_note: $('#note').value});
+      if (!r.ok) { msg($('#saveM'), 'err', errText(r.error)); if (r.error === 'wrong_password') logout(t().wrong); return; }
+      msg($('#saveM'), 'ok', r.replaced != null ? t().replaced(mLabel(ym), fmt(r.replaced)) : t().saved(mLabel(ym)));
+      $('#kg').value = ''; $('#note').value = '';
+      await reload();
+    } catch (err) { msg($('#saveM'), 'err', t().net); }
+    finally { b.disabled = false; }
+  };
+  $('#confN').onclick = () => { pendingDel = null; $('#conf').classList.remove('on'); };
+  $('#confY').onclick = async () => {
+    const ym = pendingDel; if (!ym) return; $('#confY').disabled = true;
+    try {
+      const r = await rpc('hyacinth_delete', {p_pin: PIN, p_month: ym + '-01'});
+      $('#conf').classList.remove('on'); pendingDel = null;
+      if (!r.ok) { msg($('#saveM'), 'err', errText(r.error)); return; }
+      msg($('#saveM'), 'ok', t().deleted(mLabel(ym))); await reload();
+    } catch (err) { msg($('#saveM'), 'err', t().net); }
+    finally { $('#confY').disabled = false; }
+  };
+  $('#month').onchange = hintExisting; $('#kg').oninput = hintExisting;
+  $('#logout').onclick = () => logout();
+
+  function setLang(l) {
+    LANG = l; document.documentElement.lang = l; try { localStorage.setItem('sal-entry-lang', l); } catch (e) {}
+    document.title = `${t().title} · ${l === 'en' ? 'Ban Saladin' : 'ชุมชนบ้านศาลาดิน'}`;
+    document.querySelectorAll('.lang button').forEach(b => b.classList.toggle('on', b.dataset.lang === l));
+    document.querySelectorAll('[data-t]').forEach(el => el.textContent = t()[el.dataset.t]);
+    fillMonths(); if (!$('#listC').hidden) renderList(); hintExisting();
+  }
+  document.querySelectorAll('.lang button').forEach(b => b.onclick = () => setLang(b.dataset.lang));
+  setLang(LANG);
+  // ยังอยู่ในแท็บเดิม: ใช้รหัสที่ยืนยันแล้วต่อ (ปิดแท็บแล้วต้องใส่ใหม่)
+  try { const p = sessionStorage.getItem('sal-entry-pin'); if (p) { PIN = p; showApp(true); reload().catch(() => logout()); } } catch (e) {}
+})();
+</script>
+</body>
+</html>
