@@ -1438,9 +1438,60 @@ table.t th{font-size:13px;color:var(--muted);font-weight:700}
 .rp-k{flex:1 1 180px;min-width:0;background:#f3f8fb;border:1px solid #e1ecf2;border-radius:14px;padding:10px 14px}
 .rp-k small{display:block;font-size:12.5px;color:var(--muted);font-weight:600}
 .rp-k b{display:block;font-size:20px;font-weight:800;color:var(--ink);line-height:1.3}
+.rp-k b .cu{display:inline}
 .rp-k b em{font-style:normal;font-size:13px;font-weight:700;margin-left:4px;color:var(--muted)}
-.rp-k span{display:block;font-size:12.5px;color:#41606f}
+.rp-k>span{display:block;font-size:12.5px;color:#41606f}
 @media (max-width:640px){.rp{padding:16px 12px 12px}.rp-k{flex-basis:130px;padding:9px 12px}.rp-k b{font-size:18px}.rp-top>.seg2{flex-wrap:nowrap;overflow-x:auto;max-width:100%;scrollbar-width:none}.rp-top>.seg2::-webkit-scrollbar{display:none}.rp .seg2 button{padding:7px 10px;font-size:12.5px;white-space:nowrap;flex:none}.rp-pill{font-size:13px;padding:7px 13px}}
+/* ลูกเล่น */
+.rp-top .rp-st{align-items:center}
+.rp-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:4px 0 0}
+.rp-tg b{color:#0d7a68}
+.rp-tg{display:inline-flex;align-items:center;gap:8px;font:inherit;font-weight:700;font-size:13px;color:var(--muted);background:#fff;border:1.5px solid #d3dee5;border-radius:999px;padding:7px 13px 7px 8px;cursor:pointer;transition:all .2s}
+.rp-tg i{position:relative;width:30px;height:17px;border-radius:999px;background:#d3dee5;transition:background .25s}
+.rp-tg i::after{content:"";position:absolute;top:2px;left:2px;width:13px;height:13px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .25s cubic-bezier(.3,1.4,.5,1)}
+.rp-tg.on{color:#0d7a68;border-color:#9fd8cc;background:#ecfaf6}
+.rp-tg.on i{background:#14a38b}.rp-tg.on i::after{transform:translateX(13px)}
+.rp-live{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;font-weight:700;color:#3f6475;background:#f1f7fa;border-radius:999px;padding:6px 12px}
+.rp-live i{width:8px;height:8px;border-radius:50%;background:#22b07d;box-shadow:0 0 0 0 rgba(34,176,125,.6);animation:rpPulse 2s infinite}
+.rp-live.off{color:#8a5a12;background:#fff6e6}.rp-live.off i{background:#e0a12b;animation:none}
+.rp-live.rain{color:#0f5e87;background:#e2f1fa}
+@keyframes rpPulse{0%{box-shadow:0 0 0 0 rgba(34,176,125,.55)}70%{box-shadow:0 0 0 8px rgba(34,176,125,0)}100%{box-shadow:0 0 0 0 rgba(34,176,125,0)}}
+.rp-rain{position:relative;display:inline-block;width:18px;height:14px;overflow:hidden}
+.rp-rain b{position:absolute;top:-6px;width:2px;height:6px;border-radius:2px;background:#2f8fc5;animation:rpFall .9s linear infinite}
+.rp-rain b:nth-child(1){left:1px;animation-delay:0s}.rp-rain b:nth-child(2){left:5px;animation-delay:.35s}.rp-rain b:nth-child(3){left:9px;animation-delay:.15s}.rp-rain b:nth-child(4){left:13px;animation-delay:.55s}.rp-rain b:nth-child(5){left:16px;animation-delay:.75s}
+@keyframes rpFall{to{transform:translateY(22px)}}
+.rp-load{display:flex;align-items:center;justify-content:center;gap:10px}
+.rp-today{fill:rgba(44,127,168,.07);stroke:rgba(44,127,168,.25);stroke-dasharray:3 3}
+.rp-tdl{font-size:10.5px;font-weight:800;fill:#2c7fa8;font-family:var(--font)}
+.rp-axb{font-weight:800;fill:#14506e}
+.rp-axc{fill:#14a38b;font-weight:700}
+.rp-cumt{font-size:12.5px;font-weight:800;fill:#0d7a68;font-family:var(--font);paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round}
+.rp-b{transition:opacity .2s,filter .2s}
+.rp-focus .rp-b{opacity:.4}.rp-focus .rp-b.on{opacity:1;filter:drop-shadow(0 4px 6px rgba(20,80,110,.35))}
+.rp-drop{animation:rpBob 2.6s ease-in-out infinite}
+@keyframes rpBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+.rp-anim .rp-b{transform-box:fill-box;transform-origin:50% 100%;animation:rpGrow .75s cubic-bezier(.2,.9,.3,1.25) both;animation-delay:var(--dl)}
+@keyframes rpGrow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+.rp-anim .rp-drop{animation:rpDropIn .7s cubic-bezier(.3,1.5,.5,1) .55s both,rpBob 2.6s ease-in-out 1.3s infinite}
+@keyframes rpDropIn{from{transform:translateY(-40px);opacity:0}to{transform:translateY(0);opacity:1}}
+.rp-anim .rp-pop{animation:rpPop .5s ease .75s both}
+@keyframes rpPop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.rp-anim .rp-dot{transform-box:fill-box;transform-origin:center;animation:rpDot .4s cubic-bezier(.3,1.6,.5,1) both;animation-delay:var(--dl)}
+@keyframes rpDot{from{transform:scale(0)}to{transform:scale(1)}}
+.rp-anim .rp-wx{animation:rpPop .5s ease both;animation-delay:calc(var(--i)*90ms + .2s)}
+.rp-sun{transform-box:fill-box;transform-origin:center;animation:rpSpin 14s linear infinite}
+@keyframes rpSpin{to{transform:rotate(360deg)}}
+.rp-wd{animation:rpWd 1.1s linear infinite;animation-delay:var(--d)}
+@keyframes rpWd{0%{opacity:0;transform:translateY(-3px)}30%{opacity:1}100%{opacity:0;transform:translateY(5px)}}
+.rp-swap{animation:rpSwap .35s ease}
+@keyframes rpSwap{from{opacity:.25}to{opacity:1}}
+.rp-k{position:relative}
+.rp-kic{position:absolute;right:10px;top:8px}
+.rp-pd{display:flex;gap:4px;align-items:flex-end;height:22px;margin-top:4px}
+.rp-pd i{flex:1;max-width:16px;height:calc(var(--p)*.2px + 3px);border-radius:3px;background:color-mix(in srgb,#7b61c9 calc(var(--p)*1%),#dfe7ec)}
+.rp-sum.rp-in .rp-k{animation:rpPop .5s ease both}.rp-sum.rp-in .rp-k:nth-child(2){animation-delay:.1s}.rp-sum.rp-in .rp-k:nth-child(3){animation-delay:.2s}
+.rp-tip i{display:block;font-style:normal;font-size:11.5px;opacity:.85}
+@media (prefers-reduced-motion:reduce){.rp-anim *,.rp-drop,.rp-sun,.rp-wd,.rp-live i,.rp-rain b,.rp-swap,.rp-sum.rp-in .rp-k{animation:none!important}}
 </style>
 </head>
 <body>
@@ -1474,6 +1525,7 @@ table.t th{font-size:13px;color:var(--muted);font-weight:700}
     <h2 class="h" id="rpHead"><span id="rpTitle"></span><small id="rpSub"></small></h2>
     <div class="card rp" id="rpCard">
       <div class="rp-top"><div class="rp-st" id="rpSt"></div><div class="seg2" id="rpSeg" role="group"></div></div>
+      <div class="rp-bar"><div id="rpLive"></div><div id="rpCum"></div></div>
       <div class="rp-chart" id="rpChart"></div>
       <p class="rp-foot" id="rpFoot"></p>
     </div>
@@ -4201,13 +4253,18 @@ const RAIN_CFG = {tambon: '93841d07-2639-4f99-8ec5-320a9a1ddd35',
     fcSrc: {th: 'ข้อมูลพยากรณ์: Open-Meteo.com (CC BY 4.0) · ค่าจากแบบจำลองสภาพอากาศ อาจคลาดเคลื่อน ควรใช้ประกอบกับประกาศกรมอุตุนิยมวิทยา',
             en: 'Forecast: Open-Meteo.com (CC BY 4.0) · weather-model output, may differ from actual; check Thai Meteorological Department notices too'},
     updated: {th: 'อัปเดต', en: 'updated'},
+    cum: {th: 'เส้นฝนสะสม', en: 'Running total'}, cumTot: {th: 'สะสม', en: 'Total'}, today: {th: 'วันนี้', en: 'Today'}, now: {th: 'ล่าสุด', en: 'Latest'},
+    thisW: {th: 'สัปดาห์นี้', en: 'This week'}, thisM: {th: 'เดือนนี้', en: 'This month'},
+    raining: {th: 'ฝนกำลังตก', en: 'Raining now'}, dry: {th: 'ไม่มีฝนในชั่วโมงล่าสุด', en: 'No rain in the last hour'},
+    stale: {th: 'สถานีไม่ส่งข้อมูลตั้งแต่', en: 'No data from station since'}, perH: {th: 'มม./ชม.', en: 'mm/h'},
+    wx: {sun: {th: 'ท้องฟ้าโปร่ง', en: 'Clear'}, cloud: {th: 'มีเมฆ', en: 'Cloudy'}, rain: {th: 'มีฝน', en: 'Rain'}, heavy: {th: 'ฝนหนัก', en: 'Heavy rain'}, storm: {th: 'ฝนหนักมาก', en: 'Very heavy rain'}},
     lv: [{max: 0.1, th: 'ไม่มีฝน', en: 'no rain'}, {max: 10, th: 'ฝนเล็กน้อย', en: 'light rain'}, {max: 35, th: 'ฝนปานกลาง', en: 'moderate rain'},
          {max: 90, th: 'ฝนหนัก', en: 'heavy rain'}, {max: 1e9, th: 'ฝนหนักมาก', en: 'very heavy rain'}],
     dowTh: ['อา.', 'จ.', 'อ.', 'พ.', 'พฤ.', 'ศ.', 'ส.'], dowEn: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
     monTh: ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'],
     monEn: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
   };
-  const S = {st: 0, view: 'd', hourly: {}, daily: {}, err: false, ready: false, fc: null, fcErr: false};
+  const S = {st: 0, view: 'd', cum: false, hv: false, fv: false, hp: false, fp: false, hourly: {}, daily: {}, err: false, ready: false, fc: null, fcErr: false};
 
   /* ----- วันที่ (เวลาไทย) ----- */
   const bk = ms => new Date(ms + BKK);                         // ใช้ getUTC* = เวลาไทย
@@ -4289,98 +4346,159 @@ const RAIN_CFG = {tambon: '93841d07-2639-4f99-8ec5-320a9a1ddd35',
       }
     }
     out.forEach(b => { if (b.v != null) b.v = Math.round(b.v * 10) / 10; });
+    const cur = out[out.length - 1]; cur.cur = tx(S.view === 'd' ? TXT.today : S.view === 'w' ? TXT.thisW : S.view === 'm' ? TXT.thisM : TXT.now);
     return out;
   }
 
   /* ----- วาดกราฟแท่ง (SVG) ----- */
   const DROP = 'M0 -13 C 4 -6 8 -2 8 3 A 8 8 0 0 1 -8 3 C -8 -2 -4 -6 0 -13 Z';
+  const RM = () => window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   function niceStep(v) { if (v <= 0) return .5; const e = Math.pow(10, Math.floor(Math.log10(v / 8))); for (const f of [1, 2, 5, 10]) if (v / (f * e) <= 8) return f * e; return 10 * e; }
+  const nf = (v, d) => v.toLocaleString(en() ? 'en-US' : 'th-TH', {maximumFractionDigits: d, minimumFractionDigits: d});
+  // ไอคอนสภาพอากาศ (พยากรณ์): แดด · มีเมฆ · ฝน · ฝนหนัก
+  function wxKind(v, p) { if ((v || 0) >= 35) return 'storm'; if ((v || 0) >= 10) return 'heavy'; if ((v || 0) >= .5 || (p || 0) >= 60) return 'rain'; if ((p || 0) >= 25 || (v || 0) > 0) return 'cloud'; return 'sun'; }
+  function wxIcon(k, x, y, i) {
+    const cl = `<path d="M-9 4 a5 5 0 0 1 1-10 a7 7 0 0 1 13 1 a4.5 4.5 0 0 1 2 9 Z" fill="${k === 'storm' ? '#7d8fa0' : k === 'heavy' ? '#9fb1c0' : '#c9d6df'}"/>`;
+    const drops = n => Array.from({length: n}, (_, j) => `<line class="rp-wd" style="--d:${(j * .27 + i * .11).toFixed(2)}s" x1="${-6 + j * 5}" y1="7" x2="${-8 + j * 5}" y2="12" stroke="#3a8fc4" stroke-width="1.8" stroke-linecap="round"/>`).join('');
+    let g;
+    if (k === 'sun') g = `<g class="rp-sun"><circle r="5.2" fill="#f5b83d"/>${[0, 45, 90, 135, 180, 225, 270, 315].map(a => `<line x1="0" y1="-8" x2="0" y2="-10.5" stroke="#f5b83d" stroke-width="1.8" stroke-linecap="round" transform="rotate(${a})"/>`).join('')}</g>`;
+    else if (k === 'cloud') g = `<g transform="translate(4 -4) scale(.8)"><circle r="5" fill="#f5b83d"/></g>` + cl;
+    else g = cl + drops(k === 'rain' ? 3 : 4) + (k === 'storm' ? '<path d="M1 5 L-2 11 L1 11 L-1 16" stroke="#f0b429" stroke-width="1.6" fill="none" stroke-linejoin="round"/>' : '');
+    return `<g class="rp-wx" style="--i:${i}" transform="translate(${x.toFixed(1)} ${y})"><g class="rp-wxi">${g}</g></g>`;
+  }
   function draw(el, bars, o) {
-    const W = Math.max(280, el.clientWidth || 0), mob = W < 560, Ht = o.h || (mob ? 250 : 300);
-    const L = mob ? 40 : 56, R = o.prob ? (mob ? 34 : 44) : (mob ? 8 : 14), T = 46, B = o.prob ? 62 : 28, pw = W - L - R, ph = Ht - T - B;
+    const W = Math.max(280, el.clientWidth || 0), mob = W < 560, Ht = o.h || (mob ? 260 : 310), an = !!o.anim && !RM();
+    const right = o.prob || o.cum, L = mob ? 40 : 56, R = right ? (mob ? 38 : 50) : (mob ? 8 : 14), T = 50, B = o.prob ? (o.icons ? 84 : 62) : 28, pw = W - L - R, ph = Ht - T - B;
     const vals = bars.map(b => b.v).filter(v => v != null), mx = vals.length ? Math.max(...vals) : 0;
     const step = niceStep(mx), top = mx > 0 ? Math.ceil(mx / step - 1e-9) * step : 1;
     const n = bars.length, bw = pw / n, w = Math.max(2, Math.min(28, bw * (n > 40 ? .62 : .5)));
-    const y = v => T + ph - (v / top) * ph, xc = i => L + bw * (i + .5);
-    const g = [`<svg viewBox="0 0 ${W} ${Ht}" width="${W}" height="${Ht}" role="img" aria-label="${o.aria || ''}">`,
-      `<defs><linearGradient id="${o.id}gb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f8fc5"/><stop offset="1" stop-color="#a9d8f0"/></linearGradient>`,
-      `<linearGradient id="${o.id}gm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#df6a55"/><stop offset="1" stop-color="#f7cfc6"/></linearGradient>`,
-      `<pattern id="${o.id}hz" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="7" stroke="#c9d9e2" stroke-width="2"/></pattern></defs>`];
-    for (let k = 0; k * step <= top + 1e-9; k++) { const v = k * step;
-      const yy = y(v).toFixed(1);
+    const y = v => T + ph - (v / top) * ph, xc = i => L + bw * (i + .5), id = o.id;
+    const g = [`<svg viewBox="0 0 ${W} ${Ht}" width="${W}" height="${Ht}" role="img" aria-label="${o.aria || ''}" class="${an ? 'rp-anim' : ''}">`,
+      `<defs><linearGradient id="${id}gb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f8fc5"/><stop offset="1" stop-color="#a9d8f0"/></linearGradient>`,
+      `<linearGradient id="${id}gm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#df6a55"/><stop offset="1" stop-color="#f7cfc6"/></linearGradient>`,
+      `<linearGradient id="${id}gc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14a38b" stop-opacity=".14"/><stop offset="1" stop-color="#14a38b" stop-opacity="0"/></linearGradient>`,
+      `<clipPath id="${id}cp"><rect x="${L}" y="0" width="${an ? 0 : pw}" height="${Ht}">${an ? `<animate attributeName="width" from="0" to="${pw}" dur="1.1s" begin=".35s" fill="freeze" calcMode="spline" keySplines=".3 .7 .3 1"/>` : ''}</rect></clipPath>`,
+      `<pattern id="${id}hz" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="7" stroke="#c9d9e2" stroke-width="2"/></pattern></defs>`];
+    for (let k = 0; k * step <= top + 1e-9; k++) {
+      const v = k * step, yy = y(v).toFixed(1);
       g.push(`<line x1="${L}" x2="${W - R}" y1="${yy}" y2="${yy}" stroke="${v === 0 ? '#c3d3dc' : '#e8eff3'}"/>`,
-        `<text x="${L - 7}" y="${+yy + 4}" text-anchor="end" class="rp-ax">${(Math.round(v * 100) / 100).toLocaleString(en() ? 'en-US' : 'th-TH', {maximumFractionDigits: step < 1 ? 1 : 0, minimumFractionDigits: step < 1 ? 1 : 0})}</text>`);
+        `<text x="${L - 7}" y="${+yy + 4}" text-anchor="end" class="rp-ax">${nf(Math.round(v * 100) / 100, step < 1 ? 1 : 0)}</text>`);
     }
     g.push(`<text transform="translate(${mob ? 11 : 15} ${T + ph / 2}) rotate(-90)" text-anchor="middle" class="rp-ax rp-axt">${tx(o.yLab)}</text>`);
-    // ช่วงไม่มีข้อมูล (ลายเส้นทแยง)
+    // แถบเน้น "วันนี้/ล่าสุด"
+    const ci = bars.findIndex(b => b.cur), mi0 = mx > 0 ? bars.findIndex(b => b.v === mx) : -1;
+    if (ci >= 0 && bw >= 9) g.push(`<rect x="${(L + bw * ci + 1).toFixed(1)}" y="${T - 4}" width="${(bw - 2).toFixed(1)}" height="${ph + 4}" rx="8" class="rp-today"/>`, o.prob || bw < 26 || ci === mi0 ? '' :
+      `<text x="${Math.min(xc(ci), W - R - 16).toFixed(1)}" y="${T + ph - 6 - (bars[ci].v ? Math.max(7, ph - (y(bars[ci].v) - T)) : 0) - 4}" text-anchor="middle" class="rp-tdl">${bars[ci].cur}</text>`);
+    // ช่วงไม่มีข้อมูล
     let i0 = -1;
-    const flush = i => { if (i0 < 0) return; const x0 = L + bw * i0, x1 = L + bw * i; g.push(`<rect x="${x0.toFixed(1)}" y="${T}" width="${(x1 - x0).toFixed(1)}" height="${ph}" fill="url(#${o.id}hz)" opacity=".55" rx="6"/>`);
+    const flush = i => { if (i0 < 0) return; const x0 = L + bw * i0, x1 = L + bw * i; g.push(`<rect x="${x0.toFixed(1)}" y="${T}" width="${(x1 - x0).toFixed(1)}" height="${ph}" fill="url(#${id}hz)" opacity=".55" rx="6"/>`);
       if (x1 - x0 > 70) g.push(`<text x="${((x0 + x1) / 2).toFixed(1)}" y="${T + ph / 2}" text-anchor="middle" class="rp-nd">${tx(TXT.noData)}</text>`); i0 = -1; };
     bars.forEach((b, i) => { if (b.v == null) { if (i0 < 0) i0 = i; } else flush(i); }); flush(n);
-    // แท่ง
-    const mi = mx > 0 ? bars.findIndex(b => b.v === mx) : -1;
+    // แท่ง (โตขึ้นจากฐาน ไล่ทีละแท่ง)
+    const mi = mx > 0 ? bars.findIndex(b => b.v === mx) : -1, dl = Math.min(22, 650 / n);
+    g.push('<g class="rp-bars">');
     bars.forEach((b, i) => {
       if (b.v == null || b.v <= 0) return;
       const hgt = Math.max(w < 8 ? 3 : 7, ph - (y(b.v) - T)), x = xc(i) - w / 2, rr = Math.min(w / 2, 9);
-      const fill = i === mi ? `url(#${o.id}gm)` : (b.v < top * .04 ? '#cfe0e9' : `url(#${o.id}gb)`);
-      g.push(`<rect class="rp-b" data-i="${i}" x="${x.toFixed(1)}" y="${(T + ph - hgt).toFixed(1)}" width="${w.toFixed(1)}" height="${hgt.toFixed(1)}" rx="${rr}" fill="${fill}"/>`);
+      const fill = i === mi ? `url(#${id}gm)` : (b.v < top * .04 ? '#cfe0e9' : `url(#${id}gb)`);
+      g.push(`<rect class="rp-b" data-i="${i}" style="--dl:${(i * dl).toFixed(0)}ms" x="${x.toFixed(1)}" y="${(T + ph - hgt).toFixed(1)}" width="${w.toFixed(1)}" height="${hgt.toFixed(1)}" rx="${rr}" fill="${fill}"/>`);
     });
+    g.push('</g>');
+    // เส้นฝนสะสม (แกนขวา)
+    if (o.cum && vals.length) {
+      let run = 0; const cs = bars.map(b => (b.v != null ? (run += b.v) : null)), ctop = run > 0 ? Math.ceil(run / niceStep(run) - 1e-9) * niceStep(run) : 1, cstep = ctop / Math.round(ctop / niceStep(run) || 1);
+      const yc = v => T + ph - (v / ctop) * ph, pts = cs.map((v, i) => v == null ? null : [xc(i), yc(v)]).filter(Boolean);
+      if (pts.length > 1) {
+        const d = pts.map((p, k) => (k ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' ');
+        g.push(`<g clip-path="url(#${id}cp)"><path d="${d} L${pts[pts.length - 1][0].toFixed(1)} ${T + ph} L${pts[0][0].toFixed(1)} ${T + ph} Z" fill="url(#${id}gc)"/><path d="${d}" fill="none" stroke="#14a38b" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/></g>`);
+        const lp = pts[pts.length - 1];
+        g.push(`<circle class="rp-pop" cx="${lp[0].toFixed(1)}" cy="${lp[1].toFixed(1)}" r="4.5" fill="#fff" stroke="#14a38b" stroke-width="2.4"/>`);
+      }
+      for (let v = 0; v <= ctop + 1e-9; v += cstep) g.push(`<text x="${W - R + 6}" y="${(yc(v) + 4).toFixed(1)}" class="rp-ax rp-axc">${nf(Math.round(v), 0)}</text>`);
+    }
+    // หยดน้ำ + ค่าสูงสุด
     if (mi >= 0) {
       const cx = xc(mi), ty = Math.min(y(mx), T + ph - 7) - 16;
-      g.push(`<g transform="translate(${cx.toFixed(1)} ${ty.toFixed(1)})"><path d="${DROP}" fill="#1f6f99"/><circle cx="-2.6" cy="1" r="1.2" fill="#fff"/><circle cx="2.6" cy="1" r="1.2" fill="#fff"/><path d="M-3 4.5 Q0 7 3 4.5" stroke="#fff" stroke-width="1.2" fill="none" stroke-linecap="round"/></g>`,
-        `<text x="${Math.min(Math.max(cx, L + 30), W - R - 30).toFixed(1)}" y="${(ty - 19).toFixed(1)}" text-anchor="middle" class="rp-mx">${f1(mx)} ${tx(TXT.mm)}</text>`);
-    } else if (vals.length) g.push(`<text x="${L + pw / 2}" y="${T + ph * .3}" text-anchor="middle" class="rp-nr">${tx(o.noRain || TXT.noRain)}</text>`);
+      g.push(`<g transform="translate(${cx.toFixed(1)} ${ty.toFixed(1)})"><g class="rp-drop"><path d="${DROP}" fill="#1f6f99"/><circle cx="-2.6" cy="1" r="1.2" fill="#fff"/><circle cx="2.6" cy="1" r="1.2" fill="#fff"/><path d="M-3 4.5 Q0 7 3 4.5" stroke="#fff" stroke-width="1.2" fill="none" stroke-linecap="round"/></g></g>`,
+        `<text class="rp-mx rp-pop" x="${Math.min(Math.max(cx, L + 30), W - R - 30).toFixed(1)}" y="${(ty - 19).toFixed(1)}" text-anchor="middle"><tspan class="cu" data-v="${mx}">${f1(mx)}</tspan> ${tx(TXT.mm)}</text>`);
+    } else if (vals.length) g.push(`<text x="${L + pw / 2}" y="${T + ph * .3}" text-anchor="middle" class="rp-nr rp-pop">${tx(o.noRain || TXT.noRain)}</text>`);
     // โอกาสฝน (พยากรณ์)
     if (o.prob) {
       const yp = p => T + ph - (p / 100) * ph, pts = bars.map((b, i) => b.p == null ? null : [xc(i), yp(b.p)]).filter(Boolean);
-      if (pts.length > 1) g.push(`<polyline points="${pts.map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ')}" fill="none" stroke="#7b61c9" stroke-width="2" stroke-dasharray="5 4" stroke-linejoin="round"/>`);
-      pts.forEach(p => g.push(`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="3.6" fill="#fff" stroke="#7b61c9" stroke-width="2"/>`));
+      if (pts.length > 1) g.push(`<g clip-path="url(#${id}cp)"><polyline points="${pts.map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ')}" fill="none" stroke="#7b61c9" stroke-width="2" stroke-dasharray="5 4" stroke-linejoin="round"/></g>`);
+      pts.forEach((p, k) => g.push(`<circle class="rp-dot" style="--dl:${(450 + k * 140)}ms" cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="3.6" fill="#fff" stroke="#7b61c9" stroke-width="2"/>`));
       [0, 50, 100].forEach(p => g.push(`<text x="${W - R + 6}" y="${(yp(p) + 4).toFixed(1)}" class="rp-ax rp-axp">${p}%</text>`));
     }
-    // แกน x
+    // แกน x (ข้ามป้ายที่ชนกัน)
     const tw = s => String(s).length * (mob ? 6 : 6.6) + 10; let lx = -1e9, lw = 0;
-    const tk = bars.map((b, i) => i).filter(i => bars[i].tick), last = tk[tk.length - 1];
+    const tk = bars.map((b, i) => i).filter(i => bars[i].tick), last = tk[tk.length - 1], oy = o.icons ? 26 : 0;
     tk.forEach(i => {
       const b = bars[i], x = Math.min(Math.max(xc(i), L + 14), W - R - 14), w2 = tw(b.tickLab) / 2;
-      if (x - w2 < lx + lw) return;                                   // ป้ายชนกัน → ข้าม
+      if (x - w2 < lx + lw) return;
       if (i !== last && last != null) { const xl = Math.min(xc(last), W - R - 14); if (x + w2 > xl - tw(bars[last].tickLab) / 2) return; }
       lx = x; lw = w2;
-      g.push(`<text x="${x.toFixed(1)}" y="${T + ph + 18}" text-anchor="middle" class="rp-ax">${b.tickLab}</text>`);
-      if (b.sub) g.push(`<text x="${x.toFixed(1)}" y="${T + ph + 33}" text-anchor="middle" class="rp-ax">${b.sub}</text>`);
-      if (b.sub2) g.push(`<text x="${x.toFixed(1)}" y="${T + ph + 50}" text-anchor="middle" class="rp-ax rp-axp">${b.sub2}</text>`);
+      if (o.icons) g.push(wxIcon(wxKind(b.v, b.p), xc(i), T + ph + 17, i));
+      g.push(`<text x="${x.toFixed(1)}" y="${T + ph + 18 + oy}" text-anchor="middle" class="rp-ax${b.cur ? ' rp-axb' : ''}">${b.tickLab}</text>`);
+      if (b.sub) g.push(`<text x="${x.toFixed(1)}" y="${T + ph + 33 + oy}" text-anchor="middle" class="rp-ax">${b.sub}</text>`);
+      if (b.sub2) g.push(`<text x="${x.toFixed(1)}" y="${T + ph + 50 + oy}" text-anchor="middle" class="rp-ax rp-axp">${b.sub2}</text>`);
     });
     g.push(`<rect class="rp-hl" x="0" y="${T}" width="${bw.toFixed(1)}" height="${ph}" rx="8" opacity="0"/>`, '</svg><div class="rp-tip" hidden></div>');
     el.innerHTML = g.join('');
-    // tooltip
     const svg = el.querySelector('svg'), tip = el.querySelector('.rp-tip'), hl = el.querySelector('.rp-hl');
+    if (an) countUp(svg);
+    // tooltip + เน้นแท่งที่ชี้ (แท่งอื่นจางลง)
+    let cur = -1;
     const show = ev => {
       const r = svg.getBoundingClientRect(), sx = (ev.clientX - r.left) * (W / r.width), i = Math.floor((sx - L) / bw);
       if (i < 0 || i >= n) return hide(); const b = bars[i];
+      if (i !== cur) { cur = i; svg.classList.add('rp-focus'); svg.querySelectorAll('.rp-b.on').forEach(e => e.classList.remove('on')); const e = svg.querySelector(`.rp-b[data-i="${i}"]`); if (e) e.classList.add('on'); }
       hl.setAttribute('x', (L + bw * i).toFixed(1)); hl.setAttribute('opacity', '1');
-      tip.innerHTML = `<b>${b.tip}</b><span>${b.v == null ? tx(TXT.noData) : f1(b.v) + ' ' + tx(TXT.mm)}${b.p != null ? ` · ${tx(TXT.prob)} ${b.p}%` : ''}</span>`;
-      tip.hidden = false; const px = (xc(i) / W) * r.width, tw = tip.offsetWidth;
-      tip.style.left = Math.min(Math.max(px - tw / 2, 4), r.width - tw - 4) + 'px'; tip.style.top = Math.max(0, (y(b.v || 0) / Ht) * r.height - tip.offsetHeight - 30) + 'px';
+      let run = 0; if (o.cum) for (let k = 0; k <= i; k++) run += bars[k].v || 0;
+      tip.innerHTML = `<b>${b.tip}${b.cur ? ` · ${b.cur}` : ''}</b><span>${b.v == null ? tx(TXT.noData) : f1(b.v) + ' ' + tx(TXT.mm)}${b.p != null ? ` · ${tx(TXT.prob)} ${b.p}%` : ''}</span>${o.cum && b.v != null ? `<i>${tx(TXT.cumTot)} ${f1(run)} ${tx(TXT.mm)}</i>` : ''}${o.icons ? `<i>${tx(TXT.wx[wxKind(b.v, b.p)])}</i>` : ''}`;
+      tip.hidden = false; const px = (xc(i) / W) * r.width, tw2 = tip.offsetWidth;
+      tip.style.left = Math.min(Math.max(px - tw2 / 2, 4), r.width - tw2 - 4) + 'px'; tip.style.top = Math.max(0, (y(b.v || 0) / Ht) * r.height - tip.offsetHeight - 30) + 'px';
     };
-    const hide = () => { tip.hidden = true; hl.setAttribute('opacity', '0'); };
+    const hide = () => { tip.hidden = true; hl.setAttribute('opacity', '0'); cur = -1; svg.classList.remove('rp-focus'); svg.querySelectorAll('.rp-b.on').forEach(e => e.classList.remove('on')); };
     svg.addEventListener('pointermove', show); svg.addEventListener('pointerdown', show); svg.addEventListener('pointerleave', hide);
   }
+  // ตัวเลขนับขึ้น
+  function countUp(root) {
+    root.querySelectorAll('.cu').forEach(e => {
+      const v = +e.dataset.v, d = e.dataset.d != null ? +e.dataset.d : 1, t0 = performance.now(), dur = 1100, dly = 300;
+      e.textContent = nf(0, d);
+      const st = now => { const k = Math.min(1, Math.max(0, (now - t0 - dly) / dur)), ez = 1 - Math.pow(1 - k, 3); e.textContent = nf(Math.round(v * ez * Math.pow(10, d)) / Math.pow(10, d), d); if (k < 1) requestAnimationFrame(st); };
+      requestAnimationFrame(st);
+    });
+  }
+  const fade = el => { if (RM()) return; el.classList.remove('rp-swap'); void el.offsetWidth; el.classList.add('rp-swap'); };
 
   /* ----- แสดงผล ----- */
+  function liveChip() {
+    const code = C.stations[S.st].code, hm = S.hourly[code]; if (!S.ready || !hm || !hm.size) return '';
+    const ts = Math.max(...hm.keys()), v = hm.get(ts), age = Date.now() - ts;
+    if (age > 6 * H) return `<span class="rp-live off"><i></i>${tx(TXT.stale)} ${dm(ts)} ${hh(ts)}</span>`;
+    if (v > 0 && age < 3 * H) return `<span class="rp-live rain"><span class="rp-rain">${'<b></b>'.repeat(5)}</span>${tx(TXT.raining)} · ${f1(v)} ${tx(TXT.perH)}</span>`;
+    return `<span class="rp-live"><i></i>${tx(TXT.dry)} · ${hh(ts)}</span>`;
+  }
   function renderHead() {
     $('rpTitle').textContent = tx(C.title); $('rpSub').textContent = tx(C.sub);
     $('fcTitle').textContent = tx(C.fcTitle); $('fcSub').textContent = tx(C.fcSub);
     const st = $('rpSt');
-    st.innerHTML = C.stations.length > 1
+    st.innerHTML = (C.stations.length > 1
       ? C.stations.map((s, i) => `<button type="button" class="rp-pill${i === S.st ? ' on' : ''}" data-i="${i}">${tx(s.name)}</button>`).join('')
-      : `<span class="rp-pill on solo">${tx(C.stations[0].name)}</span>`;
+      : `<span class="rp-pill on solo">${tx(C.stations[0].name)}</span>`);
+    $('rpLive').innerHTML = liveChip();
     const sm = ($('rpCard').clientWidth || 999) < 520;
     $('rpSeg').innerHTML = TXT.views.map(v => `<button type="button" data-v="${v.v}" class="${v.v === S.view ? 'on' : ''}">${sm ? (en() ? v.sen || v.en : v.sth || v.th) : tx(v)}</button>`).join('');
+    let tot = null;
+    if (S.cum && S.ready) { tot = series().reduce((a, b) => a + (b.v || 0), 0); }
+    $('rpCum').innerHTML = `<button type="button" class="rp-tg${S.cum ? ' on' : ''}" aria-pressed="${S.cum}"><i></i>${tx(TXT.cum)}${tot != null ? ` · <b>${f1(tot)} ${tx(TXT.mm)}</b>` : ''}</button>`;
   }
-  function renderHist() {
+  function renderHist(anim) {
     const el = $('rpChart'); if (!el || !el.clientWidth) return;
     if (S.err) { el.innerHTML = `<p class="rp-msg">${tx(TXT.fail)}</p>`; $('rpFoot').textContent = ''; return; }
-    if (!S.ready) { el.innerHTML = `<p class="rp-msg">${tx(TXT.loading)}</p>`; return; }
-    const bars = series(); draw(el, bars, {id: 'rh', yLab: TXT.yAx, aria: tx(C.title)});
+    if (!S.ready) { el.innerHTML = `<p class="rp-msg rp-load"><span class="rp-rain">${'<b></b>'.repeat(5)}</span>${tx(TXT.loading)}</p>`; return; }
+    const bars = series(); draw(el, bars, {id: 'rh', yLab: TXT.yAx, aria: tx(C.title), cum: S.cum, anim});
     const code = C.stations[S.st].code, hm = S.hourly[code], dmap = S.daily[code];
     const ks = [...dmap.keys()].sort(), ts = [...hm.keys()].sort((a, b) => a - b);
     const has = bars.filter(b => b.v != null), tot = has.reduce((a, b) => a + b.v, 0), wet = has.filter(b => b.v > 0).length;
@@ -4391,34 +4509,46 @@ const RAIN_CFG = {tambon: '93841d07-2639-4f99-8ec5-320a9a1ddd35',
     parts.push(tx(TXT.src) + ' ' + code);
     $('rpFoot').textContent = parts.join(' · ');
   }
-  function renderFc() {
+  function renderFc(anim) {
     const el = $('fcChart'); if (!el || !el.clientWidth) return;
     if (S.fcErr) { el.innerHTML = `<p class="rp-msg">${tx(TXT.fail)}</p>`; $('fcSum').innerHTML = ''; return; }
-    if (!S.fc) { el.innerHTML = `<p class="rp-msg">${tx(TXT.loading)}</p>`; return; }
-    const bars = S.fc.map(f => ({t: f.t, v: f.v, p: f.p, tip: `${dow(f.t)} ${dmy(f.t)}`, tick: true, tickLab: dow(f.t), sub: dm(f.t), sub2: f.p == null ? '' : f.p + '%'}));
-    draw(el, bars, {id: 'fc', yLab: TXT.yFc, prob: true, aria: tx(C.fcTitle), noRain: {th: 'ไม่คาดว่าจะมีฝนใน 7 วันข้างหน้า', en: 'No rain expected in the next 7 days'}});
+    if (!S.fc) { el.innerHTML = `<p class="rp-msg rp-load"><span class="rp-rain">${'<b></b>'.repeat(5)}</span>${tx(TXT.loading)}</p>`; return; }
+    const bars = S.fc.map((f, i) => ({t: f.t, v: f.v, p: f.p, tip: `${dow(f.t)} ${dmy(f.t)}`, tick: true, tickLab: i === 0 ? tx(TXT.today) : dow(f.t), cur: i === 0 ? tx(TXT.today) : '', sub: dm(f.t), sub2: f.p == null ? '' : f.p + '%'}));
+    draw(el, bars, {id: 'fc', yLab: TXT.yFc, prob: true, icons: true, anim, aria: tx(C.fcTitle), noRain: {th: 'ไม่คาดว่าจะมีฝนใน 7 วันข้างหน้า', en: 'No rain expected in the next 7 days'}});
     const ok = bars.filter(b => b.v != null), tot = ok.reduce((a, b) => a + b.v, 0), mx = ok.reduce((a, b) => (b.v > (a ? a.v : -1) ? b : a), null);
-    const lv = v => TXT.lv.find(l => v < l.max), rainy = bars.filter(b => (b.p || 0) >= 50).length;
+    const lv = v => TXT.lv.find(l => v < l.max), rainy = bars.filter(b => (b.p || 0) >= 50).length, k = wxKind(mx ? mx.v : 0, mx ? mx.p : 0);
+    const ic = `<svg class="rp-kic" viewBox="-14 -14 28 32" width="34" height="38">${wxIcon(wxKind(tot / 7 * 3, Math.max(...bars.map(b => b.p || 0))), 0, 0, 0)}</svg>`;
     $('fcSum').innerHTML = [
-      `<div class="rp-k"><small>${tx(TXT.fcTotal)}</small><b>${f1(tot)}<em>${tx(TXT.mm)}</em></b><span>${tx(lv(mx ? mx.v : 0))}</span></div>`,
+      `<div class="rp-k">${ic}<small>${tx(TXT.fcTotal)}</small><b><span class="cu" data-v="${tot}">${f1(tot)}</span><em>${tx(TXT.mm)}</em></b><span>${tx(lv(mx ? mx.v : 0))}</span></div>`,
       mx && mx.v > 0 ? `<div class="rp-k"><small>${tx(TXT.fcMax)}</small><b>${dow(mx.t)} ${dm(mx.t)}</b><span>${f1(mx.v)} ${tx(TXT.mm)}${mx.p != null ? ` · ${tx(TXT.prob)} ${mx.p}%` : ''}</span></div>` : '',
-      `<div class="rp-k"><small>${tx(TXT.fcRainy)}</small><b>${rainy}<em>${tx(TXT.unitD)}</em></b><span>${tx({th: 'จาก 7 วัน', en: 'of 7'})}</span></div>`].join('');
+      `<div class="rp-k"><small>${tx(TXT.fcRainy)}</small><b><span class="cu" data-v="${rainy}" data-d="0">${rainy}</span><em>${tx(TXT.unitD)}</em></b><div class="rp-pd">${bars.map(b => `<i style="--p:${b.p || 0}" title="${b.p || 0}%"></i>`).join('')}</div></div>`].join('');
+    if (anim && !RM()) { countUp($('fcSum')); $('fcSum').classList.remove('rp-in'); void $('fcSum').offsetWidth; $('fcSum').classList.add('rp-in'); }
     const t = bk(S.fcAt);
     $('fcFoot').textContent = `${tx(TXT.fcSrc)} · ${tx(C.fc.name)} · ${tx(TXT.updated)} ${p2(t.getUTCHours())}:${p2(t.getUTCMinutes())}${en() ? '' : ' น.'}`;
   }
   const renderAll = () => { renderHead(); renderHist(); renderFc(); };
+  // เล่นแอนิเมชันเมื่อเลื่อนมาเห็นครั้งแรก (และเมื่อข้อมูลมาถึงขณะที่มองเห็นอยู่)
+  const playH = () => { if (S.hv && S.ready && !S.hp) { S.hp = true; renderHist(true); } else renderHist(); };
+  const playF = () => { if (S.fv && S.fc && !S.fp) { S.fp = true; renderFc(true); } else renderFc(); };
 
   function init() {
     if (!$('rpChart')) return;
     renderAll();
-    $('rpSt').addEventListener('click', e => { const b = e.target.closest('button[data-i]'); if (!b) return; S.st = +b.dataset.i; renderHead(); renderHist(); });
-    $('rpSeg').addEventListener('click', e => { const b = e.target.closest('button[data-v]'); if (!b) return; S.view = b.dataset.v; renderHead(); renderHist(); });
+    $('rpSt').addEventListener('click', e => { const b = e.target.closest('button[data-i]'); if (!b) return; S.st = +b.dataset.i; renderHead(); fade($('rpChart')); renderHist(true); });
+    $('rpSeg').addEventListener('click', e => { const b = e.target.closest('button[data-v]'); if (!b || b.dataset.v === S.view) return; S.view = b.dataset.v; renderHead(); fade($('rpChart')); renderHist(true); });
+    $('rpCum').addEventListener('click', e => { if (!e.target.closest('button')) return; S.cum = !S.cum; renderHead(); renderHist(true); });
     let rw = 0, rt = 0;
     new ResizeObserver(() => { const w = $('rpChart').clientWidth; if (w && w !== rw) { rw = w; clearTimeout(rt); rt = setTimeout(() => { renderHead(); renderHist(); renderFc(); }, 60); } }).observe($('rpChart'));
     new MutationObserver(renderAll).observe(document.documentElement, {attributes: true, attributeFilter: ['lang']});
-    load().then(renderHist, () => { S.err = true; renderHist(); });
-    loadFc().then(renderFc);
-    setInterval(() => { if (!document.hidden) load().then(renderHist).catch(() => {}); }, 10 * 60e3);
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return;
+        if (e.target.id === 'rpCard' && !S.hv) { S.hv = true; playH(); }
+        if (e.target.id === 'fcCard' && !S.fv) { S.fv = true; playF(); } }), {threshold: .3});
+      io.observe($('rpCard')); io.observe($('fcCard'));
+    } else { S.hv = S.fv = true; }
+    load().then(() => { renderHead(); playH(); }, () => { S.err = true; renderHist(); });
+    loadFc().then(playF);
+    setInterval(() => { if (!document.hidden) load().then(() => { renderHead(); renderHist(); }).catch(() => {}); }, 10 * 60e3);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
