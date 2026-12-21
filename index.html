@@ -1410,6 +1410,38 @@ table.t th{font-size:13px;color:var(--muted);font-weight:700}
 <meta name="apple-mobile-web-app-title" content="ศาลาดิน">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <!--PWA:end-->
+<style id="rain-css">
+/* ฝนย้อนหลัง + ฝนคาดการณ์ */
+.rp{padding:20px 22px 14px;position:relative}
+.rp-top{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;justify-content:space-between;margin-bottom:6px}
+.rp-st{display:flex;flex-wrap:wrap;gap:8px}
+.rp-pill{font:inherit;font-weight:700;font-size:14px;color:var(--ink);background:#fff;border:1.5px solid #d3dee5;border-radius:999px;padding:8px 16px;cursor:pointer;transition:background .2s,border-color .2s}
+.rp-pill.on{background:#e3f0f7;border-color:#2c7fa8;color:#14506e}
+.rp-pill.solo{cursor:default}
+.rp .seg2 button{font-size:13.5px;padding:8px 14px}
+.rp-chart{position:relative;min-height:240px;margin:0 -6px}
+.rp-chart svg{display:block;width:100%;height:auto;touch-action:pan-y}
+.rp-ax{font-size:11.5px;fill:#5d7482;font-family:var(--font)}
+.rp-axt{font-size:11px;font-weight:600}
+.rp-axp{fill:#7b61c9;font-weight:700}
+.rp-mx{font-size:14px;font-weight:800;fill:var(--ink);font-family:var(--font)}
+.rp-nd{font-size:12.5px;font-weight:700;fill:#8aa0ad;font-family:var(--font)}
+.rp-nr{font-size:14px;font-weight:700;fill:#6a8494;font-family:var(--font)}
+.rp-hl{fill:rgba(44,127,168,.08);pointer-events:none;transition:x .12s}
+.rp-b{pointer-events:none}
+.rp-tip{position:absolute;z-index:3;pointer-events:none;background:#0f3347;color:#fff;border-radius:10px;padding:6px 10px;font-size:12.5px;line-height:1.35;white-space:nowrap;box-shadow:0 6px 18px -6px rgba(0,0,0,.4)}
+.rp-tip b{display:block;font-weight:700;opacity:.85;font-size:11.5px}
+.rp-tip span{font-weight:800}
+.rp-msg{margin:0;padding:90px 10px;text-align:center;color:var(--muted);font-size:14.5px}
+.rp-foot{margin:4px 2px 0;font-size:12.5px;color:var(--muted);line-height:1.5}
+.rp-sum{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:6px}
+.rp-k{flex:1 1 180px;min-width:0;background:#f3f8fb;border:1px solid #e1ecf2;border-radius:14px;padding:10px 14px}
+.rp-k small{display:block;font-size:12.5px;color:var(--muted);font-weight:600}
+.rp-k b{display:block;font-size:20px;font-weight:800;color:var(--ink);line-height:1.3}
+.rp-k b em{font-style:normal;font-size:13px;font-weight:700;margin-left:4px;color:var(--muted)}
+.rp-k span{display:block;font-size:12.5px;color:#41606f}
+@media (max-width:640px){.rp{padding:16px 12px 12px}.rp-k{flex-basis:130px;padding:9px 12px}.rp-k b{font-size:18px}.rp-top>.seg2{flex-wrap:nowrap;overflow-x:auto;max-width:100%;scrollbar-width:none}.rp-top>.seg2::-webkit-scrollbar{display:none}.rp .seg2 button{padding:7px 10px;font-size:12.5px;white-space:nowrap;flex:none}.rp-pill{font-size:13px;padding:7px 13px}}
+</style>
 </head>
 <body>
 <header class="hero">
@@ -1438,6 +1470,20 @@ table.t th{font-size:13px;color:var(--muted);font-weight:700}
   <section id="panel-water" hidden>
     <h2 class="h"><span data-t="gateTitle"></span><small data-t="gateSub"></small></h2>
     <div class="card emb" id="sceneCard"><iframe id="sceneFrame" title="scene"></iframe><div class="emb-wait" data-t="loading"></div></div>
+    <!--RAIN:start-->
+    <h2 class="h" id="rpHead"><span id="rpTitle"></span><small id="rpSub"></small></h2>
+    <div class="card rp" id="rpCard">
+      <div class="rp-top"><div class="rp-st" id="rpSt"></div><div class="seg2" id="rpSeg" role="group"></div></div>
+      <div class="rp-chart" id="rpChart"></div>
+      <p class="rp-foot" id="rpFoot"></p>
+    </div>
+    <h2 class="h" id="fcHead"><span id="fcTitle"></span><small id="fcSub"></small></h2>
+    <div class="card rp" id="fcCard">
+      <div class="rp-sum" id="fcSum"></div>
+      <div class="rp-chart" id="fcChart"></div>
+      <p class="rp-foot" id="fcFoot"></p>
+    </div>
+    <!--RAIN:end-->
     <h2 class="h" id="mapHead"><span data-t="mapTitle"></span><small data-t="mapSub"></small></h2>
     <div class="maprow">
       <div class="seg2" id="mapSeg" role="group"><button type="button" data-v="map" class="on" data-t="segMap"></button><button type="button" data-v="net" data-t="segNet"></button></div>
@@ -4118,4 +4164,263 @@ addEventListener('message', e => { if (e.data && e.data.kind === 'ready') livePo
 })();
 </script>
 <!--PWA-BAR:end-->
+<script id="rain-js">
+const RAIN_CFG = {tambon: '93841d07-2639-4f99-8ec5-320a9a1ddd35',
+  stations: [{code: 'VLGE20', id: '1da3ea6d-879f-498e-adac-cae1b6f43671', name: {th: 'บ้านศาลาดิน (VLGE20)', en: 'Ban Saladin (VLGE20)'}},
+             {code: 'THA008', id: 'e1063de5-224a-4e3c-bab5-6d3969ef6497', name: {th: 'สะพานนครชัยศรี (THA008)', en: 'Nakhon Chai Si Bridge (THA008)'}}],
+  fc: {lat: 13.80777, lon: 100.27417, name: {th: 'จุดพยากรณ์: สถานีบ้านศาลาดิน', en: 'Forecast point: Ban Saladin station'}},
+  title: {th: 'กราฟฝนสะสมย้อนหลัง', en: 'Rainfall history'},
+  sub: {th: 'จากสถานีโทรมาตรของ สสน. · เลือกสถานีและช่วงเวลาที่ต้องการดู — ค่าเริ่มต้น: รายวัน', en: 'From HII telemetry stations · choose a station and time range (default: daily)'},
+  fcTitle: {th: 'ฝนคาดการณ์ 7 วันข้างหน้า', en: '7-day rain forecast'},
+  fcSub: {th: 'ปริมาณฝนรายวัน (แท่ง) และโอกาสเกิดฝน (เส้นประ) จากแบบจำลองสภาพอากาศ', en: 'Daily rainfall (bars) and chance of rain (dashed line) from weather models'}};
+/* ---------- ฝนย้อนหลัง (โทรมาตร สสน.) + ฝนคาดการณ์ 7 วัน (Open-Meteo) ----------
+   ตั้งค่าใน RAIN_CFG ด้านบน · ข้อมูล: rpc/get_tambon_telemetry_hourly (รายชั่วโมง ≤45 วัน) + rainfall_readings (รายวัน)
+   แสดงในแท็บสถานการณ์น้ำ ระหว่างฉากอ่าง/ประตูน้ำ กับแผนที่และผังน้ำ */
+(function () {
+  const C = RAIN_CFG, SB = 'https://khfixycxjwxcpayiwxap.supabase.co', KEY = 'sb_publishable_1Iju7_QORaqhtYE4HryrGQ_KzYGx_1i';
+  const $ = s => document.getElementById(s);
+  const en = () => document.documentElement.lang === 'en';
+  const tx = o => (o && typeof o === 'object') ? (en() ? o.en : o.th) : (o || '');
+  const H = 3600e3, D = 24 * H, BKK = 7 * H;
+  const TXT = {
+    views: [{v: 'h72', th: 'รายชั่วโมง', en: 'Hourly', sth: 'รายชม.'}, {v: 'h24', th: '24 ชม.ล่าสุด', en: 'Last 24 h', sth: '24 ชม.', sen: '24 h'}, {v: 'd', th: 'รายวัน', en: 'Daily'},
+            {v: 'w', th: 'รายสัปดาห์', en: 'Weekly'}, {v: 'm', th: 'รายเดือน', en: 'Monthly'}],
+    vNote: {h72: {th: 'รายชั่วโมง 72 ชม.ล่าสุด', en: 'Hourly, last 72 h'}, h24: {th: 'รายชั่วโมง 24 ชม.ล่าสุด', en: 'Hourly, last 24 h'},
+            d: {th: 'รายวัน 30 วันล่าสุด', en: 'Daily, last 30 days'}, w: {th: 'รายสัปดาห์ 12 สัปดาห์ล่าสุด (เริ่มวันจันทร์)', en: 'Weekly, last 12 weeks (Mon–Sun)'},
+            m: {th: 'รายเดือน 12 เดือนล่าสุด', en: 'Monthly, last 12 months'}},
+    yAx: {th: 'ฝนสะสม (มม.)', en: 'Rainfall (mm)'}, yFc: {th: 'ฝนคาดการณ์ (มม.)', en: 'Forecast rain (mm)'},
+    mm: {th: 'มม.', en: 'mm'}, noRain: {th: 'ไม่มีฝนตกในช่วงนี้', en: 'No rain in this period'},
+    noData: {th: 'ยังไม่มีข้อมูล', en: 'No data yet'}, loading: {th: 'กำลังโหลดข้อมูลฝน…', en: 'Loading rainfall…'},
+    fail: {th: 'โหลดข้อมูลไม่สำเร็จ ลองรีเฟรชอีกครั้ง', en: 'Could not load data. Please refresh.'},
+    since: {th: 'ข้อมูลดิบสะสมตั้งแต่', en: 'Raw data available'}, latest: {th: 'ค่าล่าสุด', en: 'latest'},
+    total: {th: 'รวมช่วงที่แสดง', en: 'Total shown'}, wet: {th: 'มีฝน', en: 'rainy'},
+    unitD: {th: 'วัน', en: 'days'}, unitH: {th: 'ชม.', en: 'h'}, unitW: {th: 'สัปดาห์', en: 'weeks'}, unitM: {th: 'เดือน', en: 'months'},
+    src: {th: 'โทรมาตร สสน. (HII)', en: 'HII telemetry'},
+    fcTotal: {th: 'ฝนรวม 7 วัน', en: '7-day total'}, fcMax: {th: 'วันที่ฝนมากสุด', en: 'Wettest day'},
+    fcRainy: {th: 'วันที่มีโอกาสฝน ≥ 50%', en: 'Days with ≥ 50% chance'}, prob: {th: 'โอกาสฝน', en: 'Chance of rain'},
+    fcSrc: {th: 'ข้อมูลพยากรณ์: Open-Meteo.com (CC BY 4.0) · ค่าจากแบบจำลองสภาพอากาศ อาจคลาดเคลื่อน ควรใช้ประกอบกับประกาศกรมอุตุนิยมวิทยา',
+            en: 'Forecast: Open-Meteo.com (CC BY 4.0) · weather-model output, may differ from actual; check Thai Meteorological Department notices too'},
+    updated: {th: 'อัปเดต', en: 'updated'},
+    lv: [{max: 0.1, th: 'ไม่มีฝน', en: 'no rain'}, {max: 10, th: 'ฝนเล็กน้อย', en: 'light rain'}, {max: 35, th: 'ฝนปานกลาง', en: 'moderate rain'},
+         {max: 90, th: 'ฝนหนัก', en: 'heavy rain'}, {max: 1e9, th: 'ฝนหนักมาก', en: 'very heavy rain'}],
+    dowTh: ['อา.', 'จ.', 'อ.', 'พ.', 'พฤ.', 'ศ.', 'ส.'], dowEn: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
+    monTh: ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'],
+    monEn: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+  };
+  const S = {st: 0, view: 'd', hourly: {}, daily: {}, err: false, ready: false, fc: null, fcErr: false};
+
+  /* ----- วันที่ (เวลาไทย) ----- */
+  const bk = ms => new Date(ms + BKK);                         // ใช้ getUTC* = เวลาไทย
+  const dayKey = ms => bk(ms).toISOString().slice(0, 10);
+  const dayStart = ms => { const d = bk(ms); return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()) - BKK; };
+  const p2 = n => String(n).padStart(2, '0');
+  const dm = ms => { const d = bk(ms); return `${p2(d.getUTCDate())}/${p2(d.getUTCMonth() + 1)}`; };
+  const yTh = y => en() ? y : y + 543;
+  const dmy = ms => { const d = bk(ms); return `${p2(d.getUTCDate())}/${p2(d.getUTCMonth() + 1)}/${yTh(d.getUTCFullYear())}`; };
+  const mon = ms => { const d = bk(ms); return `${(en() ? TXT.monEn : TXT.monTh)[d.getUTCMonth()]} ${String(yTh(d.getUTCFullYear())).slice(-2)}`; };
+  const dow = ms => (en() ? TXT.dowEn : TXT.dowTh)[bk(ms).getUTCDay()];
+  const hh = ms => `${p2(bk(ms).getUTCHours())}:00`;
+  const f1 = v => (Math.round(v * 10) / 10).toLocaleString(en() ? 'en-US' : 'th-TH', {minimumFractionDigits: 1, maximumFractionDigits: 1});
+
+  /* ----- โหลดข้อมูล ----- */
+  async function rest(path, opt = {}) {
+    const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 12000);
+    try {
+      const r = await fetch(SB + '/rest/v1/' + path, {...opt, signal: ctl.signal, headers: {apikey: KEY, Accept: 'application/json', 'Content-Type': 'application/json'}});
+      if (!r.ok) throw new Error('HTTP ' + r.status); return await r.json();
+    } finally { clearTimeout(t); }
+  }
+  async function load() {
+    const from = dayKey(Date.now() - 400 * D);
+    const ids = C.stations.map(s => s.id).join(',');
+    const [hr, dl] = await Promise.all([
+      rest('rpc/get_tambon_telemetry_hourly', {method: 'POST', body: JSON.stringify({p_tambon_id: C.tambon, p_hours: 1080})}).catch(() => null),
+      rest(`rainfall_readings?select=station_id,reading_date,rainfall_mm&station_id=in.(${ids})&reading_date=gte.${from}&order=reading_date&limit=5000`).catch(() => null)]);
+    if (!hr && !dl) { S.err = true; return; }
+    C.stations.forEach(s => {
+      const m = new Map();
+      ((hr || {})[s.code] || []).forEach(r => { if (r[5] != null) m.set(Date.parse(r[0]), Math.max(0, +r[5])); });
+      S.hourly[s.code] = m;
+      const d = new Map();
+      (dl || []).forEach(r => { if (r.station_id === s.id && r.rainfall_mm != null) d.set(r.reading_date, Math.max(0, +r.rainfall_mm)); });
+      // วันที่มีรายชั่วโมงแต่ไม่มีค่ารายวัน → รวมจากรายชั่วโมง
+      m.forEach((v, t) => { const k = dayKey(t); if (!d.has(k)) d.set(k, null); });
+      d.forEach((v, k) => { if (v == null) { let s2 = 0; m.forEach((x, t) => { if (dayKey(t) === k) s2 += x; }); d.set(k, Math.round(s2 * 10) / 10); } });
+      S.daily[s.code] = d;
+    });
+    S.ready = true;
+  }
+  async function loadFc() {
+    const s = C.fc, u = `https://api.open-meteo.com/v1/forecast?latitude=${s.lat}&longitude=${s.lon}&daily=precipitation_sum,precipitation_probability_max&timezone=Asia%2FBangkok&forecast_days=7`;
+    const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 12000);
+    try {
+      const r = await fetch(u, {signal: ctl.signal}); if (!r.ok) throw new Error('HTTP ' + r.status);
+      const j = await r.json(), d = j.daily || {};
+      S.fc = (d.time || []).map((k, i) => ({t: Date.parse(k + 'T00:00:00+07:00'), v: d.precipitation_sum[i] == null ? null : +d.precipitation_sum[i], p: d.precipitation_probability_max ? d.precipitation_probability_max[i] : null}));
+      S.fcAt = Date.now();
+    } catch (e) { S.fcErr = true; } finally { clearTimeout(t); }
+  }
+
+  /* ----- สร้างชุดแท่งตามมุมมอง ----- */
+  function series() {
+    const code = C.stations[S.st].code, hm = S.hourly[code] || new Map(), dmap = S.daily[code] || new Map(), now = Date.now();
+    const out = [];
+    if (S.view === 'h72' || S.view === 'h24') {
+      const n = S.view === 'h72' ? 72 : 24;
+      let last = Math.floor(now / H) * H; if (!hm.has(last)) last -= H;            // ชั่วโมงปัจจุบันอาจยังไม่มีค่า
+      for (let i = n - 1; i >= 0; i--) { const t = last - i * H; out.push({t, v: hm.has(t) ? hm.get(t) : null, lab: hh(t), tip: `${dm(t)} ${hh(t)}`, tick: n === 72 ? bk(t).getUTCHours() === 0 : bk(t).getUTCHours() % 3 === 0, tickLab: n === 72 ? dm(t) : hh(t)}); }
+    } else if (S.view === 'd') {
+      const t0 = dayStart(now);
+      for (let i = 29; i >= 0; i--) { const t = t0 - i * D, k = dayKey(t); out.push({t, v: dmap.has(k) ? dmap.get(k) : null, tip: `${dow(t)} ${dmy(t)}`, tick: i % 3 === 2 || i === 0, tickLab: dm(t)}); }
+    } else if (S.view === 'w') {
+      const t0 = dayStart(now), wd = (bk(t0).getUTCDay() + 6) % 7, w0 = t0 - wd * D;
+      for (let i = 11; i >= 0; i--) {
+        const t = w0 - i * 7 * D; let s = 0, has = false;
+        for (let j = 0; j < 7; j++) { const k = dayKey(t + j * D); if (dmap.has(k)) { has = true; s += dmap.get(k); } }
+        out.push({t, v: has ? s : null, tip: `${dm(t)} – ${dm(t + 6 * D)}`, tick: true, tickLab: dm(t)});
+      }
+    } else {
+      const d = bk(now);
+      for (let i = 11; i >= 0; i--) {
+        const y = d.getUTCFullYear(), m = d.getUTCMonth() - i, t = Date.UTC(y, m, 1) - BKK, te = Date.UTC(y, m + 1, 1) - BKK;
+        let s = 0, has = false;
+        for (let x = t; x < te; x += D) { const k = dayKey(x); if (dmap.has(k)) { has = true; s += dmap.get(k); } }
+        out.push({t, v: has ? s : null, tip: mon(t + 12 * H), tick: true, tickLab: mon(t + 12 * H)});
+      }
+    }
+    out.forEach(b => { if (b.v != null) b.v = Math.round(b.v * 10) / 10; });
+    return out;
+  }
+
+  /* ----- วาดกราฟแท่ง (SVG) ----- */
+  const DROP = 'M0 -13 C 4 -6 8 -2 8 3 A 8 8 0 0 1 -8 3 C -8 -2 -4 -6 0 -13 Z';
+  function niceStep(v) { if (v <= 0) return .5; const e = Math.pow(10, Math.floor(Math.log10(v / 8))); for (const f of [1, 2, 5, 10]) if (v / (f * e) <= 8) return f * e; return 10 * e; }
+  function draw(el, bars, o) {
+    const W = Math.max(280, el.clientWidth || 0), mob = W < 560, Ht = o.h || (mob ? 250 : 300);
+    const L = mob ? 40 : 56, R = o.prob ? (mob ? 34 : 44) : (mob ? 8 : 14), T = 46, B = o.prob ? 62 : 28, pw = W - L - R, ph = Ht - T - B;
+    const vals = bars.map(b => b.v).filter(v => v != null), mx = vals.length ? Math.max(...vals) : 0;
+    const step = niceStep(mx), top = mx > 0 ? Math.ceil(mx / step - 1e-9) * step : 1;
+    const n = bars.length, bw = pw / n, w = Math.max(2, Math.min(28, bw * (n > 40 ? .62 : .5)));
+    const y = v => T + ph - (v / top) * ph, xc = i => L + bw * (i + .5);
+    const g = [`<svg viewBox="0 0 ${W} ${Ht}" width="${W}" height="${Ht}" role="img" aria-label="${o.aria || ''}">`,
+      `<defs><linearGradient id="${o.id}gb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f8fc5"/><stop offset="1" stop-color="#a9d8f0"/></linearGradient>`,
+      `<linearGradient id="${o.id}gm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#df6a55"/><stop offset="1" stop-color="#f7cfc6"/></linearGradient>`,
+      `<pattern id="${o.id}hz" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="7" stroke="#c9d9e2" stroke-width="2"/></pattern></defs>`];
+    for (let k = 0; k * step <= top + 1e-9; k++) { const v = k * step;
+      const yy = y(v).toFixed(1);
+      g.push(`<line x1="${L}" x2="${W - R}" y1="${yy}" y2="${yy}" stroke="${v === 0 ? '#c3d3dc' : '#e8eff3'}"/>`,
+        `<text x="${L - 7}" y="${+yy + 4}" text-anchor="end" class="rp-ax">${(Math.round(v * 100) / 100).toLocaleString(en() ? 'en-US' : 'th-TH', {maximumFractionDigits: step < 1 ? 1 : 0, minimumFractionDigits: step < 1 ? 1 : 0})}</text>`);
+    }
+    g.push(`<text transform="translate(${mob ? 11 : 15} ${T + ph / 2}) rotate(-90)" text-anchor="middle" class="rp-ax rp-axt">${tx(o.yLab)}</text>`);
+    // ช่วงไม่มีข้อมูล (ลายเส้นทแยง)
+    let i0 = -1;
+    const flush = i => { if (i0 < 0) return; const x0 = L + bw * i0, x1 = L + bw * i; g.push(`<rect x="${x0.toFixed(1)}" y="${T}" width="${(x1 - x0).toFixed(1)}" height="${ph}" fill="url(#${o.id}hz)" opacity=".55" rx="6"/>`);
+      if (x1 - x0 > 70) g.push(`<text x="${((x0 + x1) / 2).toFixed(1)}" y="${T + ph / 2}" text-anchor="middle" class="rp-nd">${tx(TXT.noData)}</text>`); i0 = -1; };
+    bars.forEach((b, i) => { if (b.v == null) { if (i0 < 0) i0 = i; } else flush(i); }); flush(n);
+    // แท่ง
+    const mi = mx > 0 ? bars.findIndex(b => b.v === mx) : -1;
+    bars.forEach((b, i) => {
+      if (b.v == null || b.v <= 0) return;
+      const hgt = Math.max(w < 8 ? 3 : 7, ph - (y(b.v) - T)), x = xc(i) - w / 2, rr = Math.min(w / 2, 9);
+      const fill = i === mi ? `url(#${o.id}gm)` : (b.v < top * .04 ? '#cfe0e9' : `url(#${o.id}gb)`);
+      g.push(`<rect class="rp-b" data-i="${i}" x="${x.toFixed(1)}" y="${(T + ph - hgt).toFixed(1)}" width="${w.toFixed(1)}" height="${hgt.toFixed(1)}" rx="${rr}" fill="${fill}"/>`);
+    });
+    if (mi >= 0) {
+      const cx = xc(mi), ty = Math.min(y(mx), T + ph - 7) - 16;
+      g.push(`<g transform="translate(${cx.toFixed(1)} ${ty.toFixed(1)})"><path d="${DROP}" fill="#1f6f99"/><circle cx="-2.6" cy="1" r="1.2" fill="#fff"/><circle cx="2.6" cy="1" r="1.2" fill="#fff"/><path d="M-3 4.5 Q0 7 3 4.5" stroke="#fff" stroke-width="1.2" fill="none" stroke-linecap="round"/></g>`,
+        `<text x="${Math.min(Math.max(cx, L + 30), W - R - 30).toFixed(1)}" y="${(ty - 19).toFixed(1)}" text-anchor="middle" class="rp-mx">${f1(mx)} ${tx(TXT.mm)}</text>`);
+    } else if (vals.length) g.push(`<text x="${L + pw / 2}" y="${T + ph * .3}" text-anchor="middle" class="rp-nr">${tx(o.noRain || TXT.noRain)}</text>`);
+    // โอกาสฝน (พยากรณ์)
+    if (o.prob) {
+      const yp = p => T + ph - (p / 100) * ph, pts = bars.map((b, i) => b.p == null ? null : [xc(i), yp(b.p)]).filter(Boolean);
+      if (pts.length > 1) g.push(`<polyline points="${pts.map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ')}" fill="none" stroke="#7b61c9" stroke-width="2" stroke-dasharray="5 4" stroke-linejoin="round"/>`);
+      pts.forEach(p => g.push(`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="3.6" fill="#fff" stroke="#7b61c9" stroke-width="2"/>`));
+      [0, 50, 100].forEach(p => g.push(`<text x="${W - R + 6}" y="${(yp(p) + 4).toFixed(1)}" class="rp-ax rp-axp">${p}%</text>`));
+    }
+    // แกน x
+    const tw = s => String(s).length * (mob ? 6 : 6.6) + 10; let lx = -1e9, lw = 0;
+    const tk = bars.map((b, i) => i).filter(i => bars[i].tick), last = tk[tk.length - 1];
+    tk.forEach(i => {
+      const b = bars[i], x = Math.min(Math.max(xc(i), L + 14), W - R - 14), w2 = tw(b.tickLab) / 2;
+      if (x - w2 < lx + lw) return;                                   // ป้ายชนกัน → ข้าม
+      if (i !== last && last != null) { const xl = Math.min(xc(last), W - R - 14); if (x + w2 > xl - tw(bars[last].tickLab) / 2) return; }
+      lx = x; lw = w2;
+      g.push(`<text x="${x.toFixed(1)}" y="${T + ph + 18}" text-anchor="middle" class="rp-ax">${b.tickLab}</text>`);
+      if (b.sub) g.push(`<text x="${x.toFixed(1)}" y="${T + ph + 33}" text-anchor="middle" class="rp-ax">${b.sub}</text>`);
+      if (b.sub2) g.push(`<text x="${x.toFixed(1)}" y="${T + ph + 50}" text-anchor="middle" class="rp-ax rp-axp">${b.sub2}</text>`);
+    });
+    g.push(`<rect class="rp-hl" x="0" y="${T}" width="${bw.toFixed(1)}" height="${ph}" rx="8" opacity="0"/>`, '</svg><div class="rp-tip" hidden></div>');
+    el.innerHTML = g.join('');
+    // tooltip
+    const svg = el.querySelector('svg'), tip = el.querySelector('.rp-tip'), hl = el.querySelector('.rp-hl');
+    const show = ev => {
+      const r = svg.getBoundingClientRect(), sx = (ev.clientX - r.left) * (W / r.width), i = Math.floor((sx - L) / bw);
+      if (i < 0 || i >= n) return hide(); const b = bars[i];
+      hl.setAttribute('x', (L + bw * i).toFixed(1)); hl.setAttribute('opacity', '1');
+      tip.innerHTML = `<b>${b.tip}</b><span>${b.v == null ? tx(TXT.noData) : f1(b.v) + ' ' + tx(TXT.mm)}${b.p != null ? ` · ${tx(TXT.prob)} ${b.p}%` : ''}</span>`;
+      tip.hidden = false; const px = (xc(i) / W) * r.width, tw = tip.offsetWidth;
+      tip.style.left = Math.min(Math.max(px - tw / 2, 4), r.width - tw - 4) + 'px'; tip.style.top = Math.max(0, (y(b.v || 0) / Ht) * r.height - tip.offsetHeight - 30) + 'px';
+    };
+    const hide = () => { tip.hidden = true; hl.setAttribute('opacity', '0'); };
+    svg.addEventListener('pointermove', show); svg.addEventListener('pointerdown', show); svg.addEventListener('pointerleave', hide);
+  }
+
+  /* ----- แสดงผล ----- */
+  function renderHead() {
+    $('rpTitle').textContent = tx(C.title); $('rpSub').textContent = tx(C.sub);
+    $('fcTitle').textContent = tx(C.fcTitle); $('fcSub').textContent = tx(C.fcSub);
+    const st = $('rpSt');
+    st.innerHTML = C.stations.length > 1
+      ? C.stations.map((s, i) => `<button type="button" class="rp-pill${i === S.st ? ' on' : ''}" data-i="${i}">${tx(s.name)}</button>`).join('')
+      : `<span class="rp-pill on solo">${tx(C.stations[0].name)}</span>`;
+    const sm = ($('rpCard').clientWidth || 999) < 520;
+    $('rpSeg').innerHTML = TXT.views.map(v => `<button type="button" data-v="${v.v}" class="${v.v === S.view ? 'on' : ''}">${sm ? (en() ? v.sen || v.en : v.sth || v.th) : tx(v)}</button>`).join('');
+  }
+  function renderHist() {
+    const el = $('rpChart'); if (!el || !el.clientWidth) return;
+    if (S.err) { el.innerHTML = `<p class="rp-msg">${tx(TXT.fail)}</p>`; $('rpFoot').textContent = ''; return; }
+    if (!S.ready) { el.innerHTML = `<p class="rp-msg">${tx(TXT.loading)}</p>`; return; }
+    const bars = series(); draw(el, bars, {id: 'rh', yLab: TXT.yAx, aria: tx(C.title)});
+    const code = C.stations[S.st].code, hm = S.hourly[code], dmap = S.daily[code];
+    const ks = [...dmap.keys()].sort(), ts = [...hm.keys()].sort((a, b) => a - b);
+    const has = bars.filter(b => b.v != null), tot = has.reduce((a, b) => a + b.v, 0), wet = has.filter(b => b.v > 0).length;
+    const unit = {h72: TXT.unitH, h24: TXT.unitH, d: TXT.unitD, w: TXT.unitW, m: TXT.unitM}[S.view];
+    const parts = [tx(TXT.vNote[S.view]), `${tx(TXT.total)} ${f1(tot)} ${tx(TXT.mm)} (${tx(TXT.wet)} ${wet} ${tx(unit)})`];
+    if (ks.length) parts.push(`${tx(TXT.since)} ${dmy(Date.parse(ks[0] + 'T12:00:00+07:00'))} – ${dmy(Date.parse(ks[ks.length - 1] + 'T12:00:00+07:00'))}`);
+    if (ts.length) parts.push(`${tx(TXT.latest)} ${dm(ts[ts.length - 1])} ${hh(ts[ts.length - 1])}`);
+    parts.push(tx(TXT.src) + ' ' + code);
+    $('rpFoot').textContent = parts.join(' · ');
+  }
+  function renderFc() {
+    const el = $('fcChart'); if (!el || !el.clientWidth) return;
+    if (S.fcErr) { el.innerHTML = `<p class="rp-msg">${tx(TXT.fail)}</p>`; $('fcSum').innerHTML = ''; return; }
+    if (!S.fc) { el.innerHTML = `<p class="rp-msg">${tx(TXT.loading)}</p>`; return; }
+    const bars = S.fc.map(f => ({t: f.t, v: f.v, p: f.p, tip: `${dow(f.t)} ${dmy(f.t)}`, tick: true, tickLab: dow(f.t), sub: dm(f.t), sub2: f.p == null ? '' : f.p + '%'}));
+    draw(el, bars, {id: 'fc', yLab: TXT.yFc, prob: true, aria: tx(C.fcTitle), noRain: {th: 'ไม่คาดว่าจะมีฝนใน 7 วันข้างหน้า', en: 'No rain expected in the next 7 days'}});
+    const ok = bars.filter(b => b.v != null), tot = ok.reduce((a, b) => a + b.v, 0), mx = ok.reduce((a, b) => (b.v > (a ? a.v : -1) ? b : a), null);
+    const lv = v => TXT.lv.find(l => v < l.max), rainy = bars.filter(b => (b.p || 0) >= 50).length;
+    $('fcSum').innerHTML = [
+      `<div class="rp-k"><small>${tx(TXT.fcTotal)}</small><b>${f1(tot)}<em>${tx(TXT.mm)}</em></b><span>${tx(lv(mx ? mx.v : 0))}</span></div>`,
+      mx && mx.v > 0 ? `<div class="rp-k"><small>${tx(TXT.fcMax)}</small><b>${dow(mx.t)} ${dm(mx.t)}</b><span>${f1(mx.v)} ${tx(TXT.mm)}${mx.p != null ? ` · ${tx(TXT.prob)} ${mx.p}%` : ''}</span></div>` : '',
+      `<div class="rp-k"><small>${tx(TXT.fcRainy)}</small><b>${rainy}<em>${tx(TXT.unitD)}</em></b><span>${tx({th: 'จาก 7 วัน', en: 'of 7'})}</span></div>`].join('');
+    const t = bk(S.fcAt);
+    $('fcFoot').textContent = `${tx(TXT.fcSrc)} · ${tx(C.fc.name)} · ${tx(TXT.updated)} ${p2(t.getUTCHours())}:${p2(t.getUTCMinutes())}${en() ? '' : ' น.'}`;
+  }
+  const renderAll = () => { renderHead(); renderHist(); renderFc(); };
+
+  function init() {
+    if (!$('rpChart')) return;
+    renderAll();
+    $('rpSt').addEventListener('click', e => { const b = e.target.closest('button[data-i]'); if (!b) return; S.st = +b.dataset.i; renderHead(); renderHist(); });
+    $('rpSeg').addEventListener('click', e => { const b = e.target.closest('button[data-v]'); if (!b) return; S.view = b.dataset.v; renderHead(); renderHist(); });
+    let rw = 0, rt = 0;
+    new ResizeObserver(() => { const w = $('rpChart').clientWidth; if (w && w !== rw) { rw = w; clearTimeout(rt); rt = setTimeout(() => { renderHead(); renderHist(); renderFc(); }, 60); } }).observe($('rpChart'));
+    new MutationObserver(renderAll).observe(document.documentElement, {attributes: true, attributeFilter: ['lang']});
+    load().then(renderHist, () => { S.err = true; renderHist(); });
+    loadFc().then(renderFc);
+    setInterval(() => { if (!document.hidden) load().then(renderHist).catch(() => {}); }, 10 * 60e3);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
+</script>
 </body></html>
