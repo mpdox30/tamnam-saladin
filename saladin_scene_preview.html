@@ -77,6 +77,7 @@ h1{font-size:20px;margin:0 0 4px}
 .pill.delta .v{font-size:23px;font-weight:800;color:#0a7a82;font-variant-numeric:tabular-nums;line-height:1}
 .pill.delta .u{font-size:12.5px;margin-left:-4px;color:#2e5566}
 .pill.delta .d{font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;background:#e3f4f2;color:#0a6a72}
+.pill.mock:empty{display:none}
 .pill.mock{left:14px;bottom:10px;padding:2px 10px;font-size:11px;font-weight:600;color:#7a4a00;background:rgba(255,244,214,.94);border:1px solid #e8c36a}
 .scene.night .pill.season{background:rgba(20,36,52,.8);color:#d7e6ee;border-color:rgba(255,255,255,.18)}
 
@@ -211,7 +212,7 @@ function rng(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.im
 const N = 84, HR = 3600e3;
 const fL = i => 0.27 * Math.sin(2 * Math.PI * i / 12.42 + 0.6) + 0.0016 * i;
 const fR = i => 0.02 * Math.sin(2 * Math.PI * i / 12.42 + 1.9) + 0.05 * Math.sin(2 * Math.PI * i / 60);
-let REAL_N = 1;   /* จำนวนชั่วโมงล่าสุดที่เป็นค่าจริง (ที่เหลือเป็นค่าตัวอย่าง) */
+let REAL_N = 1, LIVE_OK = false;   /* จำนวนชั่วโมงล่าสุดที่เป็นค่าจริง (ที่เหลือเป็นค่าตัวอย่าง) */
 const SER = (() => {
   const end = REAL.t;
   return Array.from({ length: N }, (_, i) => ({
@@ -534,7 +535,9 @@ strip.setAttribute('viewBox', `0 0 ${N} 34`);
 const buildStrip = () => strip.innerHTML = SER.map((p, i) => { const ph = phaseOf(p.t), hh = p.rain > 0 ? Math.min(20, 3 + p.rain * 2.2) : 0;
   return `<rect x="${i}" y="23" width="1.02" height="11" fill="${PH_COL[ph.cls]}" opacity=".9"/>${hh ? `<rect x="${i}" y="${(21 - hh).toFixed(1)}" width="1.02" height="${hh.toFixed(1)}" fill="#4aa3df" opacity=".9"/>` : ''}${p.real && i < N - 1 ? `<rect x="${i}" y="0" width="1.02" height="3" fill="#0a8fb4"/>` : ''}`; }).join('');
 buildStrip();
-const dockSub = () => $('#dockSub').textContent = REAL_N >= N
+const dockSub = () => $('#dockSub').textContent = LIVE_OK
+  ? T(`ย้อนดู ${N - 1} ชม. · เหลือง/น้ำเงิน = วัน/คืน${SER.some(p => !p.real) ? ' · ช่วงที่สถานีไม่ส่งข้อมูลเป็นเส้นเชื่อมระหว่างค่าจริง' : ''}`, `Look back ${N - 1} hrs · yellow/blue = day/night${SER.some(p => !p.real) ? ' · gaps in station data are bridged between measured values' : ''}`)
+  : REAL_N >= N
   ? T(`ย้อนดู ${N - 1} ชม. · เหลือง/น้ำเงิน = วัน/คืน`, `Look back ${N - 1} hrs · yellow/blue = day/night`)
   : REAL_N > 1
     ? T(`ย้อนดู ${N - 1} ชม. (ค่าจริง ${REAL_N} ชม. ล่าสุด ก่อนหน้าเป็นค่าตัวอย่าง) · เหลือง/น้ำเงิน = วัน/คืน`, `Look back ${N - 1} hrs (last ${REAL_N} hrs measured, earlier is sample data) · yellow/blue = day/night`)
@@ -544,12 +547,13 @@ let timer = null;
 function stop() { clearInterval(timer); timer = null; playIc.setAttribute('d', PLAY); }
 function setLabels(i) {
   i = +i; const p = SER[i], live = i >= N - 1, real = live || p.real;
-  $('#dockLbl').textContent = live ? `${T('ล่าสุด', 'Latest')} ${fmtDT(p.t)} · ${phaseOf(p.t).txt}` : `${fmtDT(p.t)} · ${phaseOf(p.t).txt}${real ? '' : ' · ' + T('ค่าตัวอย่าง', 'sample')}`;
+  $('#dockLbl').textContent = live ? `${T('ล่าสุด', 'Latest')} ${fmtDT(p.t)} · ${phaseOf(p.t).txt}` : `${fmtDT(p.t)} · ${phaseOf(p.t).txt}${real ? '' : ' · ' + (LIVE_OK ? T('ค่าประมาณ (สถานีไม่ส่งข้อมูล)', 'estimated (no station data)') : T('ค่าตัวอย่าง', 'sample'))}`;
   const prev = SER[Math.max(0, i - 6)], dl = p.L - prev.L, dr = p.R - prev.R;
   const tr = v => T(`ใน 6 ชม. ${v > 0.004 ? 'ขึ้น' : v < -0.004 ? 'ลด' : 'ทรงตัว'} ${sgn(v)} ม.`, `${v > 0.004 ? 'Up' : v < -0.004 ? 'Down' : 'Steady'} ${sgn(v)} m in 6 hrs`);
   const bk = (bank, bed, v) => T(`ต่ำกว่าตลิ่ง ${(bank - v).toFixed(2)} ม. · ความลึกน้ำ ${(v - bed).toFixed(2)} ม.`, `${(bank - v).toFixed(2)} m below bank · ${(v - bed).toFixed(2)} m deep`);
-  $('#sL').textContent = live ? bk(REAL.bankL, REAL.bedL, p.L) : real ? tr(dl) : `${T('ค่าตัวอย่าง', 'Sample')} · ${tr(dl)}`;
-  $('#sR').textContent = live ? bk(REAL.bankR, REAL.bedR, p.R) : real ? tr(dr) : `${T('ค่าตัวอย่าง', 'Sample')} · ${tr(dr)}`;
+  const smp = LIVE_OK ? T('ค่าประมาณ', 'Estimated') : T('ค่าตัวอย่าง', 'Sample');
+  $('#sL').textContent = live ? bk(REAL.bankL, REAL.bedL, p.L) : real ? tr(dl) : `${smp} · ${tr(dl)}`;
+  $('#sR').textContent = live ? bk(REAL.bankR, REAL.bedR, p.R) : real ? tr(dr) : `${smp} · ${tr(dr)}`;
 }
 function apply(i, dur = 900) {
   i = +i; const p = SER[i], live = i >= N - 1;
@@ -591,25 +595,25 @@ function applyLive(m) {
   REAL.t = end; REAL.L = mL.get(N - 1); REAL.R = mR.get(N - 1);
   if (isFinite(bank(A))) REAL.bankL = bank(A); if (isFinite(bank(B))) REAL.bankR = bank(B);
   if (isFinite(num(A.latest.ground))) REAL.bedL = num(A.latest.ground); if (isFinite(num(B.latest.ground))) REAL.bedR = num(B.latest.ground);
-  /* ช่วงที่ไม่มีค่าจริง: ใช้เส้นตัวอย่างต่อจากค่าจริงตัวแรกที่มี */
-  const first = mp => Math.min(...mp.keys());
-  const iL = first(mL), iR = first(mR), aL = mL.get(iL), aR = mR.get(iR);
+  /* ช่วงที่สถานีไม่ส่งข้อมูล: เชื่อมเส้นตรงระหว่างค่าจริงข้างเคียง (ก่อนค่าแรก/หลังค่าสุดท้ายใช้ค่าที่ใกล้ที่สุด) */
+  const fill = mp => { const ks = [...mp.keys()].sort((a, b) => a - b); return i => {
+    if (mp.has(i)) return mp.get(i); let a = null, b = null;
+    for (const k of ks) { if (k < i) a = k; else { b = k; break; } }
+    if (a == null) return mp.get(b); if (b == null) return mp.get(a);
+    return mp.get(a) + (mp.get(b) - mp.get(a)) * (i - a) / (b - a); }; };
+  const gL = fill(mL), gR = fill(mR);
   for (let i = 0; i < N; i++) {
     const p = SER[i];
     p.t = new Date(end.getTime() - (N - 1 - i) * HR);
-    p.L = mL.has(i) ? mL.get(i) : aL + fL(i) - fL(iL);
-    p.R = mR.has(i) ? mR.get(i) : aR + fR(i) - fR(iR);
+    p.L = gL(i); p.R = gR(i);
     p.real = mL.has(i) && mR.has(i);
   }
-  let k = 0; for (let i = N - 1; i >= 0 && SER[i].real; i--) k++;
-  REAL_N = Math.max(1, k);
+  LIVE_OK = true; REAL_N = N;
   E0 = Math.floor((Math.min(...SER.map(s => Math.min(s.L, s.R))) - 0.4) * 2) / 2;
   E1 = Math.ceil((Math.max(REAL.bankL, REAL.bankR, ...SER.map(s => Math.max(s.L, s.R))) + 0.3) * 2) / 2;
   const mo = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'], moE = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
   const hm = `${String(end.getHours()).padStart(2, '0')}:00`;
-  I18N.mock = REAL_N >= N
-    ? [`ค่าจากโทรมาตร สสน. ล่าสุด ${end.getDate()} ${mo[end.getMonth()]} ${hm}`, `HII telemetry, latest ${end.getDate()} ${moE[end.getMonth()]} ${hm}`]
-    : [`ค่าล่าสุดจากโทรมาตร สสน. ${end.getDate()} ${mo[end.getMonth()]} ${hm} · ค่าจริง ${REAL_N} ชม. ก่อนหน้าเป็นค่าตัวอย่าง`, `Latest HII telemetry, ${end.getDate()} ${moE[end.getMonth()]} ${hm} · ${REAL_N} hrs measured, earlier is sample data`];
+  I18N.mock = ['', ''];   /* ค่าจริงแล้ว: ไม่ต้องแสดงป้ายเหลือง (เวลาค่าล่าสุดอยู่ที่หัวข้อด้านบน) */
   stop(); applyStatic(); dockSub(); buildStrip(); build();
   slider.value = N - 1; apply(N - 1, 600);
 }
