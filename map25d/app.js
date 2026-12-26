@@ -29,7 +29,7 @@ let LANG = HASH0.get('l') === 'en' ? 'en' : HASH0.get('l') === 'th' ? 'th' : new
 const tx = o => (o && (o[LANG] ?? o.th)) || '';
 const IS_TEST = /[?&]test=1/.test(location.search);
 const TIME_Q = new URLSearchParams(location.search).get('time');
-let TOD = TIME_Q != null && !isNaN(+TIME_Q) ? String(+TIME_Q) : 'auto';
+let TOD = TIME_Q === 'auto' ? 'auto' : TIME_Q != null && !isNaN(+TIME_Q) ? String(+TIME_Q) : '12';   // noon by default (community request); 'ตามเวลาจริง' in the picker or ?time=auto for the live sun
 const V = Date.now(); // cache-buster for data files (the prototype changes often)
 
 /* ---------- local metres (x east, y north from the museum) <-> lon/lat ---------- */

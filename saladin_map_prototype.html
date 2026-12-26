@@ -702,5 +702,82 @@ i18nStatic();
 window.__app={map,state,setMode,select,P,setLang};
 })();
 </script>
+<!-- ===== rain radar (RainViewer) : moved here from the 2.5D map (community request, Dec 2026) ===== -->
+<style>
+#rdBtn{position:absolute;top:128px;right:14px;z-index:6;display:flex;align-items:center;gap:7px;border:1px solid var(--glass-b);font:600 13px inherit;font-family:inherit;color:var(--ink);padding:9px 13px;cursor:pointer}
+#rdBtn.on{background:#1c6fb8;color:#fff;border-color:#1c6fb8}
+#radar{position:absolute;right:14px;bottom:30px;width:300px;padding:10px 12px;z-index:8;display:none}
+#radar.open{display:block}
+.rd-h{display:flex;align-items:center;gap:8px}.rd-h b{flex:1;font-size:14px;color:var(--ink)}
+.rd-h .x{border:0;background:transparent;font-size:22px;line-height:1;color:var(--mut);padding:0 2px;cursor:pointer}
+#rdMap{height:230px;border-radius:10px;overflow:hidden;margin-top:6px;border:1px solid var(--line)}
+.rd-c{display:flex;gap:8px;align-items:center;margin-top:6px;font-size:12px}
+.rd-c button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:3px 8px;font-size:12px;font-weight:600;white-space:nowrap;cursor:pointer;font-family:inherit}
+.rd-c input{flex:1;accent-color:#1c7fd6}.rd-c span{min-width:58px;text-align:right;font-weight:700;color:var(--ink)}
+.rd-n{font-size:11px;color:var(--mut);margin-top:4px}.rd-e{font-size:12px;color:#b3261e;margin-top:4px;display:none}
+.rd-a{font-size:10px;color:var(--mut);margin-top:3px}.rd-a a{color:#1c6fb8}
+body.rdOpen #info{display:none!important}
+@media (max-width:760px){#rdBtn{top:auto;bottom:86px}#radar{left:8px;right:8px;width:auto;bottom:22px}#rdMap{height:200px}}
+</style>
+<button id="rdBtn" class="glass" type="button" aria-pressed="false">🌧 <span>เรดาร์ฝน</span></button>
+<div id="radar" class="glass" role="dialog" aria-label="rain radar"></div>
+<script>
+(function(){
+  const RV='https://api.rainviewer.com/public/weather-maps.json';
+  const GRAY='https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}';
+  const GRAY_REF='https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}';
+  const HOME=[100.2735,13.808];   // Ban Saladin
+  const T={btn:['เรดาร์ฝน','Rain radar'],title:['เรดาร์ฝน 2 ชั่วโมงล่าสุด','Rain radar · last 2 hours'],
+    note:['ภาพรวมระดับภาค (ละเอียดราว 1 กม.) · ไม่มีสี = ไม่มีฝนหรือไม่มีข้อมูลเรดาร์ · จุดแดง = บ้านศาลาดิน','Regional overview (~1 km detail) · no colour = no rain or no radar data · red dot = Ban Saladin'],
+    err:['โหลดเรดาร์ฝนไม่ได้ (ต้องเชื่อมต่ออินเทอร์เน็ต)','Could not load rain radar (needs internet)'],play:['▶ เล่น','▶ Play'],pause:['❚❚ หยุด','❚❚ Pause'],close:['ปิด','Close']};
+  let lang='th'; try{const q=new URLSearchParams(location.hash.slice(1)).get('lang');if(q==='en')lang='en';}catch(e){}
+  const tx=k=>T[k][lang==='en'?1:0], $=id=>document.getElementById(id);
+  const btn=$('rdBtn'), el=$('radar');
+  const st={open:false,map:null,frames:[],k:0,play:true,timer:null,refresh:null,err:0};
+  function shell(){
+    el.innerHTML=`<div class="rd-h"><b></b><button class="x" type="button">×</button></div><div id="rdMap"></div>
+      <div class="rd-c"><button id="rdPlay" type="button"></button><input type="range" id="rdSl" min="0" max="0" value="0" aria-label="time"><span id="rdT">–</span></div>
+      <div class="rd-e" id="rdE"></div><div class="rd-n"></div>
+      <div class="rd-a"><a href="https://www.rainviewer.com/" target="_blank" rel="noopener">Weather data by RainViewer</a> · Basemap: Esri, HERE, Garmin, © OpenStreetMap contributors</div>`;
+    el.querySelector('.x').onclick=()=>setOpen(false);
+    $('rdPlay').onclick=()=>{st.play=!st.play;label();tick(true);};
+    $('rdSl').oninput=e=>{st.play=false;label();show(+e.target.value);};
+    label();
+  }
+  function label(){ btn.querySelector('span').textContent=tx('btn'); if(!el.firstChild)return;
+    el.querySelector('.rd-h b').textContent='🌧 '+tx('title'); el.querySelector('.rd-n').textContent=tx('note'); el.querySelector('.x').setAttribute('aria-label',tx('close'));
+    $('rdPlay').textContent=st.play?tx('pause'):tx('play'); $('rdE').textContent=tx('err'); show(st.k); }
+  function makeMap(){
+    st.map=new maplibregl.Map({container:'rdMap',center:HOME,zoom:6.4,minZoom:4,maxZoom:9.5,attributionControl:false,dragRotate:false,pitchWithRotate:false,
+      style:{version:8,sources:{g:{type:'raster',tiles:[GRAY],tileSize:256,maxzoom:16},gr:{type:'raster',tiles:[GRAY_REF],tileSize:256,maxzoom:16},
+        me:{type:'geojson',data:{type:'Feature',geometry:{type:'Point',coordinates:HOME},properties:{}}}},
+        layers:[{id:'bg',type:'background',paint:{'background-color':'#e9ecef'}},{id:'g',type:'raster',source:'g'},{id:'gr',type:'raster',source:'gr',paint:{'raster-opacity':.9}},
+          {id:'me-r',type:'circle',source:'me',paint:{'circle-radius':9,'circle-color':'rgba(0,0,0,0)','circle-stroke-color':'#d62828','circle-stroke-width':1.5}},
+          {id:'me',type:'circle',source:'me',paint:{'circle-radius':3.5,'circle-color':'#d62828','circle-stroke-color':'#fff','circle-stroke-width':1.2}}]}});
+    st.map.on('error',e=>{if(/^r\d+$/.test(e.sourceId||'')&&++st.err===6)$('rdE').style.display='block';});
+    st.map.on('load',load);
+  }
+  async function load(){
+    let j; try{j=await (await fetch(RV,{cache:'no-store'})).json();}catch(e){$('rdT').textContent='–';$('rdE').style.display='block';return;}
+    const fr=(j.radar&&j.radar.past)||[]; if(!fr.length)return; $('rdE').style.display='none';
+    const m=st.map; st.frames.forEach((f,i)=>{if(m.getLayer('r'+i))m.removeLayer('r'+i);if(m.getSource('r'+i))m.removeSource('r'+i);});
+    st.frames=fr.map(f=>({t:f.time*1000,url:`${j.host}${f.path}/256/{z}/{x}/{y}/2/1_0.png`}));
+    st.frames.forEach((f,i)=>{m.addSource('r'+i,{type:'raster',tiles:[f.url],tileSize:256,maxzoom:7});m.addLayer({id:'r'+i,type:'raster',source:'r'+i,paint:{'raster-opacity':0,'raster-fade-duration':0}},'gr');});
+    $('rdSl').max=st.frames.length-1; show(st.frames.length-1); tick(true);
+  }
+  function show(k){ if(!st.map)return; st.k=k; st.frames.forEach((f,i)=>st.map.getLayer('r'+i)&&st.map.setPaintProperty('r'+i,'raster-opacity',i===k?.78:0));
+    const f=st.frames[k]; if(!f)return; $('rdSl').value=k;
+    $('rdT').textContent=new Date(f.t).toLocaleTimeString(lang==='th'?'th-TH':'en-GB',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Bangkok'})+(lang==='th'?' น.':''); }
+  function tick(reset){ clearTimeout(st.timer); if(!st.play||!st.open||st.frames.length<2)return;
+    const step=()=>{const last=st.k>=st.frames.length-1;show(last?0:st.k+1);st.timer=setTimeout(step,st.k===st.frames.length-1?1800:550);};
+    st.timer=setTimeout(step,reset?900:550); }
+  function setOpen(on){ st.open=on; el.classList.toggle('open',on); document.body.classList.toggle('rdOpen',on); btn.classList.toggle('on',on); btn.setAttribute('aria-pressed',on);
+    clearInterval(st.refresh); clearTimeout(st.timer);
+    if(on){ if(!st.map){shell();makeMap();} else {st.map.resize();load();} st.refresh=setInterval(load,10*60e3); } }
+  btn.onclick=()=>setOpen(!st.open);
+  addEventListener('message',e=>{if(e.data&&e.data.kind==='lang'&&(e.data.lang==='th'||e.data.lang==='en')){lang=e.data.lang;label();}});
+  label();
+})();
+</script>
 </body>
 </html>
