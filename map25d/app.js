@@ -1,6 +1,6 @@
 // Ban Saladin 2.5D — tilted map prototype (MapLibre GL JS, no build step)
 import * as maplibregl from './lib/maplibre-gl.mjs';
-import {UI, POIS, TOUR, STATION} from './content.js?v=20261275';
+import {UI, POIS, TOUR, STATION} from './content.js?v=20261279';
 import {createThreeLayer, buildRoofs} from './scene3d.js?v=20261270';
 import {buildTrees, CANOPY_R} from './trees.js?v=20261236';
 import {buildHouseDetails, roofTexture} from './houses.js?v=20261229';
@@ -29,6 +29,7 @@ let LANG = HASH0.get('l') === 'en' ? 'en' : HASH0.get('l') === 'th' ? 'th' : new
 const tx = o => (o && (o[LANG] ?? o.th)) || '';
 const IS_TEST = /[?&]test=1/.test(location.search);
 const TIME_Q = new URLSearchParams(location.search).get('time');
+let ORBIT = false;   // orbit button state (see setOrbit)
 let TOD = TIME_Q === 'auto' ? 'auto' : TIME_Q != null && !isNaN(+TIME_Q) ? String(+TIME_Q) : '12';   // noon by default (community request); 'ตามเวลาจริง' in the picker or ?time=auto for the live sun
 const V = Date.now(); // cache-buster for data files (the prototype changes often)
 
@@ -300,7 +301,7 @@ function renderUI() {
   document.querySelectorAll('#plist button').forEach(b => b.onclick = () => openInfo(b.dataset.id, true));
   $('hint').textContent = matchMedia('(pointer:coarse)').matches ? tx(UI.hintTouch) : tx(UI.hint);
   $('wbBtn').innerHTML = '🕰<span> ' + tx(UI.wb) + '</span>'; $('shareBtn').innerHTML = '🔗<span> ' + tx(UI.shareShort) + '</span>';
-  $('wbBtn').title = tx(UI.wbTitle); $('shareBtn').title = tx(UI.share); if ($('qrLink')) $('qrLink').textContent = '▦ ' + tx(UI.qr);
+  orbitLabel(); $('wbBtn').title = tx(UI.wbTitle); $('shareBtn').title = tx(UI.share); if ($('qrLink')) $('qrLink').textContent = '▦ ' + tx(UI.qr);
   WBX?.render();
   buildMarkers(); renderLegend(); renderLive(); renderAtt(); if (curInfo) openInfo(curInfo, false); if (storyOn) { const i = storyIdx; renderStory(); storyIdx = -1; scrollToChapter(i); } }
 $('lang').onclick = () => { LANG = LANG === 'th' ? 'en' : 'th'; try { localStorage.setItem('s25_lang', LANG); } catch (e) {} renderUI(); writeHash(); };
@@ -360,17 +361,24 @@ $('L_life').onchange = () => lifeVis();
 // one animation clock for the scene: wind and water always (unless the viewer prefers reduced motion), the life layer when it is on
 const ANIM = !matchMedia('(prefers-reduced-motion: reduce)').matches;
 let animT = 0, lastInput = performance.now();
-const KIOSK = /[?&]kiosk=1/.test(location.search), IDLE_MS = KIOSK ? 20e3 : 120e3;
+const KIOSK = /[?&]kiosk=1/.test(location.search), IDLE_MS = KIOSK ? 20e3 : 30e3;   // idle orbit after 30 s without a touch (community request)
 for (const ev of ['pointerdown', 'wheel', 'touchstart', 'keydown']) addEventListener(ev, () => { lastInput = performance.now(); }, {passive: true});
 function lifeTick(now) { requestAnimationFrame(lifeTick);
   if (!THREE_L || document.hidden || map.getZoom() < 14.5) { lifeLast = now; return; }
   if (now - lifeLast < 33) return; const dt = Math.min(.2, (now - lifeLast) / 1000); lifeLast = now;
   const lifeOn = LIFE && LIFE.group.visible;
-  if (ANIM) { animT += dt; WIND.uTime.value = animT; idleOrbit(now, dt); }
+  if (ANIM) { animT += dt; WIND.uTime.value = animT; idleOrbit(now, dt); } else if (ORBIT) idleOrbit(now, dt);
   if (lifeOn) { lifeT = (lifeT + dt) % LOOP; lifeWeather(); LIFE.update(lifeT, dt); AMB?.update(animT); lifeFollow(); }
-  if (ANIM || lifeOn) THREE_L.repaint(); }
-// slow orbit when nobody has touched the map for a while (20 s with ?kiosk=1, for a screen in the museum; 2 min otherwise; not when embedded)
-function idleOrbit(now, dt) { if ((EMBED && !KIOSK) || FOLLOW || now - lastInput < IDLE_MS || map.isMoving() || map.getPitch() < 20) return; map.setBearing((map.getBearing() + dt * 2.2) % 360); }
+  if (ANIM || lifeOn || ORBIT) THREE_L.repaint(); }
+// slow orbit when nobody has touched the map for a while (30 s; 20 s with ?kiosk=1 for a screen in the museum; not when embedded)
+function idleOrbit(now, dt) { if (ORBIT) { if (!map.isMoving()) map.setBearing((map.getBearing() + dt * 6) % 360); return; }
+  if ((EMBED && !KIOSK) || FOLLOW || now - lastInput < IDLE_MS || map.isMoving() || map.getPitch() < 20) return; map.setBearing((map.getBearing() + dt * 2.2) % 360); }
+// "หมุนชม" button: orbit right away (the idle orbit above still starts by itself after a while); any drag, zoom or tap on the map stops it
+function setOrbit(on) { ORBIT = on; const b = $('orbitBtn'); if (b) { b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); orbitLabel(); }
+  if (on) { if (FOLLOW) FOLLOW = null; if (view === '2d') setView('25'); else if (map.getPitch() < 35) map.easeTo({pitch: 58, duration: 900}); } }
+function orbitLabel() { const b = $('orbitBtn'); if (b) { b.innerHTML = (ORBIT ? '⏸' : '⟳') + '<span> ' + tx(ORBIT ? UI.orbitStop : UI.orbit) + '</span>'; b.title = tx(ORBIT ? UI.orbitStop : UI.orbitTitle); } }
+$('orbitBtn').onclick = () => setOrbit(!ORBIT);
+for (const ev of ['pointerdown', 'wheel', 'touchstart']) map.getCanvasContainer().addEventListener(ev, () => { if (ORBIT) setOrbit(false); }, {passive: true});
 // the water needs the camera position (local metres) for its reflections
 function updateCam() { if (!WATER) return; const c = map.getCenter(), [cx, cy] = toLocal(c.lng, c.lat), pt = map.getPitch() * Math.PI / 180, b = map.getBearing() * Math.PI / 180;
   const d = 1.5 * map.getContainer().clientHeight * K / 2 ** map.getZoom();   // camera-to-centre distance (36.87° field of view) in metres

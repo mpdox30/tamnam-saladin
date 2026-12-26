@@ -9,6 +9,7 @@ export const UI = {
   followBus: {th: 'กำลังติดตามรถบัสดูงาน · ลากแผนที่เพื่อหยุด', en: 'Following the study-visit coach · drag the map to stop'},
   followEnd: {th: 'หยุดติดตามแล้ว', en: 'Stopped following'},
   tod: {th: 'แสง', en: 'Light'},
+  orbit: {th: 'หมุนชม', en: 'Orbit'}, orbitStop: {th: 'หยุดหมุน', en: 'Stop'}, orbitTitle: {th: 'หมุนกล้องรอบพื้นที่ (แตะแผนที่เพื่อหยุด)', en: 'Circle the camera around the area (tap the map to stop)'},
   liveFold: {th: 'ย่อแถบข้อมูลสถานี', en: 'Fold the station panel'}, liveOpen: {th: 'ขยายแถบข้อมูลสถานี', en: 'Open the station panel'},
   todOpts: [['auto', 'ตามเวลาจริง', 'Live time'], ['7', 'เช้า', 'Morning'], ['12', 'เที่ยง', 'Noon'], ['17.4', 'เย็น', 'Evening'], ['20.5', 'กลางคืน', 'Night']],
   layers: {spots: {th: 'จุดถ่ายภาพ', en: 'Photo spots'}, bld: {th: 'อาคาร', en: 'Buildings'}, trees: {th: 'ต้นไม้', en: 'Trees'}, royal: {th: 'ผังที่ดินพระราชทาน', en: 'Royal land plan'}, life: {th: 'ภาพเคลื่อนไหว', en: 'Animation'}, labels: {th: 'ป้ายจุดสำคัญ', en: 'Place labels'}},
