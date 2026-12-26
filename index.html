@@ -968,7 +968,9 @@ svg.leaflet-image-layer.leaflet-interactive path {
 @media (max-width:900px){.mu-rt{grid-template-columns:1fr}.mu-map{height:380px}}
 /* tab 4 route map: 2D (Leaflet) / 2.5D (map25d/ in a frame) */
 .mu-mw{position:relative;min-width:0}
-.mu-vseg{display:flex;width:max-content;max-width:100%;margin:0 0 10px}
+.mu-vrow{display:flex;align-items:center;flex-wrap:wrap;gap:4px 12px;margin:0 0 10px}
+.mu-vseg{display:flex;width:max-content;max-width:100%;margin:0}
+.mu-vhint{font-size:12px;color:var(--muted);line-height:1.35}
 .mu-vseg a{display:none;align-items:center;font-weight:600;font-size:13.5px;padding:8px 12px;border-radius:999px;color:var(--muted);text-decoration:none;white-space:nowrap}
 .mu-mw.v3 .mu-vseg a{display:inline-flex}
 .mu-3d{position:relative;background:#dfe7dc}.mu-3d iframe{display:block;width:100%;height:100%;border:0}
@@ -2091,6 +2093,7 @@ const UI = {
            {v:'4',u:{th:'น้ำ',en:'water issues'},l:{th:'ท่วม แล้ง เสีย กร่อย',en:'flood, drought, polluted and brackish water'}}],
   muRoute:{th:'เส้นทางศึกษาดูงาน',en:'Study route'},
   muFull:{th:'เต็มจอ',en:'Full screen'},
+  mu3dHint:{th:'โหมด 2.5D แนะนำให้เปิดบนแท็บเล็ตหรือคอมพิวเตอร์',en:'The 2.5D view works best on a tablet or computer'},
   muRouteSub:{th:'3 จุด เดินถึงกันได้',en:'Three stops within walking distance'},
   muOpen:{th:'อ่านองค์ความรู้',en:'Read more'},
   muSat:{th:'ภาพดาวเทียม',en:'Satellite'},
@@ -2869,7 +2872,7 @@ function renderMuseum() {
     <div class="mu-stats">${UI.muStats.map(s => `<div><b class="num">${esc(s.v)}<small>${esc(L(s.u))}</small></b><span>${esc(L(s.l))}</span></div>`).join('')}</div>`;
   $('#muPhoto').onclick = () => openImg(MUSEUM_IMG, L(UI.muPhoto));
   if (MUM) { MUM.remove(); MUM = null; }
-  $('#muRoute').innerHTML = `<div class="mu-rt"><div class="mu-mw${MUV === '3d' ? ' v3' : ''}" id="muMw"><div class="seg2 mu-vseg" id="muVseg" role="group"><button type="button" data-v="2d"${MUV === '2d' ? ' class="on"' : ''}>2D</button><button type="button" data-v="3d"${MUV === '3d' ? ' class="on"' : ''}>2.5D</button><a href="map25d/index.html" target="_blank" rel="noopener">${esc(L(UI.muFull))} ↗</a></div><div class="mu-map" id="muMapEl" role="region" aria-label="${esc(L(UI.muRoute))}"${MUV === '3d' ? ' hidden' : ''}></div>
+  $('#muRoute').innerHTML = `<div class="mu-rt"><div class="mu-mw${MUV === '3d' ? ' v3' : ''}" id="muMw"><div class="mu-vrow"><div class="seg2 mu-vseg" id="muVseg" role="group"><button type="button" data-v="2d"${MUV === '2d' ? ' class="on"' : ''}>2D</button><button type="button" data-v="3d"${MUV === '3d' ? ' class="on"' : ''}>2.5D</button><a href="map25d/index.html" target="_blank" rel="noopener">${esc(L(UI.muFull))} ↗</a></div><span class="mu-vhint">${esc(L(UI.mu3dHint))}</span></div><div class="mu-map" id="muMapEl" role="region" aria-label="${esc(L(UI.muRoute))}"${MUV === '3d' ? ' hidden' : ''}></div>
       <div class="mu-map mu-3d" id="mu3d"${MUV === '3d' ? '' : ' hidden'}></div></div>
     <ol class="mu-list">${MUSEUM_STOPS.map((st, i) => `<li><button type="button" class="mu-li" data-s="${i}"><b>${st.n}</b><span><strong>${esc(L(st.t))}</strong><small>${esc(L(st.d))}</small></span></button>
       ${st.sub ? `<div class="mu-subs"><em>${esc(L(UI.muSubs))} ${st.sub.length}</em>${st.sub.map((x, j) => `<button type="button" class="mu-sli" data-s="${i}" data-j="${j}"><i>${x.n}</i>${esc(L(x.t))}</button>`).join('')}</div>` : ''}</li>`).join('')}</ol></div>
