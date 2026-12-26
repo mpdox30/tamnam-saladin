@@ -108,6 +108,18 @@ export function buildModels({sheds, sala, hut, lotus, tele, teleRail, bridge, ro
     for (const v of [.1, W - .1]) { cyl('green', at(0, v, dk + .95), at(L, v, dk + .95), .045); cyl('green', at(0, v, dk + .5), at(L, v, dk + .5), .025); }
     for (let i = 0; i < Math.floor(L / 2.4); i++) box(rnd() < .55 ? 'wood' : rnd() < .5 ? 'stallA' : 'stallB', 1.4, .75, .8, at(1.2 + i * 2.4, 1 + rnd() * (W - 2), dk + .48), ang); }
 
+  /* ---------- gangway from the bank down onto the market raft (community request, Dec 2026: beside the pavilion, at the tour-boat raft) ---------- */
+  for (const [[ax, ay, ah], [bx, by, bh]] of [[[-3.0, -19.6, .7], [-3.0, -13.4, .04]]]) {   // [raft end x, y, deck height], [bank end x, y, height]
+    const L = Math.hypot(bx - ax, by - ay), ux = [(bx - ax) / L, (by - ay) / L], vx = [-ux[1], ux[0]], W = 1.5, ang = Math.atan2(ux[1], ux[0]), tilt = Math.atan2(bh - ah, L);
+    const at = (t, v, dh = 0) => P(ax + ux[0] * L * t + vx[0] * v, ay + ux[1] * L * t + vx[1] * v, ah + (bh - ah) * t + dh);
+    { const g = new THREE.BoxGeometry(L + .3, .1, W); g.rotateZ(tilt); g.rotateY(ang); const c = at(.5, 0, -.05); g.translate(c.x, c.y, c.z); add('wood', g); }      // deck
+    for (let i = 0; i <= Math.round(L / .5); i++) { const t = i / Math.round(L / .5), g = new THREE.BoxGeometry(.06, .03, W + .02); g.rotateZ(tilt); g.rotateY(ang); const c = at(t, 0, .01); g.translate(c.x, c.y, c.z); add('redWood', g); }   // cleats
+    for (const sg of [-1, 1]) { const n = Math.max(2, Math.round(L / 1.6));
+      for (let i = 0; i <= n; i++) cyl('green', at(i / n, sg * (W / 2 - .05)), at(i / n, sg * (W / 2 - .05), .95), .035);                                     // posts
+      cyl('green', at(0, sg * (W / 2 - .05), .95), at(1, sg * (W / 2 - .05), .95), .03); cyl('green', at(0, sg * (W / 2 - .05), .5), at(1, sg * (W / 2 - .05), .5), .022); }   // hand rail, mid rail
+    box('concrete', W + .6, .12, .8, at(1, 0, -.02).add(new THREE.Vector3(ux[0] * .35, 0, -ux[1] * .35)), ang + Math.PI / 2);                                          // landing slab on the bank
+  }
+
   /* ---------- boats moored beside the market, and long-tail boats on the canal ---------- */
   const hullShape = new THREE.Shape(); hullShape.moveTo(0, -3.6); hullShape.quadraticCurveTo(.75, -2.2, .7, 0); hullShape.lineTo(.6, 3.2); hullShape.lineTo(-.6, 3.2); hullShape.lineTo(-.7, 0); hullShape.quadraticCurveTo(-.75, -2.2, 0, -3.6);
   const hullGeo = new THREE.ExtrudeGeometry(hullShape, {depth: .55, bevelEnabled: false}); hullGeo.rotateX(-Math.PI / 2); hullGeo.translate(0, -.1, 0);

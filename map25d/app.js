@@ -14,7 +14,7 @@ import {WATER_LEVEL, sunPos, bangkokAt, paletteAt, windify, WIND, buildWater, bu
 import {createAmbient} from './ambient.js?v=20261272';
 import {buildWannaFarm, ricePattern} from './wanna.js?v=20261270';
 import {buildLotusField, carpetTexture, lotusPatterns, lotusBloom} from './lotus.js?v=20261264';
-import {buildModels} from './models.js?v=20261276';
+import {buildModels} from './models.js?v=20261278';
 import {classify} from './gauge.js?v=20261227';
 import {initWayback} from './extras.js?v=20261228';
 
