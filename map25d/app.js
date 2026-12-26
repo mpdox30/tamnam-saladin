@@ -124,7 +124,10 @@ function shadowOpacity() { for (const id of ['bld-shadow', 'tree-shadow']) if (m
 function treeLOD() { if (!TREES) return; const c = map.getCenter(), [cx, cy] = toLocal(c.lng, c.lat); let fx = cx, fy = cy;
   try { const k = map.getFreeCameraOptions().position.toLngLat(), [kx, ky] = toLocal(k.lng, k.lat); fx += (kx - cx) * .4; fy += (ky - cy) * .4; } catch (e) {}
   TREES.update(fx, fy, Math.min(900, Math.max(70, 260 * 2 ** (17.5 - map.getZoom())))); THREE_L.repaint(); }
-let lodT = 0; map.on('move', () => { const t = performance.now(); if (t - lodT > 350) { lodT = t; treeLOD(); } }); map.on('moveend', treeLOD);
+// tree detail follows the camera; skipped when only the bearing changes (orbiting), which kept stalling the orbit every frame
+let lodT = 0, lodC = null;
+const lodMaybe = (force = false) => { const c = map.getCenter(), z = map.getZoom(); if (!force && lodC && Math.abs(c.lng - lodC[0]) < 4e-5 && Math.abs(c.lat - lodC[1]) < 4e-5 && Math.abs(z - lodC[2]) < .05) return; lodC = [c.lng, c.lat, z]; treeLOD(); };
+map.on('move', () => { const t = performance.now(); if (t - lodT > 350) { lodT = t; lodMaybe(); } }); map.on('moveend', () => lodMaybe());
 map.on('data', e => { if (e.sourceId === 'sat' && e.tile) satOK = true; });
 map.on('error', e => { if (e.sourceId === 'sat' || /arcgisonline/.test(e.error?.message || '')) { satFail++; if (!satOK && satFail > 4 && base === 'sat') { setBase('map'); toast(tx(UI.satErr)); } } else console.warn(e.error?.message || e); });
 
@@ -363,22 +366,29 @@ const ANIM = !matchMedia('(prefers-reduced-motion: reduce)').matches;
 let animT = 0, lastInput = performance.now();
 const KIOSK = /[?&]kiosk=1/.test(location.search), IDLE_MS = KIOSK ? 20e3 : 30e3;   // idle orbit after 30 s without a touch (community request)
 for (const ev of ['pointerdown', 'wheel', 'touchstart', 'keydown']) addEventListener(ev, () => { lastInput = performance.now(); }, {passive: true});
+let orbLast = 0, orbSpeed = 0;
 function lifeTick(now) { requestAnimationFrame(lifeTick);
-  if (!THREE_L || document.hidden || map.getZoom() < 14.5) { lifeLast = now; return; }
+  if (!THREE_L || document.hidden || map.getZoom() < 14.5) { lifeLast = orbLast = now; orbSpeed = 0; return; }
+  orbitStep(now, Math.min(.1, (now - orbLast) / 1000)); orbLast = now;      // the camera turns on every display frame (smooth), the rest at ~30 fps
   if (now - lifeLast < 33) return; const dt = Math.min(.2, (now - lifeLast) / 1000); lifeLast = now;
   const lifeOn = LIFE && LIFE.group.visible;
-  if (ANIM) { animT += dt; WIND.uTime.value = animT; idleOrbit(now, dt); } else if (ORBIT) idleOrbit(now, dt);
+  if (ANIM) { animT += dt; WIND.uTime.value = animT; }
   if (lifeOn) { lifeT = (lifeT + dt) % LOOP; lifeWeather(); LIFE.update(lifeT, dt); AMB?.update(animT); lifeFollow(); }
   if (ANIM || lifeOn || ORBIT) THREE_L.repaint(); }
 // slow orbit when nobody has touched the map for a while (30 s; 20 s with ?kiosk=1 for a screen in the museum; not when embedded)
-function idleOrbit(now, dt) { if (ORBIT) { if (!map.isMoving()) map.setBearing((map.getBearing() + dt * 6) % 360); return; }
-  if ((EMBED && !KIOSK) || FOLLOW || now - lastInput < IDLE_MS || map.isMoving() || map.getPitch() < 20) return; map.setBearing((map.getBearing() + dt * 2.2) % 360); }
+// speeds in degrees per second; the turn eases in and out instead of starting or stopping with a jolt
+const ORBIT_SPEED = 3.5, IDLE_SPEED = 1.5;   // was 6 and 2.2 (community: a little slower)
+function orbitStep(now, dt) {
+  const idle = ANIM && !(EMBED && !KIOSK) && !FOLLOW && now - lastInput >= IDLE_MS && map.getPitch() >= 20;
+  const target = ORBIT ? ORBIT_SPEED : idle ? IDLE_SPEED : 0;
+  orbSpeed += (target - orbSpeed) * Math.min(1, dt * 1.8); if (orbSpeed < .02 && target === 0) { orbSpeed = 0; return; }
+  if (map.isMoving()) return; map.setBearing((map.getBearing() + dt * orbSpeed) % 360); }
 // "หมุนชม" button: orbit right away (the idle orbit above still starts by itself after a while); any drag, zoom or tap on the map stops it
 function setOrbit(on) { ORBIT = on; const b = $('orbitBtn'); if (b) { b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); orbitLabel(); }
   if (on) { if (FOLLOW) FOLLOW = null; if (view === '2d') setView('25'); else if (map.getPitch() < 35) map.easeTo({pitch: 58, duration: 900}); } }
 function orbitLabel() { const b = $('orbitBtn'); if (b) { b.innerHTML = (ORBIT ? '⏸' : '⟳') + '<span> ' + tx(ORBIT ? UI.orbitStop : UI.orbit) + '</span>'; b.title = tx(ORBIT ? UI.orbitStop : UI.orbitTitle); } }
 $('orbitBtn').onclick = () => setOrbit(!ORBIT);
-for (const ev of ['pointerdown', 'wheel', 'touchstart']) map.getCanvasContainer().addEventListener(ev, () => { if (ORBIT) setOrbit(false); }, {passive: true});
+for (const ev of ['pointerdown', 'wheel', 'touchstart']) map.getCanvasContainer().addEventListener(ev, () => { orbSpeed = 0; if (ORBIT) setOrbit(false); }, {passive: true});
 // the water needs the camera position (local metres) for its reflections
 function updateCam() { if (!WATER) return; const c = map.getCenter(), [cx, cy] = toLocal(c.lng, c.lat), pt = map.getPitch() * Math.PI / 180, b = map.getBearing() * Math.PI / 180;
   const d = 1.5 * map.getContainer().clientHeight * K / 2 ** map.getZoom();   // camera-to-centre distance (36.87° field of view) in metres
