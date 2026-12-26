@@ -300,7 +300,7 @@ function renderUI() {
   document.querySelectorAll('#plist button').forEach(b => b.onclick = () => openInfo(b.dataset.id, true));
   $('hint').textContent = matchMedia('(pointer:coarse)').matches ? tx(UI.hintTouch) : tx(UI.hint);
   $('wbBtn').innerHTML = '🕰<span> ' + tx(UI.wb) + '</span>'; $('shareBtn').innerHTML = '🔗<span> ' + tx(UI.shareShort) + '</span>';
-  $('wbBtn').title = tx(UI.wbTitle); $('shareBtn').title = tx(UI.share); $('qrLink').textContent = '▦ ' + tx(UI.qr);
+  $('wbBtn').title = tx(UI.wbTitle); $('shareBtn').title = tx(UI.share); if ($('qrLink')) $('qrLink').textContent = '▦ ' + tx(UI.qr);
   WBX?.render();
   buildMarkers(); renderLegend(); renderLive(); renderAtt(); if (curInfo) openInfo(curInfo, false); if (storyOn) { const i = storyIdx; renderStory(); storyIdx = -1; scrollToChapter(i); } }
 $('lang').onclick = () => { LANG = LANG === 'th' ? 'en' : 'th'; try { localStorage.setItem('s25_lang', LANG); } catch (e) {} renderUI(); writeHash(); };
