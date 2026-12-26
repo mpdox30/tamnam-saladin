@@ -83,13 +83,16 @@ body.compact .poi .lbl{display:none}body.compact .poi{padding:3px}body.compact .
 @media (max-width:900px){
   #places{display:none}#brand{left:8px;top:8px;padding:8px 10px}#tsub,#proto{display:none}
   #switches{top:auto;bottom:118px}#tools{right:8px;top:8px}#layBtn{display:inline-block}#layers{right:8px;top:58px;font-size:12px;display:none}#layers.show{display:grid}#toast{top:auto;bottom:170px;left:8px;right:8px;transform:none}.maplibregl-ctrl-bottom-right{bottom:120px}
-  #info{right:8px;left:8px;width:auto;top:auto;bottom:22px;max-height:60vh;transform:translateY(110%)}#info.open{transform:none}
+  #info{right:8px;left:8px;width:auto;top:auto;bottom:22px;max-height:60vh;transform:translateY(calc(100% + 40px));visibility:hidden}#info.open{transform:none;visibility:visible}
   #live{left:8px;right:8px;width:auto;bottom:22px;padding:8px 10px}#hint{display:none}
 }
 
 .storyBtn{background:#1f8a6d!important;color:#fff!important}.storyBtn.on{background:var(--ink)!important}
 .lv-st{margin-top:6px;font-size:12px;color:var(--ink)}.pill{display:inline-block;color:#fff;border-radius:999px;padding:1px 8px;font-weight:700;margin-right:4px}
-#live .lv-sec,#live .lv-sp{display:none}.lv-sec{margin-top:6px}.lv-sec svg{width:100%;height:auto;display:block;background:#eef6fb;border:1px solid var(--line);border-radius:8px}.lv-sec span{font-size:11px;color:var(--mut)}
+#live .lv-sec,#live .lv-sp{display:none}
+#live .lv-h{display:flex;align-items:center;gap:6px;cursor:pointer;user-select:none}.lv-tg{display:none}#live .lv-tg{display:inline-grid;place-items:center;margin-left:auto;width:26px;height:22px;border:1px solid var(--line);border-radius:7px;background:#fff;color:var(--ink);font-size:12px;padding:0;cursor:pointer}
+.lv-mini{display:none}body.liveMin #live .lv-mini{display:inline-flex;align-items:center;gap:4px;margin-left:6px;font-weight:700;color:var(--ink)}body.liveMin #live .lv-mini .pill{font-size:11px;margin:0}
+body.liveMin #live .lv-st,body.liveMin #live .lv-g,body.liveMin #live .lv-t,body.liveMin #live .lv-off{display:none}body.liveMin #live{width:auto;right:auto}.lv-sec{margin-top:6px}.lv-sec svg{width:100%;height:auto;display:block;background:#eef6fb;border:1px solid var(--line);border-radius:8px}.lv-sec span{font-size:11px;color:var(--mut)}
 .lv-sp{margin-top:6px}.lv-sp svg{width:100%;height:40px;display:block;background:#fff;border:1px solid var(--line);border-radius:8px}.lv-sp span{font-size:11px;color:var(--mut)}
 .spot{width:28px;height:28px;border-radius:50%;border:2px solid #fff;background:#f59e0b;box-shadow:0 2px 8px rgba(0,0,0,.3);display:grid;place-items:center;padding:0;cursor:pointer}
 .spot:hover{transform:scale(1.12)}
@@ -171,6 +174,6 @@ body.wbOn #brand .ic{background:linear-gradient(135deg,#e08a2e,#a35a10)}
 <div id="toast"></div>
 <div id="att"></div>
 <div id="loading">กำลังโหลดแผนที่…</div>
-<script type="module" src="app.js?v=20261273"></script>
+<script type="module" src="app.js?v=20261274"></script>
 </body>
 </html>

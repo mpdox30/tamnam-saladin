@@ -1,6 +1,6 @@
 // Ban Saladin 2.5D — tilted map prototype (MapLibre GL JS, no build step)
 import * as maplibregl from './lib/maplibre-gl.mjs';
-import {UI, POIS, TOUR, STATION} from './content.js?v=20261270';
+import {UI, POIS, TOUR, STATION} from './content.js?v=20261274';
 import {createThreeLayer, buildRoofs} from './scene3d.js?v=20261270';
 import {buildTrees, CANOPY_R} from './trees.js?v=20261236';
 import {buildHouseDetails, roofTexture} from './houses.js?v=20261229';
@@ -231,12 +231,19 @@ function spark(series) { if (!series || series.length < 2) return ''; const W = 
   const t0 = series[0][0], t1 = series.at(-1)[0], X = t => (t - t0) / (t1 - t0 || 1) * W, Y = v => H - (v - mn + pad) / (mx - mn + 2 * pad) * H;
   const d = series.map((p, i) => (i ? 'L' : 'M') + X(p[0]).toFixed(1) + ' ' + Y(p[1]).toFixed(1)).join(' ');
   return `<div class="lv-sp"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><path d="${d} L${W} ${H} L0 ${H} Z" fill="rgba(43,139,216,.15)"/><path d="${d}" fill="none" stroke="#2b8bd8" stroke-width="2"/></svg><span>${tx(UI.last30)} · ${mn.toFixed(2)}–${mx.toFixed(2)} ${tx(UI.msl)}</span></div>`; }
+// the station card can be folded to one line (folded by default on phones, where it covered the map); tap its header to open/close
+let liveMin = matchMedia('(max-width:900px)').matches;
+const liveTg = () => `<button class="lv-tg" type="button" aria-expanded="${!liveMin}" aria-label="${tx(liveMin ? UI.liveOpen : UI.liveFold)}">${liveMin ? '▴' : '▾'}</button>`;
+function setLiveMin(on) { liveMin = on; document.body.classList.toggle('liveMin', on); const b = $('live').querySelector('.lv-tg'); if (b) { b.textContent = on ? '▴' : '▾'; b.setAttribute('aria-expanded', !on); b.setAttribute('aria-label', tx(on ? UI.liveOpen : UI.liveFold)); } }
+$('live').addEventListener('click', e => { if (e.target.closest('.lv-h')) setLiveMin(!liveMin); });
+document.body.classList.toggle('liveMin', liveMin);
 function renderLive() { const el = $('live'), tag = $('wlTag'); const f = (v, n = 1) => v == null ? '–' : (+v).toFixed(n);
-  if (!LIVE.ok) { el.innerHTML = `<div class="lv-h">${tx(UI.live)}</div><div class="lv-off">${tx(UI.offline)}</div>`; if (tag) tag.classList.remove('on'); }
+  if (!LIVE.ok) { el.innerHTML = `<div class="lv-h">${tx(UI.live)}${liveTg()}</div><div class="lv-off">${tx(UI.offline)}</div>`; if (tag) tag.classList.remove('on'); }
   else { const d = new Date(LIVE.t); const hh = d.toLocaleTimeString(LANG === 'th' ? 'th-TH' : 'en-GB', {hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Bangkok'}); const dd = d.toLocaleDateString(LANG === 'th' ? 'th-TH' : 'en-GB', {day: 'numeric', month: 'short', timeZone: 'Asia/Bangkok'});
     const k = classify(LIVE.wl, STATION);
     const st = k ? `<div class="lv-st"><span class="pill" style="background:${k.level.c}">${tx(k.level)}</span> ${Math.round(k.pct)}% ${tx(UI.fullness)} · ${Math.abs(k.toBank).toFixed(2)} ${LANG === 'th' ? 'ม.' : 'm'} ${k.toBank >= 0 ? tx(UI.belowBank) : tx(UI.aboveBank)}</div>` : '';
-    el.innerHTML = `<div class="lv-h"><span class="dot"></span>${tx(UI.live)}</div>${st}<div class="lv-g">
+    const mini = `<span class="lv-mini">${f(LIVE.wl, 2)}${k ? ` <span class="pill" style="background:${k.level.c}">${tx(k.level)}</span>` : ''}</span>`;
+    el.innerHTML = `<div class="lv-h"><span class="dot"></span>${tx(UI.live)}${mini}${liveTg()}</div>${st}<div class="lv-g">
       <div><b>${f(LIVE.wl, 2)}</b><i>${tx(UI.wl)} (${tx(UI.msl)})</i></div><div><b>${f(LIVE.rain24)}</b><i>${tx(UI.rain24)} (${LANG === 'th' ? 'มม.' : 'mm'})</i></div>
       <div><b>${f(LIVE.temp)}°</b><i>${tx(UI.temp)}</i></div><div><b>${f(LIVE.hum, 0)}%</b><i>${tx(UI.hum)}</i></div></div>${section(LIVE.wl)}${spark(LIVE.series)}<div class="lv-t">${tx(UI.updated)} ${dd} ${hh}</div>`;
     if (tag) { tag.textContent = `${f(LIVE.wl, 2)} ${tx(UI.msl)}${k ? ' · ' + tx(k.level) : ''}`; tag.style.background = k ? k.level.c : ''; tag.classList.add('on'); } }
