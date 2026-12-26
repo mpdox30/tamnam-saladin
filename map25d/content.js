@@ -1,8 +1,7 @@
 // เนื้อหาจุดสำคัญ — คัดจากเว็บ tamnam-saladin (production) · ภาพจากโฟลเดอร์ Landscape ศาลาดิน
 export const UI = {
   title: {th: 'บ้านศาลาดิน 2.5D', en: 'Ban Saladin 2.5D'},
-  sub: {th: 'ต้นแบบแผนที่มุมสูง · คลองมหาสวัสดิ์', en: 'Tilted map prototype · Khlong Maha Sawat'},
-  proto: {th: 'ต้นแบบ · ยังไม่ใช่ระบบจริง', en: 'Prototype · not production'},
+  sub: {th: 'แผนที่มุมสูง · คลองมหาสวัสดิ์', en: 'Tilted map · Khlong Maha Sawat'},
   parts: {th: 'จุดสำคัญ', en: 'Places'},
   v2d: {th: '2D', en: '2D'}, v25: {th: '2.5D', en: '2.5D'},
   baseSat: {th: 'ดาวเทียม', en: 'Satellite'}, baseMap: {th: 'แผนที่', en: 'Map'},

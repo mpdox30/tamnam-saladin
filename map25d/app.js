@@ -1,6 +1,6 @@
 // Ban Saladin 2.5D — tilted map prototype (MapLibre GL JS, no build step)
 import * as maplibregl from './lib/maplibre-gl.mjs';
-import {UI, POIS, TOUR, STATION} from './content.js?v=20261274';
+import {UI, POIS, TOUR, STATION} from './content.js?v=20261275';
 import {createThreeLayer, buildRoofs} from './scene3d.js?v=20261270';
 import {buildTrees, CANOPY_R} from './trees.js?v=20261236';
 import {buildHouseDetails, roofTexture} from './houses.js?v=20261229';
@@ -289,7 +289,7 @@ function setView(v) { view = v; document.querySelectorAll('#viewSeg button').for
 function toast(msg) { const t = $('toast'); t.textContent = msg; t.style.display = 'block'; clearTimeout(toast.h); toast.h = setTimeout(() => t.style.display = 'none', 6000); }
 function renderAtt() { $('att').textContent = (WBX?.id ? WBX.att() + ' · ' : '') + (base === 'sat' ? tx(UI.esri) + ' · ' : '') + tx(UI.attrib) + ' · MapLibre'; }
 function renderUI() {
-  document.documentElement.lang = LANG; $('ttl').textContent = tx(UI.title); $('tsub').textContent = tx(UI.sub); $('proto').textContent = tx(UI.proto);
+  document.documentElement.lang = LANG; $('ttl').textContent = tx(UI.title); $('tsub').textContent = tx(UI.sub);
   $('partsH').textContent = tx(UI.parts); $('lang').textContent = LANG === 'th' ? 'EN' : 'ไทย'; $('home').title = tx(UI.home);
   document.querySelector('[data-v="2d"]').textContent = tx(UI.v2d); document.querySelector('[data-v="25"]').textContent = tx(UI.v25);
   document.querySelector('[data-b="sat"]').textContent = tx(UI.baseSat); document.querySelector('[data-b="map"]').textContent = tx(UI.baseMap);
