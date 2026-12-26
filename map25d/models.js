@@ -1,6 +1,8 @@
 // Landmark models (phase 2), ported from the 3D prototype. Local frame: P(x east m, y north m, h up m).
 // In the 2.5D map the water surface is the map plane (h = 0).
 import * as THREE from 'three';
+import {WATER_LEVEL} from './atmos.js?v=20261272';
+const WY = WATER_LEVEL.canal;   // canal surface below the bank: floating things sit on it
 
 const P = (x, y, h = 0) => new THREE.Vector3(x, h, -y);
 function canvasTex(w, h, draw, repeat = true) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h);
@@ -14,11 +16,27 @@ function makeKit() { const parts = {}, quadPos = [], quadUV = [];
   const meshQuad = (a, b, h0, h1, u0, u1) => { const up = (v, d) => v.clone().setY(v.y + d); for (const v of [up(a, h0), up(b, h0), up(b, h1), up(a, h0), up(b, h1), up(a, h1)]) quadPos.push(v.x, v.y, v.z); quadUV.push(u0, 0, u1, 0, u1, 1, u0, 0, u1, 1, u0, 1); };
   return {parts, quadPos, quadUV, add, box, cyl, meshQuad}; }
 
+// humped bridge profile (shared with life.js): the deck rises over the canal and ramps down HUMP_RAMP metres onto the road on each side
+export const HUMP_RAMP = 4;
+export const humpH = (s, L, H, R = HUMP_RAMP) => s <= -R || s >= L + R ? 0 : H * Math.sin(Math.PI * (s + R) / (L + 2 * R));
 export function buildModels({sheds, sala, hut, lotus, tele, teleRail, bridge, roadBridges = []}) {
   const group = new THREE.Group(); const K = makeKit(); const {add, box, cyl} = K;
 
   /* ---------- road bridges over the side canals (community feedback "สะพานหาย"): flat concrete deck at road level + low parapets on the water sides ---------- */
   for (const rb of roadBridges) {
+    if (rb.arch && rb.rails.length === 2) {   // humped bridge over a side canal used by the tour boats: deck rises to rb.arch metres
+      let [[a0, b0], [a1, b1]] = rb.rails; if (Math.hypot(a0[0] - a1[0], a0[1] - a1[1]) < Math.hypot(a0[0] - b1[0], a0[1] - b1[1])) [a1, b1] = [b1, a1];
+      const A = [(a0[0] + b1[0]) / 2, (a0[1] + b1[1]) / 2], B = [(b0[0] + a1[0]) / 2, (b0[1] + a1[1]) / 2];
+      const L = Math.hypot(B[0] - A[0], B[1] - A[1]), W = (Math.hypot(a0[0] - b1[0], a0[1] - b1[1]) + Math.hypot(b0[0] - a1[0], b0[1] - a1[1])) / 2;
+      const ux = [(B[0] - A[0]) / L, (B[1] - A[1]) / L], vy = [-ux[1], ux[0]], R = HUMP_RAMP, ext = R + .4, n = 26, H = rb.arch;
+      const hAt = u => humpH(u * L, L, H);
+      for (let k = 0; k < n; k++) { const u0 = k / n, u1 = (k + 1) / n, s0 = -ext + (L + 2 * ext) * u0, s1 = -ext + (L + 2 * ext) * u1;
+        const h0 = hAt((s0) / L), h1 = hAt((s1) / L), q0 = [A[0] + ux[0] * s0, A[1] + ux[1] * s0], q1 = [A[0] + ux[0] * s1, A[1] + ux[1] * s1];
+        const len = Math.hypot(s1 - s0, h1 - h0), tilt = Math.atan2(h1 - h0, s1 - s0), cx = (q0[0] + q1[0]) / 2, cy = (q0[1] + q1[1]) / 2, ch = (h0 + h1) / 2;
+        const g = new THREE.BoxGeometry(len + .05, .35, W); g.rotateZ(tilt); g.rotateY(Math.atan2(ux[1], ux[0])); const p = P(cx, cy, ch - .07); g.translate(p.x, p.y, p.z); add('concrete', g);
+        if (s1 > 0 && s0 < L) for (const sg of [-1, 1]) { const g2 = new THREE.BoxGeometry(len + .05, .6, .2); g2.rotateZ(tilt); g2.rotateY(Math.atan2(ux[1], ux[0]));
+          const p2 = P(cx + vy[0] * sg * (W / 2 - .1), cy + vy[1] * sg * (W / 2 - .1), ch + .4); g2.translate(p2.x, p2.y, p2.z); add('concrete', g2); } }
+      continue; }
     const sh = new THREE.Shape(rb.deck.map(([x, y]) => new THREE.Vector2(x, y)));
     const g = new THREE.ExtrudeGeometry(sh, {depth: .45, bevelEnabled: false}); g.rotateX(-Math.PI / 2); g.translate(0, -.35, 0); add('concrete', g);
     for (const r of rb.rails) for (let i = 0; i + 1 < r.length; i++) { const [ax, ay] = r[i], [bx, by] = r[i + 1], L = Math.hypot(bx - ax, by - ay); if (L < .3) continue;
@@ -68,11 +86,11 @@ export function buildModels({sheds, sala, hut, lotus, tele, teleRail, bridge, ro
 
   /* ---------- solar aerator rafts ---------- */
   for (const [x, y] of [[-52, -12.4], [-48.2, -12.2], [-44.4, -12.0], [-50.2, -15.3], [-46.4, -15.1]]) {
-    box('pontoon', 2.6, .35, 1.6, P(x, y, .12));
-    for (const [dx, dy] of [[-1.1, -.6], [1.1, -.6], [1.1, .6], [-1.1, .6]]) cyl('steel', P(x + dx, y + dy, .25), P(x + dx, y + dy, 1.25 + (dy > 0 ? .25 : 0)), .03);
-    { const g = new THREE.BoxGeometry(2.4, .05, 1.5); g.rotateX(-.16); const p = P(x, y, 1.4); g.translate(p.x, p.y, p.z); add('solar', g); }
-    cyl('steel', P(x - 1.8, y + .4, -.5), P(x - 1.8, y + .4, 3.0), .04);
-    for (let k = 0; k < 6; k++) { const a = k * Math.PI / 3; const g = new THREE.BoxGeometry(.04, .55, .7); g.translate(0, .3, 0); g.rotateX(a); const p = P(x + 1.6, y, .35); g.translate(p.x, p.y, p.z); add('steel', g); } }
+    box('pontoon', 2.6, .35, 1.6, P(x, y, WY + .12));
+    for (const [dx, dy] of [[-1.1, -.6], [1.1, -.6], [1.1, .6], [-1.1, .6]]) cyl('steel', P(x + dx, y + dy, WY + .25), P(x + dx, y + dy, WY + 1.25 + (dy > 0 ? .25 : 0)), .03);
+    { const g = new THREE.BoxGeometry(2.4, .05, 1.5); g.rotateX(-.16); const p = P(x, y, WY + 1.4); g.translate(p.x, p.y, p.z); add('solar', g); }
+    cyl('steel', P(x - 1.8, y + .4, WY - .5), P(x - 1.8, y + .4, WY + 3.0), .04);
+    }   // the paddle wheels are drawn (and turned) by the life layer: life.js
 
   /* ---------- market rafts and land sheds: floats, deck, posts, rails, stalls (roofs come from buildRoofs) ---------- */
   let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -80,7 +98,9 @@ export function buildModels({sheds, sala, hut, lotus, tele, teleRail, bridge, ro
     const L = Math.max(l01, l12), W = Math.min(l01, l12), ux = [(B[0] - A[0]) / L, (B[1] - A[1]) / L], uy = [(D[0] - A[0]) / W, (D[1] - A[1]) / W];
     const at = (u, v, h) => P(A[0] + ux[0] * u + uy[0] * v, A[1] + ux[1] * u + uy[1] * v, h); const ang = Math.atan2(ux[1], ux[0]), cx = (A[0] + C[0]) / 2, cy = (A[1] + C[1]) / 2;
     const afloat = p.dir !== undefined && !p.land, dk = afloat ? .6 : .35;
-    if (afloat) box('float', L - .2, .55, W - .3, P(cx, cy, .12), ang);
+    if (afloat) { box('float', L - .2, .55, W - .3, P(cx, cy, WY + .12), ang);   // pontoons on the water, a timber frame up to the deck at bank level
+      const nF = Math.max(2, Math.round(L / 2.5)); for (let i = 0; i <= nF; i++) for (const v of [.35, W - .35]) cyl('wood', at(.3 + (L - .6) * i / nF, v, WY + .4), at(.3 + (L - .6) * i / nF, v, dk - .1), .09);
+      for (const v of [.35, W - .35]) box('wood', L - .4, .14, .14, at(L / 2, v, (WY + .4 + dk) / 2), ang); }
     box('wood', L, .2, W, P(cx, cy, dk), ang);
     let vDown = 0; if (p.dir !== undefined) { const dn = [Math.sin(p.dir * Math.PI / 180), Math.cos(p.dir * Math.PI / 180)]; vDown = (uy[0] * dn[0] + uy[1] * dn[1]) > 0 ? 1 : -1; }
     const nU = Math.max(2, Math.round(L / 3));
@@ -94,9 +114,10 @@ export function buildModels({sheds, sala, hut, lotus, tele, teleRail, bridge, ro
   const boat = (x, y, heading, color, s = 1, canopy = false) => { const g = new THREE.Group(); const hull = new THREE.Mesh(hullGeo, new THREE.MeshLambertMaterial({color})); g.add(hull);
     const eng = new THREE.Mesh(new THREE.BoxGeometry(.5, .45, .6), new THREE.MeshLambertMaterial({color: 0xc63a2a})); eng.position.set(0, .55, 3.3); g.add(eng);
     if (canopy) { const c = new THREE.Mesh(new THREE.BoxGeometry(1.4, .06, 3.2), new THREE.MeshLambertMaterial({color: 0x2f6fb0})); c.position.set(0, 1.6, .5); g.add(c); }
-    g.position.copy(P(x, y, 0)); g.rotation.y = heading; g.scale.setScalar(s); group.add(g); };
-  for (let i = 0; i < 4; i++) boat(-6 + i * 8.5, -29.8, Math.PI / 2 + (i % 2 ? .1 : -.08), 0xe07a3c, .7);
-  boat(-120, -26, Math.PI / 2 - .05, 0x6d4c35, 1, true); boat(110, -41, -Math.PI / 2 + .03, 0x2f5d7c, 1);
+    g.position.copy(P(x, y, WY)); g.rotation.y = heading; g.scale.setScalar(s); group.add(g); };
+  // small boats tied up along the market raft, clear of the tour-boat landing at the west raft (x -12..3) (community feedback Dec 2026);
+  // the two long-tail boats that sat still in the canal are gone: moving boats come from the life layer (life.js)
+  for (let i = 0; i < 4; i++) boat(9 + i * 6, -29.4, Math.PI / 2 + (i % 2 ? .1 : -.08), 0xe07a3c, .7);
 
   /* ---------- lotus farm: pavilion & hut decks, stilts, posts, rails; boardwalks (roofs come from buildRoofs) ---------- */
   const openSala = (f, dkH, postH, postKey) => { const p = f.properties; let [A, B, C, D] = p.rect; const l01 = Math.hypot(B[0] - A[0], B[1] - A[1]), l12 = Math.hypot(C[0] - B[0], C[1] - B[1]); if (l12 > l01) [A, B, C, D] = [B, C, D, A];

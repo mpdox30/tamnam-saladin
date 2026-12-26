@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>บ้านศาลาดิน 2.5D</title>
+<title>บ้านศาลาดิน 2.5D · ต้นแบบ</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="lib/maplibre-gl.css">
-<meta name="theme-color" content="#14302b">
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#14302b">
 <link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes">
 <script type="importmap">{"imports":{"three":"./lib/three/three.module.min.js"}}</script>
 <style>
@@ -30,6 +30,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 #layers{position:fixed;right:16px;top:64px;padding:10px 12px;z-index:5;font-size:13px;display:grid;gap:6px}
 #layers label{display:flex;gap:8px;align-items:center;cursor:pointer}
 #layers input{accent-color:var(--acc)}
+#layers .tod{gap:6px;justify-content:space-between}#layers .tod select{font:inherit;font-size:12px;padding:2px 4px;border-radius:6px;border:1px solid #cfd8d0;background:#fff}
+@media (pointer:fine){.maplibregl-canvas{filter:saturate(1.06) contrast(1.03)}}
 #legend{display:none;border-top:1px solid var(--line);padding-top:6px;font-size:12px;gap:3px}
 #legend.on{display:grid}#legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-2px}
 #places{position:fixed;left:16px;top:84px;width:262px;padding:10px;z-index:5;max-height:calc(100vh - 250px);overflow:auto}
@@ -141,19 +143,22 @@ body.wbOn #brand .ic{background:linear-gradient(135deg,#e08a2e,#a35a10)}
 .embed #switches{top:10px;bottom:auto;left:10px;transform:none;flex-wrap:nowrap}.embed #tools{top:10px;right:10px}.embed #layers{top:58px;right:10px}
 .embed #info{left:auto;right:10px;top:58px;bottom:auto;width:min(340px,calc(100% - 20px));max-height:calc(100% - 92px);transform:translateX(calc(100% + 20px))}.embed #info.open{transform:none}
 .embed #toast{top:auto;bottom:40px}
+/* rain: a grey sky over the map while it rains (life layer) */
+#rainTint{position:fixed;inset:0;pointer-events:none;z-index:2;opacity:0;transition:opacity 1.5s;background:linear-gradient(180deg,rgba(62,74,86,.5),rgba(62,74,86,.2) 50%,rgba(62,74,86,.12))}body.raining #rainTint{opacity:1}
 </style>
 </head>
 <body>
 <div id="map"></div>
 <div id="brand" class="card"><div class="ic">2.5D</div><div><div id="ttl"></div><div id="tsub"></div></div><span id="proto"></span></div>
 <div id="switches"><div class="seg card" id="viewSeg"><button data-v="2d"></button><button data-v="25" class="on"></button></div><div class="seg card" id="storySeg"><button id="storyBtn" class="storyBtn"></button></div><div class="seg card" id="baseSeg"><button data-b="sat" class="on"></button><button data-b="map"></button></div></div>
-<div id="tools" class="card"><button id="layBtn" aria-label="layers">☰</button><button id="wbBtn"></button><button id="rdBtn"></button><button id="shareBtn"></button><button id="home" title="">⌂</button><button id="lang">EN</button></div>
+<div id="tools" class="card"><button id="layBtn" aria-label="layers">☰</button><button id="wbBtn"></button><button id="shareBtn"></button><button id="home" title="">⌂</button><button id="lang">EN</button></div>
 <div id="layers" class="card">
-  <label><input type="checkbox" id="L_spots" checked><span></span></label>
   <label><input type="checkbox" id="L_bld" checked><span></span></label>
   <label><input type="checkbox" id="L_trees" checked><span></span></label>
   <label><input type="checkbox" id="L_royal"><span></span></label>
   <label><input type="checkbox" id="L_labels" checked><span></span></label>
+  <label><input type="checkbox" id="L_life" checked><span></span></label>
+  <label class="tod"><span id="todL"></span><select id="todSel"></select></label>
   <div id="legend"></div>
   <a id="qrLink" href="qr.html" target="_blank" rel="noopener"></a>
 </div>
@@ -161,13 +166,11 @@ body.wbOn #brand .ic{background:linear-gradient(135deg,#e08a2e,#a35a10)}
 <div id="live" class="card"></div>
 <div id="info" class="card"></div>
 <div id="story" class="card"></div>
-<div id="photoCard" class="card"></div>
-<div id="photoOv"></div>
 <div id="wb" class="card"></div>
-<div id="radar" class="card"></div>
-<div id="hint"></div><div id="toast"></div>
+<div id="hint"></div><div id="rainTint"></div>
+<div id="toast"></div>
 <div id="att"></div>
 <div id="loading">กำลังโหลดแผนที่…</div>
-<script type="module" src="app.js?v=20261245"></script>
+<script type="module" src="app.js?v=20261272"></script>
 </body>
 </html>

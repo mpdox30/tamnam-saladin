@@ -8,8 +8,8 @@ export function createThreeLayer(maplibregl, LL) {
   const groups = {roofs: new THREE.Group(), trees: new THREE.Group(), models: new THREE.Group()};
   Object.values(groups).forEach(g => scene.add(g));
   // lights roughly matching the map's extrusion light (azimuth 235°, 42° from zenith)
-  scene.add(new THREE.HemisphereLight(0xf4f7ff, 0x8a8f78, 1.35));
-  const sun = new THREE.DirectionalLight(0xfff3e2, 1.45); sun.position.set(-.548, .743, .384); scene.add(sun);
+  const hemi = new THREE.HemisphereLight(0xf4f7ff, 0x8a8f78, 1.35); scene.add(hemi);
+  const sun = new THREE.DirectionalLight(0xfff3e2, 1.45); sun.position.set(-.548, .743, .384); scene.add(sun);   // atmos.js moves both with the time of day
 
   // local frame -> mercator: origin at the museum, metres scaled, plus the tiny local->east/north linear correction
   const o = maplibregl.MercatorCoordinate.fromLngLat(LL(0, 0), 0), s = o.meterInMercatorCoordinateUnits();
@@ -26,7 +26,7 @@ export function createThreeLayer(maplibregl, LL) {
       camera.projectionMatrix = new THREE.Matrix4().fromArray(m).multiply(model); camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
       renderer.resetState(); renderer.render(scene, camera); },
   };
-  return {layer, scene, groups, repaint: () => mapRef && mapRef.triggerRepaint()};
+  return {layer, scene, groups, hemi, sun, toLocal3: (x, y, z) => new THREE.Vector3(x, y, z).applyMatrix4(model.clone().invert()), repaint: () => mapRef && mapRef.triggerRepaint()};
 }
 
 const P = (x, y, h = 0) => new THREE.Vector3(x, h, -y);
@@ -37,7 +37,7 @@ export function buildRoofs(features, tex) {
   const tri = (A, B, C, color) => { for (const v of [A, B, C]) { pos.push(v.x, v.y, v.z); col.push(color.r, color.g, color.b);
     if (dir) uv.push((v.x * dir[0] - v.z * dir[1]) / 1.6, (v.x * dir[1] + v.z * dir[0]) / 1.8); else uv.push(.4, .5); } };
   const quad = (A, B, C, D, color) => { tri(A, B, C, color); tri(A, C, D, color); };
-  for (const f of features) { const p0 = f.properties; if (!p0.rect || p0.shape === 'flat' || p0.k === 'dryer' || p0.k === 'museum' || p0.k === 'cafe' || p0.k === 'openshed' || p0.k === 'hoop' || p0.k === 'workshed' || p0.k === 'pavilion' || p0.k === 'kiosk' || p0.k === 'learning' || p0.k === 'toiletpair' || p0.k === 'nethouse' || p0.k === 'pier') continue;
+  for (const f of features) { const p0 = f.properties; if (!p0.rect || p0.shape === 'flat' || p0.k === 'dryer' || p0.k === 'museum' || p0.k === 'cafe' || p0.k === 'openshed' || p0.k === 'hoop' || p0.k === 'workshed' || p0.k === 'pavilion' || p0.k === 'kiosk' || p0.k === 'learning' || p0.k === 'toiletpair' || p0.k === 'nethouse' || p0.k === 'pier' || p0.k === 'lotusLanding') continue;
     for (const p of (p0.parts ? p0.parts.map(q => ({...p0, ...q})) : [p0])) { // irregular / very large buildings: one roof per rectangular part
     const rc = new THREE.Color(p.roof), wc = new THREE.Color(p.wall), shade = rc.clone().multiplyScalar(.82);
     let [A, B, C, D] = p.rect; const l01 = Math.hypot(B[0] - A[0], B[1] - A[1]), l12 = Math.hypot(C[0] - B[0], C[1] - B[1]);
