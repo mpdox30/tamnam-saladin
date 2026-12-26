@@ -69,7 +69,7 @@ export const WATER_LEVEL = {canal: -1.2, pond: -.9, ditch: -.5}, BANK_RUN = {can
 export function buildWater(polys, {hi = true, occ = []} = {}) {
   const U = {uTime: WIND.uTime, uCam: {value: new THREE.Vector3(0, 300, 0)}, uSun: {value: new THREE.Vector3(-.5, .7, .4).normalize()}, uSunCol: {value: new THREE.Color(1, .95, .88)},
     uSky: {value: new THREE.Color('#8fc3e8')}, uHor: {value: new THREE.Color('#eef3f1')}, uAmb: {value: 1}, uNight: {value: 0}};
-  const tints = {canal: '#566a45', pond: '#4f6d48', ditch: '#526744'};
+  const tints = {canal: '#2a7c80', pond: '#2e8378', ditch: '#34816f'};   // clear blue-green water (community choice, Dec 2026)
   const group = new THREE.Group(); group.name = 'water';
   const vs = `varying vec3 vW; void main() { vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`;
   const fs = `uniform float uTime, uAmb, uNight; uniform vec3 uCam, uSun, uSunCol, uSky, uHor, uDeep;
@@ -121,7 +121,7 @@ export function buildWater(polys, {hi = true, occ = []} = {}) {
       if (shadeW > 0) { const a0 = [A[0] + na[0] * ra, A[1] + na[1] * ra], b0 = [B[0] + nb[0] * rb, B[1] + nb[1] * rb], w = flags && flags[i] ? shadeW * .6 : shadeW;
         const a1 = [a0[0] + na[0] * w, a0[1] + na[1] * w], b1 = [b0[0] + nb[0] * w, b0[1] + nb[1] * w], y = lv + .006;
         shadePos.push(...P3(a0, y), ...P3(b0, y), ...P3(b1, y), ...P3(a0, y), ...P3(b1, y), ...P3(a1, y));
-        for (const al of [.34, .34, 0, .34, 0, 0]) shadeCol.push(.05, .09, .06, al); } }
+        for (const al of [.28, .28, 0, .28, 0, 0]) shadeCol.push(.03, .14, .13, al); } }
   }
   for (const w of polys) {
     const sh = new THREE.Shape(w.o.map(q => new THREE.Vector2(q[0], q[1]))); for (const h of w.h || []) sh.holes.push(new THREE.Path(h.map(q => new THREE.Vector2(q[0], q[1]))));

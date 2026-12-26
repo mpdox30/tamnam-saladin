@@ -1,7 +1,7 @@
 // Landmark models (phase 2), ported from the 3D prototype. Local frame: P(x east m, y north m, h up m).
 // In the 2.5D map the water surface is the map plane (h = 0).
 import * as THREE from 'three';
-import {WATER_LEVEL} from './atmos.js?v=20261272';
+import {WATER_LEVEL} from './atmos.js?v=20261276';
 const WY = WATER_LEVEL.canal;   // canal surface below the bank: floating things sit on it
 
 const P = (x, y, h = 0) => new THREE.Vector3(x, h, -y);

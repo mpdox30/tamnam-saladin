@@ -8,13 +8,13 @@ import {buildDryers} from './dryer.js?v=20261233';
 import {buildHarvester} from './boat.js?v=20261237';
 import {buildMuseumArea, buildOpenSheds, buildWorkYard, buildPavilionArea, buildLearningCentre, buildToiletBlocks} from './museum.js?v=20261242';
 import {buildNetHouses} from './greenhouse.js?v=20261242';
-import {buildPiers, buildLotusLanding} from './piers.js?v=20261272';
-import {createLife, LOOP, ROWING} from './life.js?v=20261272';
-import {WATER_LEVEL, sunPos, bangkokAt, paletteAt, windify, WIND, buildWater, buildBanks, buildWindows, createOverlay, groundPatterns} from './atmos.js?v=20261272';
+import {buildPiers, buildLotusLanding} from './piers.js?v=20261276';
+import {createLife, LOOP, ROWING} from './life.js?v=20261276';
+import {WATER_LEVEL, sunPos, bangkokAt, paletteAt, windify, WIND, buildWater, buildBanks, buildWindows, createOverlay, groundPatterns} from './atmos.js?v=20261276';
 import {createAmbient} from './ambient.js?v=20261272';
 import {buildWannaFarm, ricePattern} from './wanna.js?v=20261270';
 import {buildLotusField, carpetTexture, lotusPatterns, lotusBloom} from './lotus.js?v=20261264';
-import {buildModels} from './models.js?v=20261272';
+import {buildModels} from './models.js?v=20261276';
 import {classify} from './gauge.js?v=20261227';
 import {initWayback} from './extras.js?v=20261228';
 
