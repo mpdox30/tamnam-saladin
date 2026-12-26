@@ -1,13 +1,14 @@
 // Ban Saladin 2.5D — tilted map prototype (MapLibre GL JS, no build step)
 import * as maplibregl from './lib/maplibre-gl.mjs';
 import {UI, POIS, TOUR, PHOTO_SPOTS, STATION} from './content.js?v=20261240';
-import {createThreeLayer, buildRoofs} from './scene3d.js?v=20261242';
+import {createThreeLayer, buildRoofs} from './scene3d.js?v=20261245';
 import {buildTrees, CANOPY_R} from './trees.js?v=20261236';
 import {buildHouseDetails, roofTexture} from './houses.js?v=20261229';
 import {buildDryers} from './dryer.js?v=20261233';
 import {buildHarvester} from './boat.js?v=20261237';
 import {buildMuseumArea, buildOpenSheds, buildWorkYard, buildPavilionArea, buildLearningCentre, buildToiletBlocks} from './museum.js?v=20261242';
 import {buildNetHouses} from './greenhouse.js?v=20261242';
+import {buildPiers} from './piers.js?v=20261245';
 import {buildModels} from './models.js?v=20261243';
 import {classify} from './gauge.js?v=20261227';
 import {initWayback, initRadar} from './extras.js?v=20261228';
@@ -67,7 +68,7 @@ const style = {
     {id: 'royal-fill', type: 'fill', source: 'royal', layout: {visibility: 'none'}, paint: {'fill-color': royalColor, 'fill-opacity': .38}},
     {id: 'royal-line', type: 'line', source: 'royal', layout: {visibility: 'none'}, paint: {'line-color': '#ffffff', 'line-width': 1.2, 'line-opacity': .85}},
     {id: 'flat3d', type: 'fill-extrusion', source: 'flat3d', paint: {'fill-extrusion-color': ['get', 'col'], 'fill-extrusion-base': ['get', 'base'], 'fill-extrusion-height': ['get', 'h']}},
-    {id: 'bld', type: 'fill-extrusion', source: 'bld', filter: ['all', ['!', ['has', 'pav']], ['!', ['in', ['get', 'k'], ['literal', ['dryer', 'museum', 'cafe', 'openshed', 'hoop', 'workshed', 'pavilion', 'kiosk', 'learning', 'toiletpair', 'nethouse']]]]],
+    {id: 'bld', type: 'fill-extrusion', source: 'bld', filter: ['all', ['!', ['has', 'pav']], ['!', ['in', ['get', 'k'], ['literal', ['dryer', 'museum', 'cafe', 'openshed', 'hoop', 'workshed', 'pavilion', 'kiosk', 'learning', 'toiletpair', 'nethouse', 'pier']]]]],
       paint: {'fill-extrusion-color': ['get', 'wall'], 'fill-extrusion-base': ['get', 'base'], 'fill-extrusion-height': ['get', 'eave'], 'fill-extrusion-vertical-gradient': true}},
   ],
 };
@@ -129,7 +130,7 @@ map.on('load', async () => {
     buildDryers(byK('hoop'), {curb: .15, wall: 1.9, rise: 1.6, racks: false, skirt: 1, ribStep: 1.5, opacity: .5, color: 0xf6f8f8}), buildWorkYard(byK('workshed'), roofTexture(), {heap: [47.6, 8.8], excavator: [50.6, 6.4, 2.79], bins: [60.4, -3.6, 0]}),
     buildPavilionArea(byK('pavilion'), byK('kiosk'), [{at: [-6.9, -4.0]}]),
     buildLearningCentre(byK('learning'), [[[-47.2, 52], [-47.9, 33.5]], [[-47.9, 33.5], [-51.6, 7.0]]]),
-    buildHarvester(HARVESTER), buildToiletBlocks(byK('toiletpair')), buildNetHouses(byK('nethouse')));
+    buildHarvester(HARVESTER), buildToiletBlocks(byK('toiletpair')), buildNetHouses(byK('nethouse')), buildPiers(byK('pier')));
   map.addLayer(THREE_L.layer); treeLOD();
   addPhotoSpots();
   map.on('click', 'royal-fill', royalPopup); map.on('mouseenter', 'royal-fill', () => map.getCanvas().style.cursor = 'pointer'); map.on('mouseleave', 'royal-fill', () => map.getCanvas().style.cursor = '');

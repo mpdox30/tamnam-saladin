@@ -37,7 +37,7 @@ export function buildRoofs(features, tex) {
   const tri = (A, B, C, color) => { for (const v of [A, B, C]) { pos.push(v.x, v.y, v.z); col.push(color.r, color.g, color.b);
     if (dir) uv.push((v.x * dir[0] - v.z * dir[1]) / 1.6, (v.x * dir[1] + v.z * dir[0]) / 1.8); else uv.push(.4, .5); } };
   const quad = (A, B, C, D, color) => { tri(A, B, C, color); tri(A, C, D, color); };
-  for (const f of features) { const p0 = f.properties; if (!p0.rect || p0.shape === 'flat' || p0.k === 'dryer' || p0.k === 'museum' || p0.k === 'cafe' || p0.k === 'openshed' || p0.k === 'hoop' || p0.k === 'workshed' || p0.k === 'pavilion' || p0.k === 'kiosk' || p0.k === 'learning' || p0.k === 'toiletpair' || p0.k === 'nethouse') continue;
+  for (const f of features) { const p0 = f.properties; if (!p0.rect || p0.shape === 'flat' || p0.k === 'dryer' || p0.k === 'museum' || p0.k === 'cafe' || p0.k === 'openshed' || p0.k === 'hoop' || p0.k === 'workshed' || p0.k === 'pavilion' || p0.k === 'kiosk' || p0.k === 'learning' || p0.k === 'toiletpair' || p0.k === 'nethouse' || p0.k === 'pier') continue;
     for (const p of (p0.parts ? p0.parts.map(q => ({...p0, ...q})) : [p0])) { // irregular / very large buildings: one roof per rectangular part
     const rc = new THREE.Color(p.roof), wc = new THREE.Color(p.wall), shade = rc.clone().multiplyScalar(.82);
     let [A, B, C, D] = p.rect; const l01 = Math.hypot(B[0] - A[0], B[1] - A[1]), l12 = Math.hypot(C[0] - B[0], C[1] - B[1]);
