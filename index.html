@@ -966,6 +966,13 @@ svg.leaflet-image-layer.leaflet-interactive path {
 .leaflet-control-layers-toggle{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230b2a3a' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M12 3l9 5-9 5-9-5z'/%3E%3Cpath d='M3 13l9 5 9-5'/%3E%3C/svg%3E")!important;background-size:22px 22px!important}
 .leaflet-control-layers{border-radius:12px!important}
 @media (max-width:900px){.mu-rt{grid-template-columns:1fr}.mu-map{height:380px}}
+/* tab 4 route map: 2D (Leaflet) / 2.5D (map25d/ in a frame) */
+.mu-mw{position:relative;min-width:0}
+.mu-vseg{display:flex;width:max-content;max-width:100%;margin:0 0 10px}
+.mu-vseg a{display:none;align-items:center;font-weight:600;font-size:13.5px;padding:8px 12px;border-radius:999px;color:var(--muted);text-decoration:none;white-space:nowrap}
+.mu-mw.v3 .mu-vseg a{display:inline-flex}
+.mu-3d{position:relative;background:#dfe7dc}.mu-3d iframe{display:block;width:100%;height:100%;border:0}
+
 .mu-mapph{height:340px;border-radius:20px;border:2px dashed #c4d9e1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;color:var(--muted);
   background:linear-gradient(rgba(234,244,250,.85),rgba(234,244,250,.85)),repeating-linear-gradient(0deg,transparent 0 39px,#d3e4ea 39px 40px),repeating-linear-gradient(90deg,transparent 0 39px,#d3e4ea 39px 40px)}
 .mu-mapph .ic{width:54px;height:54px;border-radius:50%;background:#0a6a7c;color:#fff;display:grid;place-items:center;box-shadow:0 10px 20px -10px #0a6a7c}
@@ -2083,6 +2090,7 @@ const UI = {
   muStats:[{v:'3',u:{th:'จุด',en:'stops'},l:{th:'จุดศึกษาดูงาน',en:'on the study route'}},
            {v:'4',u:{th:'น้ำ',en:'water issues'},l:{th:'ท่วม แล้ง เสีย กร่อย',en:'flood, drought, polluted and brackish water'}}],
   muRoute:{th:'เส้นทางศึกษาดูงาน',en:'Study route'},
+  muFull:{th:'เต็มจอ',en:'Full screen'},
   muRouteSub:{th:'3 จุด เดินถึงกันได้',en:'Three stops within walking distance'},
   muOpen:{th:'อ่านองค์ความรู้',en:'Read more'},
   muSat:{th:'ภาพดาวเทียม',en:'Satellite'},
@@ -2575,7 +2583,7 @@ function selectTab(i, mapTopic) {
   $('#panel-know').hidden = i !== 2;
   $('#panel-comm').hidden = i !== 1;
   $('#panel-museum').hidden = i !== 3;
-  if (i === 3) requestAnimationFrame(() => { ensureMuMap(); MUM && MUM.invalidateSize(); });
+  if (i === 3 && MUV !== '3d') requestAnimationFrame(() => { ensureMuMap(); MUM && MUM.invalidateSize(); });
   $('#panel-prod').hidden = i !== 4;
   $('#panel-ph').hidden = true;
   if (i === 0) ensureWater();
@@ -2861,11 +2869,14 @@ function renderMuseum() {
     <div class="mu-stats">${UI.muStats.map(s => `<div><b class="num">${esc(s.v)}<small>${esc(L(s.u))}</small></b><span>${esc(L(s.l))}</span></div>`).join('')}</div>`;
   $('#muPhoto').onclick = () => openImg(MUSEUM_IMG, L(UI.muPhoto));
   if (MUM) { MUM.remove(); MUM = null; }
-  $('#muRoute').innerHTML = `<div class="mu-rt"><div class="mu-map" id="muMapEl" role="region" aria-label="${esc(L(UI.muRoute))}"></div>
+  $('#muRoute').innerHTML = `<div class="mu-rt"><div class="mu-mw${MUV === '3d' ? ' v3' : ''}" id="muMw"><div class="seg2 mu-vseg" id="muVseg" role="group"><button type="button" data-v="2d"${MUV === '2d' ? ' class="on"' : ''}>2D</button><button type="button" data-v="3d"${MUV === '3d' ? ' class="on"' : ''}>2.5D</button><a href="map25d/index.html" target="_blank" rel="noopener">${esc(L(UI.muFull))} ↗</a></div><div class="mu-map" id="muMapEl" role="region" aria-label="${esc(L(UI.muRoute))}"${MUV === '3d' ? ' hidden' : ''}></div>
+      <div class="mu-map mu-3d" id="mu3d"${MUV === '3d' ? '' : ' hidden'}></div></div>
     <ol class="mu-list">${MUSEUM_STOPS.map((st, i) => `<li><button type="button" class="mu-li" data-s="${i}"><b>${st.n}</b><span><strong>${esc(L(st.t))}</strong><small>${esc(L(st.d))}</small></span></button>
       ${st.sub ? `<div class="mu-subs"><em>${esc(L(UI.muSubs))} ${st.sub.length}</em>${st.sub.map((x, j) => `<button type="button" class="mu-sli" data-s="${i}" data-j="${j}"><i>${x.n}</i>${esc(L(x.t))}</button>`).join('')}</div>` : ''}</li>`).join('')}</ol></div>
     <p class="cap">${esc(L(UI.muNote))}</p>`;
-  requestAnimationFrame(ensureMuMap);
+  $$('#muVseg button').forEach(b => b.onclick = () => setMuView(b.dataset.v));
+  if (MUV === '3d') { mu3dLoad(); $$('#muRoute .mu-li').forEach(b => b.onclick = () => mu3dPoi(+b.dataset.s)); $$('#muRoute .mu-sli').forEach(b => b.onclick = () => mu3dPoi(+b.dataset.s, +b.dataset.j)); }
+  else requestAnimationFrame(ensureMuMap);
   const box = $('#muPosters');
   if (MUSEUM_POSTERS.length) {
     box.innerHTML = MUSEUM_POSTERS.map((p, i) => `<button type="button" class="mu-p reveal" data-i="${i}"><img src="${MU_POSTER_IMG[p.i].th}" alt="${esc(L(p.t))}" loading="lazy"><span><i>${i + 1}</i>${esc(L(p.t))}</span></button>`).join('')
@@ -2901,6 +2912,24 @@ function goMuseum(loc) {
   }, 120);
 }
 let MUM = null, MUMK = [];
+/* แผนที่ 2.5D (map25d/) ในแท็บ 4: โหลดเมื่อกดครั้งแรก, รายการจุดด้านขวาสั่งให้บินไปที่จุดใน 2.5D */
+let MUV = '2d';
+const MU3D_POI = [['museum', 'museum', 'soil', 'telemetry', 'grease', 'solar'], ['lotus'], ['wanna']];
+function mu3dLoad() {
+  const box = $('#mu3d'); if (!box || box.firstChild) return;
+  const f = document.createElement('iframe'); f.id = 'mu3dFrame'; f.title = '2.5D'; f.allow = 'fullscreen; clipboard-write';
+  f.src = 'map25d/index.html?embed=1&lang=' + LANG; box.appendChild(f);
+}
+function mu3dPoi(s, j) {
+  const f = $('#mu3dFrame'), ids = MU3D_POI[s] || [], id = j != null ? ids[j + 1] : ids[0];
+  if (f && id) try { f.contentWindow.postMessage({kind: 'poi', id}, '*'); } catch (e) {}
+}
+function setMuView(v) {
+  MUV = v; $('#muMw').classList.toggle('v3', v === '3d');
+  $$('#muVseg button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
+  $('#muMapEl').hidden = v === '3d'; $('#mu3d').hidden = v !== '3d';
+  if (v === '3d') mu3dLoad(); else requestAnimationFrame(() => { ensureMuMap(); MUM && MUM.invalidateSize(); });
+}
 function ensureMuMap() {
   const el = $('#muMapEl');
   if (MUM || !el || $('#panel-museum').hidden || typeof L_ === 'undefined') return;
@@ -2933,8 +2962,8 @@ function ensureMuMap() {
   m.on('zoomend', zc);
   m.on('popupopen', e => { const b = e.popup.getElement().querySelector('[data-topic]'); if (b) b.onclick = () => openTopic(b.dataset.topic, false, b); });
   m.fitBounds(L_.latLngBounds(pts.concat(...MUSEUM_ROUTES)).pad(.15)); zc();
-  $$('#muRoute .mu-li').forEach(b => b.onclick = () => { const k = MUMK[+b.dataset.s]; m.flyTo(k.getLatLng(), b.dataset.s === '0' ? 18.5 : 17.5, {duration: REDUCE ? 0 : .8}); setTimeout(() => k.openPopup(), REDUCE ? 0 : 850); });
-  $$('#muRoute .mu-sli').forEach(b => b.onclick = () => { const k = MUMK[+b.dataset.s]._subs[+b.dataset.j]; m.flyTo(k.getLatLng(), 19, {duration: REDUCE ? 0 : .8}); setTimeout(() => k.openPopup(), REDUCE ? 0 : 850); });
+  $$('#muRoute .mu-li').forEach(b => b.onclick = () => { if (MUV === '3d') return mu3dPoi(+b.dataset.s); const k = MUMK[+b.dataset.s]; m.flyTo(k.getLatLng(), b.dataset.s === '0' ? 18.5 : 17.5, {duration: REDUCE ? 0 : .8}); setTimeout(() => k.openPopup(), REDUCE ? 0 : 850); });
+  $$('#muRoute .mu-sli').forEach(b => b.onclick = () => { if (MUV === '3d') return mu3dPoi(+b.dataset.s, +b.dataset.j); const k = MUMK[+b.dataset.s]._subs[+b.dataset.j]; m.flyTo(k.getLatLng(), 19, {duration: REDUCE ? 0 : .8}); setTimeout(() => k.openPopup(), REDUCE ? 0 : 850); });
 }
 
 /* ---------- แท็บ 5: ผลิตภัณฑ์ชุมชน ---------- */
@@ -3912,7 +3941,7 @@ async function ensureWater() {
   sf.srcdoc = await docFrom('emb-scene');
   mf.src = 'saladin_map_prototype.html';
 }
-function postLang() { ['#sceneFrame', '#mapFrame'].forEach(s => { const f = $(s); try { f && f.contentWindow && f.contentWindow.postMessage({kind: 'lang', lang: LANG}, '*'); } catch (e) {} }); }
+function postLang() { ['#sceneFrame', '#mapFrame', '#mu3dFrame'].forEach(s => { const f = $(s); try { f && f.contentWindow && f.contentWindow.postMessage({kind: 'lang', lang: LANG}, '*'); } catch (e) {} }); }
 addEventListener('message', e => {
   if (e.data && e.data.kind === 'ready') postLang();
   if (e.data && e.data.kind === 'h' && e.source === $('#sceneFrame').contentWindow) $('#sceneFrame').style.height = Math.ceil(e.data.h) + 'px';

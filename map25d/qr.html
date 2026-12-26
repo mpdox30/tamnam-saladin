@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QR จุดสำคัญ · บ้านศาลาดิน 2.5D</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#14302b;--mut:#5d6f6a;--acc:#1f8a6d;--line:#d5e0dc}
+*{box-sizing:border-box}body{margin:0;font-family:Anuphan,'Leelawadee UI',Tahoma,system-ui,sans-serif;color:var(--ink);background:#eef2ef}
+header{padding:18px 22px 6px;max-width:1000px;margin:0 auto}h1{margin:0;font-size:22px}header p{margin:4px 0 0;color:var(--mut);font-size:13.5px}
+.ctl{max-width:1000px;margin:10px auto;padding:12px 22px;display:grid;gap:8px;font-size:13.5px}
+.ctl .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.ctl input[type=url]{flex:1;min-width:280px;padding:7px 10px;border:1px solid var(--line);border-radius:8px;font:inherit}
+.ctl button{border:0;border-radius:9px;background:var(--ink);color:#fff;padding:8px 14px;font:inherit;font-weight:600;cursor:pointer}
+.ctl label{display:flex;gap:6px;align-items:center}
+.warn{background:#fff4e6;border:1px solid #f2c58f;color:#8a4b12;border-radius:9px;padding:7px 10px;font-size:13px;display:none}.warn.on{display:block}
+#sheet{max-width:1000px;margin:0 auto 40px;padding:0 22px;display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.qc{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 12px 10px;display:flex;flex-direction:column;align-items:center;text-align:center;break-inside:avoid;page-break-inside:avoid}
+.qc .top{display:flex;gap:8px;align-items:center;align-self:stretch;text-align:left;min-height:44px}
+.qc .n{flex:none;width:28px;height:28px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-weight:700;font-size:14px}
+.qc .n.lotus{background:#b8456a}.qc .n.farm{background:#a86b12}.qc .n.cam{background:#f59e0b}.qc .n.go{background:var(--acc)}
+.qc h2{margin:0;font-size:15.5px;line-height:1.25}.qc h2 small{display:block;font-size:11.5px;color:var(--mut);font-weight:500}
+.qc img.ph{width:100%;aspect-ratio:3/1.4;object-fit:cover;border-radius:9px;margin-top:8px}
+.qc .qr{width:72%;margin:8px 0 4px}.qc .qr svg{width:100%;height:auto;display:block}
+.qc .cap{font-size:12px;color:var(--ink);font-weight:600}.qc .cap small{display:block;color:var(--mut);font-weight:400}
+.qc .u{font-size:8.5px;color:var(--mut);word-break:break-all;margin-top:4px}
+footer{max-width:1000px;margin:0 auto 30px;padding:0 22px;font-size:11px;color:var(--mut)}
+@media (max-width:760px){#sheet{grid-template-columns:repeat(2,1fr)}}
+@media print{@page{size:A4;margin:10mm}body{background:#fff}.ctl,header p{display:none}header{padding:0 0 4mm}h1{font-size:15pt}
+  #sheet{padding:0;gap:4mm;grid-template-columns:repeat(3,1fr)}.qc{border-color:#bbb;padding:3mm 3mm 2.5mm;border-radius:3mm}.qc .top{min-height:11mm}.qc h2{font-size:10.5pt}.qc h2 small{font-size:7.5pt}
+  .qc img.ph{aspect-ratio:3/1.05;margin-top:2mm}.qc .qr{width:58%;margin:2mm 0 1mm}.qc .cap{font-size:8.5pt}.qc .cap small{font-size:7pt}.qc .u{display:block}footer{padding:0;margin-top:4mm}}
+</style>
+</head>
+<body>
+<header><h1 id="h1"></h1><p id="hp"></p></header>
+<div class="ctl card">
+  <div class="row"><b id="lb"></b><input type="url" id="base" spellcheck="false"><button id="print"></button></div>
+  <div class="row"><label><input type="checkbox" id="optPh" checked> <span id="lph"></span></label><label><input type="checkbox" id="optSpots" checked> <span id="lsp"></span></label><label><input type="checkbox" id="optEn" checked> <span id="len"></span></label><label><input type="checkbox" id="optUrl"> <span id="lu"></span></label></div>
+  <div class="warn" id="warn"></div>
+</div>
+<div id="sheet"></div>
+<footer id="foot"></footer>
+<script type="module">
+import qrcode from './lib/qrcode.mjs';
+import {POIS, PHOTO_SPOTS} from './content.js';
+const $ = id => document.getElementById(id);
+const T = {
+  h1: 'QR จุดสำคัญ · บ้านศาลาดิน 2.5D', hp: 'พิมพ์ไปติดที่จุดจริง ผู้มาเยือนสแกนแล้วจะเปิดแผนที่ 2.5D ที่จุดนั้นทันที (A4 · 9 ใบต่อหน้า)',
+  lb: 'ที่อยู่เว็บ (URL) ของแผนที่:', print: '🖨 พิมพ์', lph: 'แสดงภาพ', lsp: 'รวมจุดถ่ายภาพ', len: 'แสดงชื่อภาษาอังกฤษ', lu: 'แสดงลิงก์ใต้ QR',
+  warn: 'ตอนนี้ URL เป็นของเครื่องนี้ (localhost) โทรศัพท์คนอื่นจะเปิดไม่ได้ · หลังเผยแพร่แผนที่ขึ้นเว็บจริงแล้ว ให้ใส่ URL จริงในช่องด้านบนก่อนพิมพ์',
+  cap: 'สแกนเพื่อดูจุดนี้บนแผนที่ 2.5D', capEn: 'Scan to see this spot on the 2.5D map', capSpot: 'สแกนเพื่อดูมุมนี้บนแผนที่ 2.5D', capSpotEn: 'Scan to see this view on the map',
+  story: 'เริ่มเล่าเรื่องบ้านศาลาดิน', storyEn: 'Start the Ban Saladin story', home: 'แผนที่ 2.5D บ้านศาลาดิน', homeEn: 'Ban Saladin 2.5D map',
+  foot: 'ภาพถ่าย: โครงการบ้านศาลาดิน · QR สร้างด้วย qrcode-generator (MIT) · ลิงก์แต่ละใบจะเปิดแผนที่พร้อมข้อมูลของจุดนั้น',
+};
+for (const k of ['h1', 'hp', 'lb', 'print', 'lph', 'lsp', 'len', 'lu', 'warn', 'foot']) $(k).textContent = T[k];
+const def = new URL('index.html', location.href).href;
+let saved = null; try { saved = localStorage.getItem('s25_qr_base'); } catch (e) {}
+$('base').value = saved || def;
+const svg = url => { const q = qrcode(0, 'M'); q.addData(url); q.make(); return q.createSvgTag({cellSize: 4, margin: 2, scalable: true}); };
+function cards() {
+  const out = [{n: '▶', cls: 'go', th: T.story, en: T.storyEn, hash: 's=1', cap: [T.cap, T.capEn], ph: 'lotus_field'}];
+  for (const p of POIS) out.push({n: p.n, cls: p.group === 'lotus' || p.group === 'farm' ? p.group : '', th: p.t.th, en: p.t.en, hash: 'p=' + p.id, cap: [T.cap, T.capEn], ph: (p.photos || [])[0]?.f});
+  if ($('optSpots').checked) for (const s of PHOTO_SPOTS) out.push({n: '📷', cls: 'cam', th: s.th, en: s.en, hash: 'f=' + s.f, cap: [T.capSpot, T.capSpotEn], ph: s.f});
+  out.push({n: '⌂', cls: 'go', th: T.home, en: T.homeEn, hash: '', cap: [T.cap, T.capEn], ph: 'canal_market'});
+  return out;
+}
+function render() {
+  const base = $('base').value.trim().split('#')[0] || def; try { localStorage.setItem('s25_qr_base', base === def ? '' : base); } catch (e) {}
+  $('warn').classList.toggle('on', /\/\/(localhost|127\.0\.0\.1|\[::1\])[:/]/.test(base));
+  const en = $('optEn').checked, ph = $('optPh').checked, showU = $('optUrl').checked;
+  $('sheet').innerHTML = cards().map(c => { const url = base + (c.hash ? '#' + c.hash : '');
+    return `<div class="qc"><div class="top"><span class="n ${c.cls}">${c.n}</span><h2>${c.th}${en ? `<small>${c.en}</small>` : ''}</h2></div>
+      ${ph && c.ph ? `<img class="ph" src="photos/${c.ph}.jpg" alt="">` : ''}<div class="qr">${svg(url)}</div>
+      <div class="cap">${c.cap[0]}${en ? `<small>${c.cap[1]}</small>` : ''}</div>${showU ? `<div class="u">${url}</div>` : ''}</div>`; }).join('');
+}
+['base', 'optPh', 'optSpots', 'optEn', 'optUrl'].forEach(id => $(id).addEventListener(id === 'base' ? 'change' : 'input', render));
+$('print').onclick = () => window.print();
+render();
+window.QRT = {render, svg};
+</script>
+</body>
+</html>
