@@ -1,19 +1,19 @@
 // Ban Saladin 2.5D — tilted map prototype (MapLibre GL JS, no build step)
 import * as maplibregl from './lib/maplibre-gl.mjs';
-import {UI, POIS, TOUR, STATION} from './content.js?v=20261281';
-import {createThreeLayer, buildRoofs} from './scene3d.js?v=20261270';
-import {buildTrees, CANOPY_R} from './trees.js?v=20261281';
+import {UI, POIS, TOUR, STATION} from './content.js?v=20261282';
+import {createThreeLayer, buildRoofs, buildWalls} from './scene3d.js?v=20261282';
+import {buildTrees, CANOPY_R} from './trees.js?v=20261282';
 import {buildHouseDetails, roofTexture} from './houses.js?v=20261229';
 import {buildDryers} from './dryer.js?v=20261233';
 import {buildHarvester} from './boat.js?v=20261281';
 import {buildMuseumArea, buildOpenSheds, buildWorkYard, buildPavilionArea, buildLearningCentre, buildToiletBlocks} from './museum.js?v=20261242';
 import {buildNetHouses} from './greenhouse.js?v=20261242';
 import {buildPiers, buildLotusLanding} from './piers.js?v=20261281';
-import {createLife, LOOP, ROWING} from './life.js?v=20261281';
+import {createLife, LOOP, ROWING} from './life.js?v=20261282';
 import {WATER_LEVEL, sunPos, bangkokAt, paletteAt, windify, WIND, buildWater, buildBanks, createOverlay, groundPatterns} from './atmos.js?v=20261281';
 import {createAmbient} from './ambient.js?v=20261272';
 import {buildWannaFarm, ricePattern} from './wanna.js?v=20261270';
-import {buildLotusField, carpetTexture, lotusPatterns, lotusBloom} from './lotus.js?v=20261264';
+import {buildLotusField, carpetTexture, lotusPatterns, lotusBloom} from './lotus.js?v=20261282';
 import {buildModels} from './models.js?v=20261281';
 import {classify} from './gauge.js?v=20261227';
 import {initWayback} from './extras.js?v=20261228';
@@ -29,6 +29,11 @@ let LANG = HASH0.get('l') === 'en' ? 'en' : HASH0.get('l') === 'th' ? 'th' : new
 const tx = o => (o && (o[LANG] ?? o.th)) || '';
 const IS_TEST = /[?&]test=1/.test(location.search);
 let ORBIT = false;   // orbit button state (see setOrbit)
+// graphics quality: 'mid' (default, the scene as it was) or 'high' (whole scene: real sun shadows, leafy trees everywhere, more life, full-resolution rendering)
+// chosen under "ภาพเคลื่อนไหว" and remembered on this device; ?q=high / ?q=mid in the link; phones and the embedded view stay on mid
+const COARSE = matchMedia('(pointer:coarse)').matches;
+const QUALITY = (() => { const q = new URLSearchParams(location.search).get('q'); if (q === 'high' || q === 'mid') return q; if (COARSE || EMBED) return 'mid';
+  try { return localStorage.getItem('s25_quality') === 'high' ? 'high' : 'mid'; } catch (e) { return 'mid'; } })(), HIGH = QUALITY === 'high';
 const V = Date.now(); // cache-buster for data files (the prototype changes often)
 
 /* ---------- local metres (x east, y north from the museum) <-> lon/lat ---------- */
@@ -82,7 +87,7 @@ const style = {
 /* ---------- map ---------- */
 const HOME = {center: LL(-105, 185), zoom: 16.55, pitch: 58, bearing: -28};
 const map = new maplibregl.Map({container: 'map', style, center: LL(-105, 185), zoom: 14.6, pitch: 0, bearing: 0, maxPitch: 85, minZoom: 13, maxZoom: 21,
-  maxBounds: [LL(-3200, -3200), LL(3200, 3200)], attributionControl: false, canvasContextAttributes: {antialias: !IS_TEST, preserveDrawingBuffer: IS_TEST}});
+  maxBounds: [LL(-3200, -3200), LL(3200, 3200)], attributionControl: false, canvasContextAttributes: {antialias: !IS_TEST, preserveDrawingBuffer: IS_TEST}, ...(HIGH ? {pixelRatio: Math.min(2, Math.max(devicePixelRatio, 1.5))} : {})});
 map.addControl(new maplibregl.NavigationControl({visualizePitch: true}), 'bottom-right');
 window.MAP = map;
 
@@ -119,9 +124,19 @@ function updateShadows(az, el) { if (!SHD || !map.getSource('bshadow')) return; 
   shadowOpacity(); }
 function shadowOpacity() { for (const id of ['bld-shadow', 'tree-shadow']) if (map.getLayer(id)) map.setPaintProperty(id, id === 'bld-shadow' ? 'fill-opacity' : 'circle-opacity', (base === 'sat' ? .13 : .2) * SHK * (RAIN_ON ? .3 : 1)); }
 // detailed tree models near the camera, light ones further away
+// high quality: which meshes cast and receive the sun's shadows; the shadow map follows the view (re-rendered after a move, never while orbiting)
+const WALL_SKIP = new Set(['dryer', 'museum', 'cafe', 'openshed', 'hoop', 'workshed', 'pavilion', 'kiosk', 'learning', 'toiletpair', 'nethouse', 'pier', 'lotusLanding']);
+function setupShadows() {
+  const noCast = new Set(['lotusField', 'wannaFarm', 'banks', 'water', 'life']);
+  THREE_L.scene.traverse(o => { if (!o.isMesh || o === THREE_L.catcher) return; const m = o.material; if (!m || m.isShaderMaterial || m.transparent) return; o.receiveShadow = true; m.needsUpdate = true;
+    let p = o, cast = true; while (p) { if (noCast.has(p.name)) { cast = false; break; } p = p.parent; } o.castShadow = cast; });
+  shadowUpdate(); }
+function shadowUpdate() { if (!HIGH || !THREE_L) return; const c = map.getCenter(), [cx, cy] = toLocal(c.lng, c.lat), cv = map.getContainer();
+  const mpp = K / 2 ** map.getZoom(), half = Math.min(700, Math.max(90, .75 * Math.max(cv.clientWidth, cv.clientHeight) * mpp * (1 + map.getPitch() / 45)));
+  THREE_L.shadowAt(cx, cy, half); }
 function treeLOD() { if (!TREES) return; const c = map.getCenter(), [cx, cy] = toLocal(c.lng, c.lat); let fx = cx, fy = cy;
   try { const k = map.getFreeCameraOptions().position.toLngLat(), [kx, ky] = toLocal(k.lng, k.lat); fx += (kx - cx) * .4; fy += (ky - cy) * .4; } catch (e) {}
-  TREES.update(fx, fy, Math.min(900, Math.max(70, 260 * 2 ** (17.5 - map.getZoom())))); THREE_L.repaint(); }
+  TREES.update(fx, fy, Math.min(HIGH ? 1400 : 900, Math.max(70, (HIGH ? 420 : 260) * 2 ** (17.5 - map.getZoom())))); THREE_L.repaint(); if (HIGH) shadowUpdate(); }
 // tree detail follows the camera; skipped when only the bearing changes (orbiting), which kept stalling the orbit every frame
 let lodT = 0, lodC = null;
 const lodMaybe = (force = false) => { const c = map.getCenter(), z = map.getZoom(); if (!force && lodC && Math.abs(c.lng - lodC[0]) < 4e-5 && Math.abs(c.lat - lodC[1]) < 4e-5 && Math.abs(z - lodC[2]) < .05) return; lodC = [c.lng, c.lat, z]; treeLOD(); };
@@ -142,8 +157,9 @@ map.on('load', async () => {
   setBase('sat');
   // roofs, trees (and later landmark models) are drawn by Three.js in a custom layer sharing the map's depth buffer
   const [bj, tj, lm, lifeJ] = await Promise.all(['data/buildings.geojson', 'data/trees.json', 'data/landmarks.json', 'data/life.json'].map(u => fetch(u + '?v=' + V).then(r => r.json())));
-  THREE_L = createThreeLayer(maplibregl, LL); THREE_L.groups.roofs.add(buildRoofs(bj.features, roofTexture()), buildHouseDetails(bj.features, toLocal));
-  TREES = buildTrees(tj, {hiBudget: matchMedia('(pointer:coarse)').matches ? 1800 : 4500}); THREE_L.groups.trees.add(TREES.group);
+  THREE_L = createThreeLayer(maplibregl, LL, {shadows: HIGH}); THREE_L.groups.roofs.add(buildRoofs(bj.features, roofTexture(), {shiny: HIGH}), buildHouseDetails(bj.features, toLocal));
+  if (HIGH) THREE_L.groups.roofs.add(buildWalls(bj.features.filter(f => !f.properties.pav && !WALL_SKIP.has(f.properties.k)), toLocal));   // walls that take part in the sun shadows
+  TREES = buildTrees(tj, {hiBudget: COARSE ? 1800 : HIGH ? 12000 : 4500, cardScale: HIGH ? 1.4 : 1}); THREE_L.groups.trees.add(TREES.group);
   addShadows(bj.features, tj);
   const byK = k => bj.features.filter(f => f.properties.k === k);
   THREE_L.groups.models.add(buildModels({sheds: byK('shed'), sala: byK('lotusSala')[0], hut: byK('lotusHut')[0], lotus: lm.lotus, tele: lm.tele, teleRail: lm.teleRail, bridge: lm.bridge, roadBridges: lm.roadBridges}));
@@ -156,7 +172,7 @@ map.on('load', async () => {
   { const hi = !matchMedia('(pointer:coarse)').matches, bloom = lotusBloom(new URLSearchParams(location.search).get('season')), rect = f => f.properties.rect || f.geometry.coordinates[0].map(c => toLocal(c[0], c[1]));
     const avoid = {lines: lm.lotus.bw, rects: [...byK('lotusSala'), ...byK('lotusHut')].map(rect), ellipses: ROWING.map(r => [r[0], r[1], r[2]])};
     const ft = carpetTexture('field', hi), pt = carpetTexture('pond', hi), [F0, F1] = lifeJ.lotusFields;
-    THREE_L.groups.models.add(buildLotusField({poly: F0, orn: lifeJ.lotusOrn, avoid, hi, bloom, carpet: [[F0, ft, .012, 1], [lifeJ.lotusOrn, pt, .016, 0]]}),
+    THREE_L.groups.models.add(buildLotusField({poly: F0, orn: lifeJ.lotusOrn, avoid, hi, bloom, fine: HIGH, carpet: [[F0, ft, .012, 1], [lifeJ.lotusOrn, pt, .016, 0]]}),
       buildLotusField({poly: F1, hi, bloom, seed: 7, carpet: [[F1, ft, .012, 1]]})); }
   // Khun Wanna's rice field, the lemongrass/noni bank with its watering pipe, and the pond inlet
   THREE_L.groups.models.add(buildWannaFarm({rice: lifeJ.wannaRice, herbs: lifeJ.wannaHerbs, inlet: lifeJ.wannaInlet, hi: !matchMedia('(pointer:coarse)').matches}));
@@ -168,12 +184,13 @@ map.on('load', async () => {
     THREE_L.scene.getObjectByName('wannaFarm')?.children.forEach(m => { if (m.isInstancedMesh) windify(m.material, {amp: .07, freq: 1.5, y0: .1, y1: 1}); });
     THREE_L.scene.traverse(o => { if (o.parent?.name === 'lotusField' && o.isInstancedMesh && o.material.vertexColors) windify(o.material, {amp: .018, freq: 1.2, mode: 'c'}); });
     OVERLAY = createOverlay(map); updateCam(); applyTime(); }
-  LIFE = createLife({data: lifeJ, harvester: HARV, bridges: lm.roadBridges, waterY: WATER_LEVEL.canal, mobile: matchMedia('(pointer:coarse)').matches, season: new URLSearchParams(location.search).get('season')}); THREE_L.scene.add(LIFE.group);
+  LIFE = createLife({data: lifeJ, harvester: HARV, bridges: lm.roadBridges, waterY: WATER_LEVEL.canal, high: HIGH, mobile: matchMedia('(pointer:coarse)').matches, season: new URLSearchParams(location.search).get('season')}); THREE_L.scene.add(LIFE.group);
   AMB = createAmbient({ponds: ENV.water.filter(w => w.k === 'pond').map(w => w.o), pondY: WATER_LEVEL.pond, gardens: byK('nethouse').map(f => f.properties.rect.reduce((s, q) => [s[0] + q[0] / 4, s[1] + q[1] / 4], [0, 0])).concat(lifeJ.wannaHerbs.slice(1, 3)),
     lotus: lifeJ.lotusFields, mobile: matchMedia('(pointer:coarse)').matches}); LIFE.group.add(AMB.group); lifeVis();
   map.addLayer(THREE_L.layer); treeLOD();
   map.on('click', 'royal-fill', royalPopup); map.on('mouseenter', 'royal-fill', () => map.getCanvas().style.cursor = 'pointer'); map.on('mouseleave', 'royal-fill', () => map.getCanvas().style.cursor = '');
   $('loading').style.opacity = 0; setTimeout(() => $('loading').remove(), 700);
+  if (HIGH) setupShadows();
   applyHash(HASH0);
   introFlight();
 });
@@ -300,7 +317,7 @@ function renderUI() {
   document.querySelectorAll('#plist button').forEach(b => b.onclick = () => openInfo(b.dataset.id, true));
   $('hint').textContent = matchMedia('(pointer:coarse)').matches ? tx(UI.hintTouch) : tx(UI.hint);
   $('wbBtn').innerHTML = '🕰<span> ' + tx(UI.wb) + '</span>'; $('shareBtn').innerHTML = '🔗<span> ' + tx(UI.shareShort) + '</span>';
-  orbitLabel(); $('wbBtn').title = tx(UI.wbTitle); $('shareBtn').title = tx(UI.share); if ($('qrLink')) $('qrLink').textContent = '▦ ' + tx(UI.qr);
+  orbitLabel(); renderQuality(); $('wbBtn').title = tx(UI.wbTitle); $('shareBtn').title = tx(UI.share); if ($('qrLink')) $('qrLink').textContent = '▦ ' + tx(UI.qr);
   WBX?.render();
   buildMarkers(); renderLegend(); renderLive(); renderAtt(); if (curInfo) openInfo(curInfo, false); if (storyOn) { const i = storyIdx; renderStory(); storyIdx = -1; scrollToChapter(i); } }
 $('lang').onclick = () => { LANG = LANG === 'th' ? 'en' : 'th'; try { localStorage.setItem('s25_lang', LANG); } catch (e) {} renderUI(); writeHash(); };
@@ -309,7 +326,7 @@ document.querySelectorAll('#viewSeg button').forEach(b => b.onclick = () => setV
 document.querySelectorAll('#baseSeg button').forEach(b => b.onclick = () => setBase(b.dataset.b));
 const vis = (ids, on) => ids.forEach(id => map.getLayer(id) && map.setLayoutProperty(id, 'visibility', on ? 'visible' : 'none'));
 // 3D on/off: layer checkboxes, and temporarily hidden while looking at old imagery
-function set3d(on) { const b = on && $('L_bld').checked, t = on && $('L_trees').checked; vis(['bld', 'flat3d', 'bld-shadow'], b); vis(['tree-shadow'], t); if (THREE_L) { THREE_L.groups.roofs.visible = THREE_L.groups.models.visible = b; THREE_L.groups.trees.visible = t; lifeVis(on); THREE_L.repaint(); } }
+function set3d(on) { const b = on && $('L_bld').checked, t = on && $('L_trees').checked; vis(['bld', 'flat3d', 'bld-shadow'], b && !HIGH); vis(['tree-shadow'], t && !HIGH); if (THREE_L) { THREE_L.groups.roofs.visible = THREE_L.groups.models.visible = b; THREE_L.groups.trees.visible = t; lifeVis(on); THREE_L.repaint(); } }
 const cur3d = () => set3d(!(WBX?.id && $('wbHide')?.checked));
 $('L_bld').onchange = cur3d;
 $('L_trees').onchange = cur3d;
@@ -357,6 +374,11 @@ let lifeT = 0, lifeLast = 0, lifeOn3d = true;
 if (matchMedia('(prefers-reduced-motion: reduce)').matches) $('L_life').checked = false;
 function lifeVis(on3d = lifeOn3d) { lifeOn3d = on3d; if (!LIFE) return; const v = on3d && $('L_life').checked; LIFE.group.visible = v; if (!v) { LIFE.reset(); THREE_L.repaint(); } }
 $('L_life').onchange = () => lifeVis();
+// quality picker: switching rebuilds the scene (page reload)
+function renderQuality() { const el = $('qSeg'); if (!el) return; if (COARSE || EMBED) { el.parentElement.style.display = 'none'; return; }
+  el.innerHTML = [['mid', UI.qMid], ['high', UI.qHigh]].map(([k, t]) => `<button type="button" data-q="${k}" class="${QUALITY === k ? 'on' : ''}">${tx(t)}</button>`).join('');
+  $('qNote').textContent = tx(UI.qNote); el.querySelectorAll('button').forEach(b => b.onclick = () => { if (b.dataset.q === QUALITY) return;
+    try { localStorage.setItem('s25_quality', b.dataset.q); } catch (e) {} toast(tx(UI.qWait)); const u = new URL(location.href); u.searchParams.delete('q'); setTimeout(() => location.replace(u.href), 300); }); }
 // one animation clock for the scene: wind and water always (unless the viewer prefers reduced motion), the life layer when it is on
 const ANIM = !matchMedia('(prefers-reduced-motion: reduce)').matches;
 let animT = 0, lastInput = performance.now();
@@ -394,12 +416,12 @@ map.on('move', updateCam);
 function applyTime() { if (!THREE_L || !map.getLayer('sat')) return;
   const {az, el} = sunPos(bangkokAt(12)), P = paletteAt(el);
   const lAz = el > -3 ? az : 120, lEl = el > -3 ? Math.max(el, 6) : 55, r = Math.PI / 180;    // after dusk the moonlight comes from high in the east
-  THREE_L.sun.position.set(Math.sin(lAz * r) * Math.cos(lEl * r), Math.sin(lEl * r), -Math.cos(lAz * r) * Math.cos(lEl * r));
+  const SD = {x: Math.sin(lAz * r) * Math.cos(lEl * r), y: Math.sin(lEl * r), z: -Math.cos(lAz * r) * Math.cos(lEl * r)}; THREE_L.setSun(SD);
   THREE_L.sun.color.set(P.sun); THREE_L.sun.intensity = P.si; THREE_L.hemi.color.set(P.hs); THREE_L.hemi.groundColor.set(P.hg); THREE_L.hemi.intensity = P.hi;
   map.setLight({anchor: 'map', position: [1.3, lAz, Math.min(80, Math.max(12, 90 - lEl))], color: P.sun, intensity: P.li});
   map.setSky({'sky-color': P.sky, 'horizon-color': P.hor, 'fog-color': P.hor, 'sky-horizon-blend': .55, 'horizon-fog-blend': .6, 'fog-ground-blend': .8, 'atmosphere-blend': 0});
   map.setPaintProperty('sat', 'raster-brightness-max', P.sb); map.setPaintProperty('sat', 'raster-saturation', P.ss);
-  if (WATER) { const U = WATER.U; U.uSun.value.copy(THREE_L.sun.position).normalize(); if (el < -3) U.uSun.value.y = -1; U.uSunCol.value.set(P.sun).multiplyScalar(Math.min(1, P.si)); U.uSky.value.set(P.sky); U.uHor.value.set(P.hor);
+  if (WATER) { const U = WATER.U; U.uSun.value.set(SD.x, SD.y, SD.z).normalize(); if (el < -3) U.uSun.value.y = -1; U.uSunCol.value.set(P.sun).multiplyScalar(Math.min(1, P.si)); U.uSky.value.set(P.sky); U.uHor.value.set(P.hor);
     U.uAmb.value = Math.min(1, .3 + P.hi * .55); U.uNight.value = P.win; }
   OVERLAY?.update(P); updateShadows(az, el); THREE_L.repaint(); }
 // opening shot on a first visit: from high above the canal's east end down to the overview (any touch of the map takes over)
@@ -429,5 +451,5 @@ if (EMBED) {
   try { parent.postMessage({kind: 'ready'}, '*'); } catch (e) {}
 }
 const compact = () => document.body.classList.toggle('compact', map.getZoom() < 17.3); map.on('zoomend', compact); map.on('load', compact);
-window.S25 = {get WATER() { return WATER; }, WIND, get AMB() { return AMB; }, map, HARVESTER, get lifeT() { return lifeT; }, get LIFE() { return LIFE; }, follow: k => { FOLLOW = k; }, rain: on => { LIFE.setRain(on); document.body.classList.toggle('raining', on); const c = map.getCenter(); LIFE.setRainCenter(toLocal(c.lng, c.lat)); }, lifeAt: (t, dt = 0) => { lifeT = t; LIFE.update(t, dt); THREE_L.repaint(); }, lifeRun: (t0, secs, step = .1) => { for (let k = 0; k <= secs / step; k++) LIFE.update(t0 + k * step, step); lifeT = t0 + secs; THREE_L.repaint(); }, get TREES() { return TREES; }, treeLOD, toLocal, openInfo, setBase, setView, goTo, POIS, HOME, LL, camFor, setStory, goChapter, scrollToChapter, LIVE, WBX, applyHash, hashNow, shareView,
+window.S25 = {get THREE_L() { return THREE_L; }, get WATER() { return WATER; }, WIND, get AMB() { return AMB; }, map, HARVESTER, get lifeT() { return lifeT; }, get LIFE() { return LIFE; }, follow: k => { FOLLOW = k; }, rain: on => { LIFE.setRain(on); document.body.classList.toggle('raining', on); const c = map.getCenter(); LIFE.setRainCenter(toLocal(c.lng, c.lat)); }, lifeAt: (t, dt = 0) => { lifeT = t; LIFE.update(t, dt); THREE_L.repaint(); }, lifeRun: (t0, secs, step = .1) => { for (let k = 0; k <= secs / step; k++) LIFE.update(t0 + k * step, step); lifeT = t0 + secs; THREE_L.repaint(); }, get TREES() { return TREES; }, treeLOD, toLocal, openInfo, setBase, setView, goTo, POIS, HOME, LL, camFor, setStory, goChapter, scrollToChapter, LIVE, WBX, applyHash, hashNow, shareView,
   fakeLive: wl => { const t = Date.now(); Object.assign(LIVE, {ok: true, t, wl, temp: 31, hum: 60, rain24: 0, series: Array.from({length: 30}, (_, i) => [t - (29 - i) * 3600e3, wl - .08 * Math.cos(i / 4)])}); renderLive(); }};

@@ -30,13 +30,13 @@ class Acc {
   geo() { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(this.pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(this.col, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(this.nor, 3)); g.computeBoundingSphere(); return g; }
 }
 /* ---------- leaf cards (detailed trees): small textured quads covered in leaves, scattered over each canopy blob, lit as part of the crown ---------- */
-let CARDS = null;
+let CARDS = null, CARD_K = 75;   // CARD_K: leaf cards per unit of blob surface (higher in the high-quality mode)
 class CardAcc { constructor() { this.pos = []; this.col = []; this.nor = []; this.uv = []; }
   geo() { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(this.pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(this.col, 3));
     g.setAttribute('normal', new THREE.Float32BufferAttribute(this.nor, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(this.uv, 2)); return g; } }
 function leafCards(acc, m, colorFn) {
   const o = new THREE.Vector3().setFromMatrixPosition(m), sc = new THREE.Vector3().setFromMatrixScale(m), r = (sc.x + sc.y + sc.z) / 3;
-  const n = Math.round(Math.min(40, Math.max(3, 4 * Math.PI * r * r * 75))), size = .72 * r, seed = o.x * 13.1 + o.y * 7.7 + o.z * 3.3;
+  const n = Math.round(Math.min(40, Math.max(3, 4 * Math.PI * r * r * CARD_K))), size = .72 * r, seed = o.x * 13.1 + o.y * 7.7 + o.z * 3.3;
   const d = new THREE.Vector3(), nn = new THREE.Vector3(), t1 = new THREE.Vector3(), t2 = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0), p = new THREE.Vector3();
   for (let i = 0; i < n; i++) { const u = hash(i, seed, 1), v = hash(i, seed, 2), th = u * Math.PI * 2, ph = Math.acos(1 - 2 * (.15 + .85 * v));   // fewer cards underneath
     d.set(Math.sin(ph) * Math.cos(th), Math.cos(ph), Math.sin(ph) * Math.sin(th));
@@ -147,9 +147,9 @@ function coconutHi() { const a = new Acc(), bend = .1, curve = t => [bend * t * 
   const g = sub.geo(); g.applyMatrix4(M(bend, .92, 0)); mergeRaw(a, g); return a.geo(); }
 
 /* ---------- instancing with level of detail ---------- */
-let LEAFMAT = null;
+let LEAFMAT = null, LEAFDEPTH = null;
 export function buildTrees(T, opts = {}) {
-  const NHI = opts.hiBudget || 4000;
+  const NHI = opts.hiBudget || 4000; CARD_K = 75 * (opts.cardScale || 1);
   const out = new THREE.Group(), geos = buildGeos();
   const mat = new THREE.MeshLambertMaterial({vertexColors: true, side: THREE.DoubleSide});
   const n = T.length, mats = new Float32Array(n * 16), cols = new Float32Array(n * 3), sp = new Uint8Array(n), xs = new Float32Array(n), ys = new Float32Array(n);
@@ -163,7 +163,8 @@ export function buildTrees(T, opts = {}) {
     const hi = new THREE.InstancedMesh(geos.hi[k], mat, Math.max(1, Math.min(cnt, NHI))), lo = new THREE.InstancedMesh(geos.lo[k], mat, cnt);
     for (const m of [hi, lo]) { m.frustumCulled = false; m.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(m.count * 3), 3); m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); out.add(m); }
     let leaf = null; if (geos.leaf[k]) { leaf = new THREE.InstancedMesh(geos.leaf[k], LEAFMAT || (LEAFMAT = new THREE.MeshLambertMaterial({vertexColors: true, map: leafTexture(), alphaTest: .45, side: THREE.DoubleSide})), hi.count);
-      leaf.instanceMatrix = hi.instanceMatrix; leaf.instanceColor = hi.instanceColor; leaf.frustumCulled = false; out.add(leaf); }   // shares the detailed trees' instance data
+      leaf.instanceMatrix = hi.instanceMatrix; leaf.instanceColor = hi.instanceColor; leaf.frustumCulled = false; out.add(leaf);
+      leaf.customDepthMaterial = LEAFDEPTH || (LEAFDEPTH = new THREE.MeshDepthMaterial({depthPacking: THREE.RGBADepthPacking, map: LEAFMAT.map, alphaTest: .45})); }   // leaf-shaped sun shadows   // shares the detailed trees' instance data
     return {hi, lo, leaf, cap: hi.count}; });
   const near = new Uint8Array(n), d2 = new Float32Array(n);
   function update(fx, fy, R) { // detailed models for the trees nearest the focus point, up to the budget

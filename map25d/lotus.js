@@ -58,7 +58,7 @@ function merge(parts) { let n = 0; for (const p of parts) n += p.attributes.posi
 // flowering by season (Bangkok month, or ?season=summer|cool): full bloom Mar-May, fewer in the rains, few in the cool season
 export function lotusBloom(season) { const m = season === 'summer' ? 3 : season === 'cool' ? 11 : season === 'rain' ? 7 : new Date(Date.now() + 7 * 3600e3).getUTCMonth(); return m >= 2 && m <= 4 ? 1 : m >= 5 && m <= 9 ? .4 : .12; }
 
-export function buildLotusField({poly, orn = null, avoid = {}, hi = true, bloom = 1, density = 1, seed = 20261226, carpet = null}) {
+export function buildLotusField({poly, orn = null, avoid = {}, hi = true, bloom = 1, density = 1, seed = 20261226, carpet = null, fine = false}) {
   const group = new THREE.Group(); group.name = 'lotusField';
   let s = seed; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
   const k = (hi ? 1 : .2) * density;
@@ -91,7 +91,7 @@ export function buildLotusField({poly, orn = null, avoid = {}, hi = true, bloom 
   /* ---------- lotus grown for its flowers ---------- */
   // counts per square metre of flower field, the same in every pond (the pond behind the museum and Lung Jaem's field look alike)
   const area = pg => Math.abs(pg.reduce((a, q, i) => { const r = pg[(i + 1) % pg.length]; return a + q[0] * r[1] - r[0] * q[1]; }, 0)) / 2;
-  const A = Math.max(0, area(poly) - (orn ? area(orn) : 0)) * (orn ? .9 : 1), lo = A > 8000;
+  const A = Math.max(0, area(poly) - (orn ? area(orn) : 0)) * (orn ? .9 : 1), lo = A > 8000, loF = lo && !fine;   // fine: full flower detail (high quality)
   const raised = sample(Math.round(2.8 * A * k), inCommercial, .95), floating = sample(Math.round(.6 * A * k), inCommercial, .85, false);   // floating leaves also drift into the rowing channels
   const mR = mk(leafGeo({seg: hi && !lo ? 12 : 8, cup: .1, wave: .035}), raised.length), mF = mk(leafGeo({seg: hi && !lo ? 10 : 6, cup: .015, wave: .01}), floating.length);
   const stemMat = mat('stem', {color: 0x6f9a48}), stemGeo = new THREE.CylinderGeometry(.011, .015, 1, hi && !lo ? 5 : 3, 1, true).translate(0, .5, 0);
@@ -105,7 +105,7 @@ export function buildLotusField({poly, orn = null, avoid = {}, hi = true, bloom 
   const nOpen = Math.round(.6 * A * k * bloom), nBud = Math.round((.22 + .3 * bloom) * A * k), nPod = Math.round(.2 * A * k * (.3 + bloom * .7));
   const fPink = sample(Math.round(nOpen * .8), inCommercial, 1), fWhite = sample(Math.round(nOpen * .2), inCommercial, 1), fBud = sample(nBud, inCommercial, 1), fPod = sample(nPod, inCommercial, 1);
   const podGeo = new THREE.CylinderGeometry(.065, .028, .075, hi && !lo ? 10 : 6); podGeo.translate(0, .037, 0); { const c = []; for (let i = 0; i < podGeo.attributes.position.count; i++) c.push(.55, .62, .3); podGeo.setAttribute('color', new THREE.Float32BufferAttribute(c, 3)); }
-  const flowerSets = [[lotusFlowerGeo('pink', hi, lo), fPink, .75, 1.35, 1.9], [lotusFlowerGeo('white', hi, lo), fWhite, .75, 1.35, 1.9], [lotusFlowerGeo('bud', hi, lo), fBud, .6, 1.3, 1.55], [podGeo, fPod, .6, 1.15, 1.4]];
+  const flowerSets = [[lotusFlowerGeo('pink', hi, loF), fPink, .75, 1.35, 1.9], [lotusFlowerGeo('white', hi, loF), fWhite, .75, 1.35, 1.9], [lotusFlowerGeo('bud', hi, loF), fBud, .6, 1.3, 1.55], [podGeo, fPod, .6, 1.15, 1.4]];
   const nStem = flowerSets.reduce((a, f) => a + f[1].length, 0), fStem = mk(stemGeo, nStem, stemMat); let si = 0;
   for (const [geo, list, hMin, hMax, scale] of flowerSets) { const m = mk(geo, list.length);
     list.forEach(([x, y], i) => { const h = hMin + rnd() * (hMax - hMin), lean = (rnd() - .5) * .14, dir = rnd() * 6.28, tx = x + Math.cos(dir) * lean * h, ty = y + Math.sin(dir) * lean * h;

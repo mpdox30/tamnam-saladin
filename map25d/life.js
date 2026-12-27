@@ -151,7 +151,7 @@ function makePeople(n) {
 
 // rowing-boat loops in the lotus field: centre, radii, period, colours (the lotus planting leaves these channels clear)
 export const ROWING = [[[-300, 425], 30, 17, 180, 0xe85d4a, 0x3d7fc4], [[-262, 478], 20, 12, 90, 0xf2c14e, 0x5fb36a]];
-export function createLife({data, harvester, mobile = false, season = null, bridges = [], waterY = 0}) {
+export function createLife({data, harvester, mobile = false, season = null, bridges = [], waterY = 0, high = false}) {
   const WY = waterY;   // canal surface (below the bank in the 3D view)
   // detailed figures on computers, the light ones on phones
   const hi = !mobile, mkBoat = hi ? tourBoatHi : tourBoat, mkVendor = hi ? vendorBoatHi : vendorBoat, mkPeople = hi ? makePeopleHi : makePeople;
@@ -213,7 +213,7 @@ export function createLife({data, harvester, mobile = false, season = null, brid
   const cart = cartModel(); group.add(cart);
 
   /* people */
-  const nTour = mobile ? 12 : 52, nWork = 4, nShut = 8, nBus = mobile ? 6 : 14, N = nWork + nShut + nBus + nTour, B0 = nWork + nShut, T0 = B0 + nBus;
+  const nTour = mobile ? 12 : high ? 84 : 52, nWork = 4, nShut = 8, nBus = mobile ? 6 : 14, N = nWork + nShut + nBus + nTour, B0 = nWork + nShut, T0 = B0 + nBus;
   const people = mkPeople(N); group.add(people.group);
   const shirts = [0xe85d4a, 0x3d7fc4, 0xf2c14e, 0x5fb36a, 0xffffff, 0xb36ad1, 0xf08a3c, 0x2a9d8f, 0xd94f7a, 0x7bc4e8, 0x9fd36b, 0x444b55];
   for (let i = 0; i < nWork; i++) people.colour(i, [0x4a6a3a, 0x6b5a3a, 0x2f5f8a, 0x7a4a3a][i], i + 300);
@@ -258,9 +258,9 @@ export function createLife({data, harvester, mobile = false, season = null, brid
   const busP = new Path(data.bus);
   const rail = new Path(data.rail), cars = [trainCar(true), trainCar(false), trainCar(false), trainCar(false), trainCar(false)]; cars.forEach(c => group.add(c));
   const hw = new Path(data.hw), carCols = [0xd9d9d9, 0x2a2a2a, 0xb03030, 0x2f5f9a, 0xf2f2f2, 0x6d6d6d, 0x8a6a3a, 0x1f6f5a];
-  const autos = Array.from({length: mobile ? 3 : 10}, (_, i) => { const c = mkCar(carCols[i % carCols.length], i % 4 === 3); group.add(c); return {c, ph: rnd(), dir: i % 2 ? -1 : 1}; });
+  const autos = Array.from({length: mobile ? 3 : high ? 16 : 10}, (_, i) => { const c = mkCar(carCols[i % carCols.length], i % 4 === 3); group.add(c); return {c, ph: rnd(), dir: i % 2 ? -1 : 1}; });
   const road = new Path(data.road), roadHW = data.roadHW || [], laneAt = s => { let i = 0; while (i < road.c.length - 1 && road.c[i + 1] < s) i++; return roadHW[i] ?? 2.5; };
-  const roadCars = Array.from({length: mobile ? 1 : 3}, (_, i) => { const c = mkCar(carCols[(i * 3 + 1) % carCols.length], i === 2); group.add(c); return {c, ph: 30 + i * 55}; });
+  const roadCars = Array.from({length: mobile ? 1 : high ? 5 : 3}, (_, i) => { const c = mkCar(carCols[(i * 3 + 1) % carCols.length], i === 2); group.add(c); return {c, ph: 30 + i * 55}; });
   // cars on the other village roads: each goes up and down its road, timed so the 3-minute loop closes
   const traffic = []; (data.traffic || []).slice(0, mobile ? 3 : 29).forEach((pts, i) => { const pth = new Path(pts), want = 2 * pth.len / 7;
     const per = [180, 90, 60, 45].reduce((a, b) => Math.abs(b - want) < Math.abs(a - want) ? b : a), n = !mobile && pth.len > 380 ? 2 : 1;
