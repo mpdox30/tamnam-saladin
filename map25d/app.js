@@ -1,7 +1,7 @@
 // Ban Saladin 2.5D — tilted map prototype (MapLibre GL JS, no build step)
 import * as maplibregl from './lib/maplibre-gl.mjs';
 import {UI, POIS, TOUR, STATION} from './content.js?v=20261282';
-import {createThreeLayer, buildRoofs, buildWalls} from './scene3d.js?v=20261284';
+import {createThreeLayer, buildRoofs, buildWalls} from './scene3d.js?v=20261285';
 import {buildTrees, CANOPY_R} from './trees.js?v=20261283';
 import {buildHouseDetails, roofTexture} from './houses.js?v=20261229';
 import {buildDryers} from './dryer.js?v=20261233';
@@ -86,8 +86,13 @@ const style = {
 
 /* ---------- map ---------- */
 const HOME = {center: LL(-105, 185), zoom: 16.55, pitch: 58, bearing: -28};
+// high quality renders at 1.5-2x the screen's pixels for sharper edges, capped at about 3 million pixels so a full-screen window (F11) on built-in graphics stays smooth
+const hiRatio = () => { const c = document.getElementById('map'), w = Math.max(1, c.clientWidth || innerWidth), h = Math.max(1, c.clientHeight || innerHeight);
+  return Math.max(Math.min(1, devicePixelRatio), Math.min(2, Math.max(devicePixelRatio, 1.5), Math.sqrt(3.0e6 / (w * h)))); };
 const map = new maplibregl.Map({container: 'map', style, center: LL(-105, 185), zoom: 14.6, pitch: 0, bearing: 0, maxPitch: 85, minZoom: 13, maxZoom: 21,
-  maxBounds: [LL(-3200, -3200), LL(3200, 3200)], attributionControl: false, canvasContextAttributes: {antialias: !IS_TEST, preserveDrawingBuffer: IS_TEST}, ...(HIGH ? {pixelRatio: Math.min(2, Math.max(devicePixelRatio, 1.5))} : {})});
+  maxBounds: [LL(-3200, -3200), LL(3200, 3200)], attributionControl: false, canvasContextAttributes: {antialias: !IS_TEST, preserveDrawingBuffer: IS_TEST}, ...(HIGH ? {pixelRatio: hiRatio()} : {})});
+if (HIGH) { let rt = 0; const fit = () => { clearTimeout(rt); rt = setTimeout(() => { const r = Math.round(hiRatio() * 20) / 20; if (Math.abs(r - map.getPixelRatio()) > .04) map.setPixelRatio(r); }, 250); };
+  addEventListener('resize', fit); map.on('resize', fit); }
 map.addControl(new maplibregl.NavigationControl({visualizePitch: true}), 'bottom-right');
 window.MAP = map;
 
@@ -158,7 +163,11 @@ function treeLOD() { if (!TREES) return; const c = map.getCenter(), [cx, cy] = t
 // tree detail follows the camera; skipped when only the bearing changes (orbiting), which kept stalling the orbit every frame
 let lodT = 0, lodC = null;
 const lodMaybe = (force = false) => { const c = map.getCenter(), z = map.getZoom(); if (!force && lodC && Math.abs(c.lng - lodC[0]) < 4e-5 && Math.abs(c.lat - lodC[1]) < 4e-5 && Math.abs(z - lodC[2]) < .05) return; lodC = [c.lng, c.lat, z]; treeLOD(); };
-map.on('move', () => { const t = performance.now(); if (t - lodT > 350) { lodT = t; lodMaybe(); } }); map.on('moveend', () => lodMaybe());
+// high quality: tree detail and the 4096-px sun-shadow map are redone only once the map settles (re-rendering the shadow map in the middle of a zoom or pan
+// stalled frames on built-in graphics, most of all full screen, and looked like flicker); medium keeps updating every 350 ms while moving
+let lodEnd = 0;
+map.on('move', () => { if (HIGH) return; const t = performance.now(); if (t - lodT > 350) { lodT = t; lodMaybe(); } });
+map.on('moveend', () => { if (!HIGH) return lodMaybe(); clearTimeout(lodEnd); lodEnd = setTimeout(() => { if (!map.isMoving()) lodMaybe(); }, 180); });
 map.on('data', e => { if (e.sourceId === 'sat' && e.tile) satOK = true; });
 map.on('error', e => { if (e.sourceId === 'sat' || /arcgisonline/.test(e.error?.message || '')) { satFail++; if (!satOK && satFail > 4 && base === 'sat') { setBase('map'); toast(tx(UI.satErr)); } } else console.warn(e.error?.message || e); });
 

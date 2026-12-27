@@ -28,12 +28,14 @@ export function createThreeLayer(maplibregl, LL, {shadows = false} = {}) {
   const model = new THREE.Matrix4().makeTranslation(o.x, o.y, o.z).scale(new THREE.Vector3(s, -s, s)).multiply(new THREE.Matrix4().makeRotationX(Math.PI / 2)).multiply(Lm);
 
   let renderer = null, mapRef = null;
+  let szW = 0, szH = 0;
   const layer = {
     id: 'three', type: 'custom', renderingMode: '3d',
-    onAdd(map, gl) { mapRef = map; renderer = new THREE.WebGLRenderer({canvas: map.getCanvas(), context: gl, antialias: true}); renderer.autoClear = false;
+    onAdd(map, gl) { mapRef = map; szW = szH = 0; renderer = new THREE.WebGLRenderer({canvas: map.getCanvas(), context: gl, antialias: true}); renderer.autoClear = false;
       if (shadows) { renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = true; } },
     render(gl, args) { const m = args.defaultProjectionData?.mainMatrix || args.modelViewProjectionMatrix;
       camera.projectionMatrix = new THREE.Matrix4().fromArray(m).multiply(model); camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
+      const cv = gl.canvas; if (szW !== cv.width || szH !== cv.height) { szW = cv.width; szH = cv.height; renderer.setViewport(0, 0, szW, szH); }   // keep Three's viewport in step with the map canvas after a resize or full screen (setSize would clear the canvas)
       renderer.resetState(); renderer.render(scene, camera); },
   };
   return {layer, scene, groups, hemi, sun, catcher, get renderer() { return renderer; },
