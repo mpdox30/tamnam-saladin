@@ -16,7 +16,7 @@ class Acc {
   constructor() { this.pos = []; this.col = []; this.nor = []; }
   // soft = true: smooth 'puff' shading with normals pointing out from the part's centre (canopy blobs); otherwise faceted
   add(g, m, colorFn, soft = false) {
-    if (soft && CARDS && m) { leafCards(CARDS, m, colorFn); m = m.clone().multiply(new THREE.Matrix4().makeScale(.82, .82, .82)); const cf = colorFn; colorFn = (...q) => cf(...q).clone().multiply(new THREE.Color(.74, .78, .74)); }   // detailed trees: leaf cards on the surface, a smaller dark core inside
+    if (soft && CARDS && m) { leafCards(CARDS, m, colorFn); m = m.clone().multiply(new THREE.Matrix4().makeScale(CORE, CORE, CORE)); const cf = colorFn, dk = CARD_JIT ? new THREE.Color(.6, .66, .6) : new THREE.Color(.74, .78, .74); colorFn = (...q) => cf(...q).clone().multiply(dk); }   // detailed trees: leaf cards on the surface, a smaller dark core inside
     g = g.index ? g.toNonIndexed() : g.clone(); const o = new THREE.Vector3(), sc = new THREE.Vector3(1, 1, 1);
     if (m) { g.applyMatrix4(m); o.setFromMatrixPosition(m); sc.setFromMatrixScale(m); } g.computeVertexNormals();
     const p = g.attributes.position, n = g.attributes.normal, v = new THREE.Vector3();
@@ -30,13 +30,13 @@ class Acc {
   geo() { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(this.pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(this.col, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(this.nor, 3)); g.computeBoundingSphere(); return g; }
 }
 /* ---------- leaf cards (detailed trees): small textured quads covered in leaves, scattered over each canopy blob, lit as part of the crown ---------- */
-let CARDS = null, CARD_K = 75;   // CARD_K: leaf cards per unit of blob surface (higher in the high-quality mode)
+let CARDS = null, CARD_K = 75, CARD_SIZE = .72, CARD_JIT = 0, CORE = .82;   // high quality: about twice as many, smaller cards with varied shades, a darker and smaller core   // CARD_K: leaf cards per unit of blob surface (higher in the high-quality mode)
 class CardAcc { constructor() { this.pos = []; this.col = []; this.nor = []; this.uv = []; }
   geo() { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(this.pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(this.col, 3));
     g.setAttribute('normal', new THREE.Float32BufferAttribute(this.nor, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(this.uv, 2)); return g; } }
 function leafCards(acc, m, colorFn) {
   const o = new THREE.Vector3().setFromMatrixPosition(m), sc = new THREE.Vector3().setFromMatrixScale(m), r = (sc.x + sc.y + sc.z) / 3;
-  const n = Math.round(Math.min(40, Math.max(3, 4 * Math.PI * r * r * CARD_K))), size = .72 * r, seed = o.x * 13.1 + o.y * 7.7 + o.z * 3.3;
+  const n = Math.round(Math.min(CARD_JIT ? 90 : 40, Math.max(3, 4 * Math.PI * r * r * CARD_K))), size = CARD_SIZE * r, seed = o.x * 13.1 + o.y * 7.7 + o.z * 3.3;
   const d = new THREE.Vector3(), nn = new THREE.Vector3(), t1 = new THREE.Vector3(), t2 = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0), p = new THREE.Vector3();
   for (let i = 0; i < n; i++) { const u = hash(i, seed, 1), v = hash(i, seed, 2), th = u * Math.PI * 2, ph = Math.acos(1 - 2 * (.15 + .85 * v));   // fewer cards underneath
     d.set(Math.sin(ph) * Math.cos(th), Math.cos(ph), Math.sin(ph) * Math.sin(th));
@@ -45,7 +45,7 @@ function leafCards(acc, m, colorFn) {
     t1.crossVectors(nn, Math.abs(nn.y) > .95 ? new THREE.Vector3(1, 0, 0) : up).normalize(); t2.crossVectors(nn, t1);
     const rot = hash(i, seed, 7) * Math.PI, cr = Math.cos(rot), sr = Math.sin(rot), a1 = t1.clone().multiplyScalar(cr).addScaledVector(t2, sr), a2 = t2.clone().multiplyScalar(cr).addScaledVector(t1, -sr), h = size * (.8 + hash(i, seed, 8) * .4) / 2;
     const C = [[-1, -1, 0, 0], [1, -1, 1, 0], [1, 1, 1, 1], [-1, 1, 0, 1]].map(([a, b, uu, vv]) => [p.clone().addScaledVector(a1, a * h).addScaledVector(a2, b * h), uu, vv]);
-    const c = colorFn(p.x, p.y, p.z, d.y);
+    let c = colorFn(p.x, p.y, p.z, d.y); if (CARD_JIT) { const j = 1 + (hash(i, seed, 9) - .5) * CARD_JIT; c = c.clone().multiplyScalar(j); c.offsetHSL((hash(i, seed, 10) - .5) * .025, 0, 0); }
     for (const k of [0, 1, 2, 0, 2, 3]) { const [q, uu, vv] = C[k]; acc.pos.push(q.x, q.y, q.z); acc.col.push(c.r, c.g, c.b); acc.nor.push(d.x, d.y, d.z); acc.uv.push(uu, vv); } }
 }
 // leaf texture: a spray of pointed leaves with midribs on a transparent card (near-white greens: the tree's own colours tint it)
@@ -149,7 +149,7 @@ function coconutHi() { const a = new Acc(), bend = .1, curve = t => [bend * t * 
 /* ---------- instancing with level of detail ---------- */
 let LEAFMAT = null, LEAFDEPTH = null;
 export function buildTrees(T, opts = {}) {
-  const NHI = opts.hiBudget || 4000; CARD_K = 75 * (opts.cardScale || 1);
+  const NHI = opts.hiBudget || 4000; CARD_K = opts.high ? 170 : 75; CARD_SIZE = opts.high ? .56 : .72; CARD_JIT = opts.high ? .32 : 0; CORE = opts.high ? .76 : .82;
   const out = new THREE.Group(), geos = buildGeos();
   const mat = new THREE.MeshLambertMaterial({vertexColors: true, side: THREE.DoubleSide});
   const n = T.length, mats = new Float32Array(n * 16), cols = new Float32Array(n * 3), sp = new Uint8Array(n), xs = new Float32Array(n), ys = new Float32Array(n);

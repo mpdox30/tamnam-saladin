@@ -1,8 +1,8 @@
 // Ban Saladin 2.5D — tilted map prototype (MapLibre GL JS, no build step)
 import * as maplibregl from './lib/maplibre-gl.mjs';
 import {UI, POIS, TOUR, STATION} from './content.js?v=20261282';
-import {createThreeLayer, buildRoofs, buildWalls} from './scene3d.js?v=20261282';
-import {buildTrees, CANOPY_R} from './trees.js?v=20261282';
+import {createThreeLayer, buildRoofs, buildWalls} from './scene3d.js?v=20261283';
+import {buildTrees, CANOPY_R} from './trees.js?v=20261283';
 import {buildHouseDetails, roofTexture} from './houses.js?v=20261229';
 import {buildDryers} from './dryer.js?v=20261233';
 import {buildHarvester} from './boat.js?v=20261281';
@@ -159,7 +159,7 @@ map.on('load', async () => {
   const [bj, tj, lm, lifeJ] = await Promise.all(['data/buildings.geojson', 'data/trees.json', 'data/landmarks.json', 'data/life.json'].map(u => fetch(u + '?v=' + V).then(r => r.json())));
   THREE_L = createThreeLayer(maplibregl, LL, {shadows: HIGH}); THREE_L.groups.roofs.add(buildRoofs(bj.features, roofTexture(), {shiny: HIGH}), buildHouseDetails(bj.features, toLocal));
   if (HIGH) THREE_L.groups.roofs.add(buildWalls(bj.features.filter(f => !f.properties.pav && !WALL_SKIP.has(f.properties.k)), toLocal));   // walls that take part in the sun shadows
-  TREES = buildTrees(tj, {hiBudget: COARSE ? 1800 : HIGH ? 12000 : 4500, cardScale: HIGH ? 1.4 : 1}); THREE_L.groups.trees.add(TREES.group);
+  TREES = buildTrees(tj, {hiBudget: COARSE ? 1800 : HIGH ? 12000 : 4500, high: HIGH}); THREE_L.groups.trees.add(TREES.group);
   addShadows(bj.features, tj);
   const byK = k => bj.features.filter(f => f.properties.k === k);
   THREE_L.groups.models.add(buildModels({sheds: byK('shed'), sala: byK('lotusSala')[0], hut: byK('lotusHut')[0], lotus: lm.lotus, tele: lm.tele, teleRail: lm.teleRail, bridge: lm.bridge, roadBridges: lm.roadBridges}));
@@ -378,7 +378,8 @@ $('L_life').onchange = () => lifeVis();
 function renderQuality() { const el = $('qSeg'); if (!el) return; if (COARSE || EMBED) { el.parentElement.style.display = 'none'; return; }
   el.innerHTML = [['mid', UI.qMid], ['high', UI.qHigh]].map(([k, t]) => `<button type="button" data-q="${k}" class="${QUALITY === k ? 'on' : ''}">${tx(t)}</button>`).join('');
   $('qNote').textContent = tx(UI.qNote); el.querySelectorAll('button').forEach(b => b.onclick = () => { if (b.dataset.q === QUALITY) return;
-    try { localStorage.setItem('s25_quality', b.dataset.q); } catch (e) {} toast(tx(UI.qWait)); const u = new URL(location.href); u.searchParams.delete('q'); setTimeout(() => location.replace(u.href), 300); }); }
+    try { localStorage.setItem('s25_quality', b.dataset.q); } catch (e) {} toast(tx(UI.qWait)); const u = new URL(location.href);   // a real reload (replacing with the same URL and only a #hash would not reload the page)
+    setTimeout(() => { if (u.searchParams.has('q')) { u.searchParams.delete('q'); location.href = u.href; } else location.reload(); }, 300); }); }
 // one animation clock for the scene: wind and water always (unless the viewer prefers reduced motion), the life layer when it is on
 const ANIM = !matchMedia('(prefers-reduced-motion: reduce)').matches;
 let animT = 0, lastInput = performance.now();
@@ -417,7 +418,7 @@ function applyTime() { if (!THREE_L || !map.getLayer('sat')) return;
   const {az, el} = sunPos(bangkokAt(12)), P = paletteAt(el);
   const lAz = el > -3 ? az : 120, lEl = el > -3 ? Math.max(el, 6) : 55, r = Math.PI / 180;    // after dusk the moonlight comes from high in the east
   const SD = {x: Math.sin(lAz * r) * Math.cos(lEl * r), y: Math.sin(lEl * r), z: -Math.cos(lAz * r) * Math.cos(lEl * r)}; THREE_L.setSun(SD);
-  THREE_L.sun.color.set(P.sun); THREE_L.sun.intensity = P.si; THREE_L.hemi.color.set(P.hs); THREE_L.hemi.groundColor.set(P.hg); THREE_L.hemi.intensity = P.hi;
+  THREE_L.sun.color.set(P.sun); THREE_L.sun.intensity = P.si; THREE_L.hemi.color.set(P.hs); THREE_L.hemi.groundColor.set(P.hg); THREE_L.hemi.intensity = P.hi * (HIGH ? 1.12 : 1);
   map.setLight({anchor: 'map', position: [1.3, lAz, Math.min(80, Math.max(12, 90 - lEl))], color: P.sun, intensity: P.li});
   map.setSky({'sky-color': P.sky, 'horizon-color': P.hor, 'fog-color': P.hor, 'sky-horizon-blend': .55, 'horizon-fog-blend': .6, 'fog-ground-blend': .8, 'atmosphere-blend': 0});
   map.setPaintProperty('sat', 'raster-brightness-max', P.sb); map.setPaintProperty('sat', 'raster-saturation', P.ss);

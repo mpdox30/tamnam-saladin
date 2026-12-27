@@ -13,7 +13,7 @@ export function createThreeLayer(maplibregl, LL, {shadows = false} = {}) {
   const sunDir = new THREE.Vector3(-.548, .743, .384);
   // high quality: real sun shadows in one shadow map around the view, re-rendered only when the view or the trees' detail changes (moving things keep soft blobs)
   let catcher = null;
-  if (shadows) { sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096); sun.shadow.bias = -.0006; sun.shadow.normalBias = .04; sun.shadow.camera.near = 1; sun.shadow.camera.far = 2000;
+  if (shadows) { sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096); sun.shadow.bias = -.0006; sun.shadow.normalBias = .04; sun.shadow.intensity = .72;   // soft-edged daylight shadows: shaded parts keep some sun sun.shadow.camera.near = 1; sun.shadow.camera.far = 2000;
     catcher = new THREE.Mesh(new THREE.PlaneGeometry(6000, 6000).rotateX(-Math.PI / 2), new THREE.ShadowMaterial({opacity: .42, color: 0x0e2018, depthWrite: false}));
     catcher.position.y = .004; catcher.receiveShadow = true; catcher.frustumCulled = false; catcher.renderOrder = 3; scene.add(catcher); }
   function placeSun(cx = 0, cy = 0, half = 0) { sun.target.position.set(cx, 0, -cy); sun.target.updateMatrixWorld();
