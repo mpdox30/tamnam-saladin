@@ -1,7 +1,7 @@
 // Ban Saladin 2.5D — tilted map prototype (MapLibre GL JS, no build step)
 import * as maplibregl from './lib/maplibre-gl.mjs';
 import {UI, POIS, TOUR, STATION} from './content.js?v=20261282';
-import {createThreeLayer, buildRoofs, buildWalls} from './scene3d.js?v=20261283';
+import {createThreeLayer, buildRoofs, buildWalls} from './scene3d.js?v=20261284';
 import {buildTrees, CANOPY_R} from './trees.js?v=20261283';
 import {buildHouseDetails, roofTexture} from './houses.js?v=20261229';
 import {buildDryers} from './dryer.js?v=20261233';
@@ -9,7 +9,7 @@ import {buildHarvester} from './boat.js?v=20261281';
 import {buildMuseumArea, buildOpenSheds, buildWorkYard, buildPavilionArea, buildLearningCentre, buildToiletBlocks} from './museum.js?v=20261242';
 import {buildNetHouses} from './greenhouse.js?v=20261242';
 import {buildPiers, buildLotusLanding} from './piers.js?v=20261281';
-import {createLife, LOOP, ROWING} from './life.js?v=20261282';
+import {createLife, LOOP, ROWING} from './life.js?v=20261284';
 import {WATER_LEVEL, sunPos, bangkokAt, paletteAt, windify, WIND, buildWater, buildBanks, createOverlay, groundPatterns} from './atmos.js?v=20261281';
 import {createAmbient} from './ambient.js?v=20261272';
 import {buildWannaFarm, ricePattern} from './wanna.js?v=20261270';
@@ -112,11 +112,29 @@ function shadowData(sh) { const {bf, tj} = SHD;
     const h = hull(r.concat(r.map(([x, y]) => [x + sh[0] * len, y + sh[1] * len]))); return poly(h, {}); });
   const ts = tj.map(([x, y, s, h]) => ({type: 'Feature', geometry: {type: 'Point', coordinates: LL(x + sh[0] * h * .55, y + sh[1] * h * .55)}, properties: {r: Math.round(CANOPY_R[s] * h * 9.5) / 10}}));
   return [fc(bs), fc(ts)]; }
+// fewer small trees (under 4 m) to keep the scene light: a few less around the 9 stops, more out in the fields far from them, and fewest towards the edges of the scene.
+// The tall trees all stay. Which small trees go is fixed (hashed from their position), so every visit looks the same. (Dec 2026, community request)
+function thinTrees(T) { const P = POIS.map(p => [p.at[0], p.at[2]]), X0 = -700, X1 = 600, Y0 = -440, Y1 = 778;
+  const hsh = (x, y) => { const s = Math.sin(x * 12.9898 + y * 78.233) * 43758.5453; return s - Math.floor(s); };
+  return T.filter(([x, y, , h]) => { if (h >= 4) return true;
+    let d = 1e9; for (const [px, py] of P) d = Math.min(d, Math.hypot(x - px, y - py));
+    const e = Math.min(x - X0, X1 - x, y - Y0, Y1 - y);
+    const keep = (d < 80 ? .85 : d < 300 ? .85 - (d - 80) / 220 * .4 : .45) * Math.min(1, Math.max(.45, .45 + .55 * e / 150));
+    return hsh(x, y) < keep; }); }
 function addShadows(bf, tj) { SHD = {bf, tj}; const [b0, t0] = shadowData([SH[0] * .55, SH[1] * .55]);
   map.addSource('bshadow', {type: 'geojson', data: b0}); map.addSource('tshadow', {type: 'geojson', data: t0});
   map.addLayer({id: 'bld-shadow', type: 'fill', source: 'bshadow', paint: {'fill-color': '#12241a', 'fill-opacity': .2, 'fill-antialias': false}}, 'royal-fill');
   map.addLayer({id: 'tree-shadow', type: 'circle', source: 'tshadow', paint: {'circle-color': '#12241a', 'circle-opacity': .2, 'circle-blur': .55, 'circle-pitch-alignment': 'map', 'circle-pitch-scale': 'map',
-    'circle-radius': ['interpolate', ['exponential', 2], ['zoom'], 12, ['*', ['get', 'r'], 2 ** 12 / K], 22, ['*', ['get', 'r'], 2 ** 22 / K]]}}, 'royal-fill'); }
+    'circle-radius': ['interpolate', ['exponential', 2], ['zoom'], 12, ['*', ['get', 'r'], 2 ** 12 / K], 22, ['*', ['get', 'r'], 2 ** 22 / K]]}}, 'royal-fill');
+  if (HIGH) addContactShade(bf, tj); }
+// high quality: soft contact shade (ambient occlusion) on the ground right under every tree crown and along the foot of every building, the darkening you see under
+// trees even at noon when the real sun shadow is short; the sun shadows come on top from the shadow map. Presentation only.
+function addContactShade(bf, tj) {
+  map.addSource('tao', {type: 'geojson', data: fc(tj.map(([x, y, s, h]) => ({type: 'Feature', geometry: {type: 'Point', coordinates: LL(x, y)}, properties: {r: Math.round(CANOPY_R[s] * h * 12) / 10}})))});
+  map.addLayer({id: 'tree-ao', type: 'circle', source: 'tao', paint: {'circle-color': '#0c1c12', 'circle-opacity': .24, 'circle-blur': 1, 'circle-pitch-alignment': 'map', 'circle-pitch-scale': 'map',
+    'circle-radius': ['interpolate', ['exponential', 2], ['zoom'], 12, ['*', ['get', 'r'], 2 ** 12 / K], 22, ['*', ['get', 'r'], 2 ** 22 / K]]}}, 'royal-fill');
+  map.addLayer({id: 'bld-ao', type: 'line', source: 'bld', filter: ['!', ['has', 'pav']], paint: {'line-color': '#0c1c12', 'line-opacity': .28,
+    'line-width': ['interpolate', ['exponential', 2], ['zoom'], 12, 2.6 * 2 ** 12 / K, 22, 2.6 * 2 ** 22 / K], 'line-blur': ['interpolate', ['exponential', 2], ['zoom'], 12, 2 * 2 ** 12 / K, 22, 2 * 2 ** 22 / K]}}, 'royal-fill'); }
 let SHK = 1, shKey = '';
 function updateShadows(az, el) { if (!SHD || !map.getSource('bshadow')) return; const up = el > 2, f = up ? Math.min(3.2, 1 / Math.tan(Math.max(el, 8) * Math.PI / 180)) : .55;
   SHK = up ? Math.min(1, (el - 2) / 10) : 0; const key = Math.round(az / 3) + ':' + Math.round(f * 20); if (up && key !== shKey) { shKey = key;
@@ -156,7 +174,8 @@ map.on('load', async () => {
   map.addLayer({id: 'lotus-orn', type: 'fill', source: 'water', filter: ['==', ['get', 'k'], 'lotusOrn'], layout: {visibility: 'none'}, paint: {'fill-pattern': 'pondPat'}}, 'roads');
   setBase('sat');
   // roofs, trees (and later landmark models) are drawn by Three.js in a custom layer sharing the map's depth buffer
-  const [bj, tj, lm, lifeJ] = await Promise.all(['data/buildings.geojson', 'data/trees.json', 'data/landmarks.json', 'data/life.json'].map(u => fetch(u + '?v=' + V).then(r => r.json())));
+  const [bj, tj0, lm, lifeJ] = await Promise.all(['data/buildings.geojson', 'data/trees.json', 'data/landmarks.json', 'data/life.json'].map(u => fetch(u + '?v=' + V).then(r => r.json())));
+  const tj = thinTrees(tj0);
   THREE_L = createThreeLayer(maplibregl, LL, {shadows: HIGH}); THREE_L.groups.roofs.add(buildRoofs(bj.features, roofTexture(), {shiny: HIGH}), buildHouseDetails(bj.features, toLocal));
   if (HIGH) THREE_L.groups.roofs.add(buildWalls(bj.features.filter(f => !f.properties.pav && !WALL_SKIP.has(f.properties.k)), toLocal));   // walls that take part in the sun shadows
   TREES = buildTrees(tj, {hiBudget: COARSE ? 1800 : HIGH ? 12000 : 4500, high: HIGH}); THREE_L.groups.trees.add(TREES.group);
@@ -326,7 +345,7 @@ document.querySelectorAll('#viewSeg button').forEach(b => b.onclick = () => setV
 document.querySelectorAll('#baseSeg button').forEach(b => b.onclick = () => setBase(b.dataset.b));
 const vis = (ids, on) => ids.forEach(id => map.getLayer(id) && map.setLayoutProperty(id, 'visibility', on ? 'visible' : 'none'));
 // 3D on/off: layer checkboxes, and temporarily hidden while looking at old imagery
-function set3d(on) { const b = on && $('L_bld').checked, t = on && $('L_trees').checked; vis(['bld', 'flat3d', 'bld-shadow'], b && !HIGH); vis(['tree-shadow'], t && !HIGH); if (THREE_L) { THREE_L.groups.roofs.visible = THREE_L.groups.models.visible = b; THREE_L.groups.trees.visible = t; lifeVis(on); THREE_L.repaint(); } }
+function set3d(on) { const b = on && $('L_bld').checked, t = on && $('L_trees').checked; vis(['bld', 'flat3d', 'bld-shadow'], b && !HIGH); vis(['tree-shadow'], t && !HIGH); vis(['tree-ao'], t && HIGH); vis(['bld-ao'], b && HIGH); if (THREE_L) { THREE_L.groups.roofs.visible = THREE_L.groups.models.visible = b; THREE_L.groups.trees.visible = t; lifeVis(on); THREE_L.repaint(); } }
 const cur3d = () => set3d(!(WBX?.id && $('wbHide')?.checked));
 $('L_bld').onchange = cur3d;
 $('L_trees').onchange = cur3d;
@@ -452,5 +471,5 @@ if (EMBED) {
   try { parent.postMessage({kind: 'ready'}, '*'); } catch (e) {}
 }
 const compact = () => document.body.classList.toggle('compact', map.getZoom() < 17.3); map.on('zoomend', compact); map.on('load', compact);
-window.S25 = {get THREE_L() { return THREE_L; }, get WATER() { return WATER; }, WIND, get AMB() { return AMB; }, map, HARVESTER, get lifeT() { return lifeT; }, get LIFE() { return LIFE; }, follow: k => { FOLLOW = k; }, rain: on => { LIFE.setRain(on); document.body.classList.toggle('raining', on); const c = map.getCenter(); LIFE.setRainCenter(toLocal(c.lng, c.lat)); }, lifeAt: (t, dt = 0) => { lifeT = t; LIFE.update(t, dt); THREE_L.repaint(); }, lifeRun: (t0, secs, step = .1) => { for (let k = 0; k <= secs / step; k++) LIFE.update(t0 + k * step, step); lifeT = t0 + secs; THREE_L.repaint(); }, get TREES() { return TREES; }, treeLOD, toLocal, openInfo, setBase, setView, goTo, POIS, HOME, LL, camFor, setStory, goChapter, scrollToChapter, LIVE, WBX, applyHash, hashNow, shareView,
+window.S25 = {LL, get THREE_L() { return THREE_L; }, get WATER() { return WATER; }, WIND, get AMB() { return AMB; }, map, HARVESTER, get lifeT() { return lifeT; }, get LIFE() { return LIFE; }, follow: k => { FOLLOW = k; }, rain: on => { LIFE.setRain(on); document.body.classList.toggle('raining', on); const c = map.getCenter(); LIFE.setRainCenter(toLocal(c.lng, c.lat)); }, lifeAt: (t, dt = 0) => { lifeT = t; LIFE.update(t, dt); THREE_L.repaint(); }, lifeRun: (t0, secs, step = .1) => { for (let k = 0; k <= secs / step; k++) LIFE.update(t0 + k * step, step); lifeT = t0 + secs; THREE_L.repaint(); }, get TREES() { return TREES; }, treeLOD, toLocal, openInfo, setBase, setView, goTo, POIS, HOME, LL, camFor, setStory, goChapter, scrollToChapter, LIVE, WBX, applyHash, hashNow, shareView,
   fakeLive: wl => { const t = Date.now(); Object.assign(LIVE, {ok: true, t, wl, temp: 31, hum: 60, rain24: 0, series: Array.from({length: 30}, (_, i) => [t - (29 - i) * 3600e3, wl - .08 * Math.cos(i / 4)])}); renderLive(); }};

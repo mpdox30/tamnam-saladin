@@ -116,6 +116,12 @@ function wakeMesh() {   // V-shaped foam lines behind the boat, fading towards t
   const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide})); m.frustumCulled = false; return m;
 }
 
+// high quality: soft rings that spread out on the water around a boat and fade (presentation only); L and W are the hull's length and beam in metres
+function ripplesFor(L, W, y = -.03) { const g = new THREE.Group(), geo = new THREE.RingGeometry(.9, 1, 48).rotateX(-Math.PI / 2);
+  for (let i = 0; i < 3; i++) { const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({color: 0xeef8f4, transparent: true, opacity: 0, depthWrite: false})); m.position.y = y; m.renderOrder = 2; g.add(m); }
+  g.userData.tick = (t, k = 1) => g.children.forEach((m, i) => { const p = (t * .32 + i / 3) % 1; m.scale.set(L / 2 + .4 + p * 4.5, 1, W / 2 + .4 + p * 4.5); m.material.opacity = .3 * k * Math.sin(Math.PI * Math.min(1, p * 1.4)) * (1 - p); });
+  return g; }
+
 /* ---------- people: instanced parts (legs, body, head, hat, phone, load) ---------- */
 function makePeople(n) {
   const mat = c => new THREE.MeshLambertMaterial({color: c});
@@ -166,14 +172,14 @@ export function createLife({data, harvester, mobile = false, season = null, brid
   /* tour boat */
   // two tour boats, half a loop apart: the next one sets off from the east end as the previous one leaves the lotus landing,
   // so only one boat is ever in the narrow side canal (they can pass each other on Khlong Maha Sawat)
-  const boats = [0, LOOP / 2].map(off => { const b = withShadow(mkBoat(), 11.8, 3.0, -.03), w = wakeMesh(); b.rotation.order = 'YZX'; w.position.x = -5.6; b.add(w); group.add(b); return {b, w, off}; });
+  const boats = [0, LOOP / 2].map(off => { const b = withShadow(mkBoat(), 11.8, 3.0, -.03), w = wakeMesh(); b.rotation.order = 'YZX'; w.position.x = -5.6; b.add(w); group.add(b); const r = high ? ripplesFor(11.8, 3.0, -.02) : null; if (r) b.add(r); return {b, w, off, r}; });
   const side = data.side;
   const R1 = new Path(chain(mainX(600, 30), [[16, -35], [4, -32.2], mk.stop]));
   const R2 = new Path(chain([mk.stop, [-16, -34.5]], mainX(-25, -270), side));
   const R3 = new Path(chain(side.slice().reverse(), mainX(-270, 600)));
   const TB = [[0, 30, R1, easeOut], [30, 40, null, R1], [40, 76, R2, ease], [76, 90, null, R2], [90, 150, R3, easeIn]];
   /* vendor boats near the market */
-  const vendors = [[-32, -33.0, 9, 0], [40, -33.5, 8, 45]].map(([x, y, a, ph], i) => { const v = withShadow(mkVendor(i ? [0xf2c14e, 0xe85d4a, 0x5fb36a] : [0xf08a3c, 0xd94f7a, 0xf2c14e]), 5.2, 1.6, -.03); v.rotation.order = 'YZX'; group.add(v); return {v, x, y, a, ph}; });
+  const vendors = [[-32, -33.0, 9, 0], [40, -33.5, 8, 45]].map(([x, y, a, ph], i) => { const v = withShadow(mkVendor(i ? [0xf2c14e, 0xe85d4a, 0x5fb36a] : [0xf08a3c, 0xd94f7a, 0xf2c14e]), 5.2, 1.6, -.03); v.rotation.order = 'YZX'; group.add(v); const r = high ? ripplesFor(5.2, 1.6, .01) : null; if (r) v.add(r); return {v, x, y, a, ph, r}; });
 
   /* hyacinth: a steady stream of small clumps drifts in from the west end of the canal and gathers beside the telemetry station;
      the harvester goes out every 90 s (twice a loop), collects whatever has gathered and lands it on the bank */
@@ -198,6 +204,7 @@ export function createLife({data, harvester, mobile = false, season = null, brid
     const x0 = -690 + (j % 5) * 6, pth = new Path(chain(mainX(x0, tg[0] - 8).map(q => [q[0], q[1] + ((j % 3) - 1) * 4]), [tg]));
     return {m, pth, spawn, life: tc - spawn, spin: rnd() * 6}; });
   const hwake = wakeMesh(); hwake.scale.set(.6, 1, .6); group.add(hwake);
+  const hrip = high && harvester ? ripplesFor(7, 2.6, .03) : null; if (hrip) harvester.add(hrip);
   const heap = mkClump(1.8, 99); heap.scale.set(1, 1.6, 1); heap.position.copy(P(H.heap[0], H.heap[1], 0)); group.add(heap);
   // drying yard: 12 mats of hyacinth that turn from green to brown
   const yq = H.yard, yAt = (u, v) => [yq[0][0] + (yq[1][0] - yq[0][0]) * u + (yq[3][0] - yq[0][0]) * v, yq[0][1] + (yq[1][1] - yq[0][1]) * u + (yq[3][1] - yq[0][1]) * v];
@@ -307,14 +314,14 @@ export function createLife({data, harvester, mobile = false, season = null, brid
       if (st[2]) { const u = st[3](span(tb, st[0], st[1])); [x, y, a] = st[2].at(st[2].len * u); moving = true; }
       else [x, y, a] = st[3].at(st[3].len);
       place(B.b, x, y, a, WY + .05 + Math.sin(t * 1.7 + B.off) * .025); B.b.rotation.set(Math.sin(t * 1.3 + B.off) * .02, a, (moving ? .028 : 0) + Math.sin(t * 1.1 + B.off) * .01);   // bob, roll, bow up when under way
-      B.w.visible = moving; if (B.b.userData.spray) { B.b.userData.spray.visible = moving; B.b.userData.spray.scale.set(1, .85 + Math.sin(t * 9) * .15, .85 + Math.cos(t * 11) * .15); } }
+      B.w.visible = moving; if (B.r) B.r.userData.tick(t + B.off, moving ? .7 : 1); if (B.b.userData.spray) { B.b.userData.spray.visible = moving; B.b.userData.spray.scale.set(1, .85 + Math.sin(t * 9) * .15, .85 + Math.cos(t * 11) * .15); } }
     vendors.forEach(v => { const w = 2 * Math.PI / 90, u = Math.sin(w * t + v.ph), du = Math.cos(w * t + v.ph); place(v.v, v.x + v.a * u, v.y, du >= 0 ? 0 : Math.PI, WY + .02 + Math.sin(t * 1.5 + v.ph) * .02); v.v.rotation.x = Math.sin(t * 1.2 + v.ph) * .03;
-      v.v.userData.paddle.rotation.z = Math.sin(t * 2.4 + v.ph) * .5; });
+      v.v.userData.paddle.rotation.z = Math.sin(t * 2.4 + v.ph) * .5; if (v.r) v.r.userData.tick(t + v.ph, .8); });
     // hyacinth clumps
     for (const c of clumps) { const ph = ((t - c.spawn) % LOOP + LOOP) % LOOP; if (ph >= c.life) { c.m.visible = false; continue; } c.m.visible = true;
       const [x, y] = c.pth.at(c.pth.len * clamp01(ph / DRIFT)); place(c.m, x, y, c.spin + t * .05, WY + Math.sin(t * 1.3 + c.spin) * .03); }
     // harvester
-    if (harvester) { const [x, y, a, mv] = harvAt(t); place(harvester, x, y, a, WY + Math.sin(t * 1.4) * .02); hwake.visible = mv; if (mv) place(hwake, x - Math.cos(a) * 3.5, y - Math.sin(a) * 3.5, a, WY);
+    if (harvester) { const [x, y, a, mv] = harvAt(t); place(harvester, x, y, a, WY + Math.sin(t * 1.4) * .02); if (hrip) hrip.userData.tick(t * .8); hwake.visible = mv; if (mv) place(hwake, x - Math.cos(a) * 3.5, y - Math.sin(a) * 3.5, a, WY);
       // the rake basket goes down into the water for the sweep and fills up; it is raised to travel and tipped up to unload at the landing
       const c = ((t % CYC) + CYC) % CYC, ud = harvester.userData;
       if (ud.arm) { const lift = c < 40 || c >= 75 ? .3 : c < 42 ? .3 * (1 - span(c, 40, 42)) : c < 56 ? 0 : c < 58 ? .35 * span(c, 56, 58) : c < 60 ? .35 : c < 61 ? .35 + .3 * span(c, 60, 61) : c < 63.5 ? .65 : c < 64.5 ? .65 - .35 * span(c, 63.5, 64.5) : .3;
