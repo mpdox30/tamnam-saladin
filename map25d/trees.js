@@ -16,6 +16,7 @@ class Acc {
   constructor() { this.pos = []; this.col = []; this.nor = []; }
   // soft = true: smooth 'puff' shading with normals pointing out from the part's centre (canopy blobs); otherwise faceted
   add(g, m, colorFn, soft = false) {
+    if (soft && CARDS && m) { leafCards(CARDS, m, colorFn); m = m.clone().multiply(new THREE.Matrix4().makeScale(.82, .82, .82)); const cf = colorFn; colorFn = (...q) => cf(...q).clone().multiply(new THREE.Color(.74, .78, .74)); }   // detailed trees: leaf cards on the surface, a smaller dark core inside
     g = g.index ? g.toNonIndexed() : g.clone(); const o = new THREE.Vector3(), sc = new THREE.Vector3(1, 1, 1);
     if (m) { g.applyMatrix4(m); o.setFromMatrixPosition(m); sc.setFromMatrixScale(m); } g.computeVertexNormals();
     const p = g.attributes.position, n = g.attributes.normal, v = new THREE.Vector3();
@@ -28,6 +29,35 @@ class Acc {
   quad(a, b, c, d, color, c2 = color) { this.tri(a, b, c, color); this.tri(a, c, d, c2); }
   geo() { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(this.pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(this.col, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(this.nor, 3)); g.computeBoundingSphere(); return g; }
 }
+/* ---------- leaf cards (detailed trees): small textured quads covered in leaves, scattered over each canopy blob, lit as part of the crown ---------- */
+let CARDS = null;
+class CardAcc { constructor() { this.pos = []; this.col = []; this.nor = []; this.uv = []; }
+  geo() { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(this.pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(this.col, 3));
+    g.setAttribute('normal', new THREE.Float32BufferAttribute(this.nor, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(this.uv, 2)); return g; } }
+function leafCards(acc, m, colorFn) {
+  const o = new THREE.Vector3().setFromMatrixPosition(m), sc = new THREE.Vector3().setFromMatrixScale(m), r = (sc.x + sc.y + sc.z) / 3;
+  const n = Math.round(Math.min(40, Math.max(3, 4 * Math.PI * r * r * 75))), size = .72 * r, seed = o.x * 13.1 + o.y * 7.7 + o.z * 3.3;
+  const d = new THREE.Vector3(), nn = new THREE.Vector3(), t1 = new THREE.Vector3(), t2 = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0), p = new THREE.Vector3();
+  for (let i = 0; i < n; i++) { const u = hash(i, seed, 1), v = hash(i, seed, 2), th = u * Math.PI * 2, ph = Math.acos(1 - 2 * (.15 + .85 * v));   // fewer cards underneath
+    d.set(Math.sin(ph) * Math.cos(th), Math.cos(ph), Math.sin(ph) * Math.sin(th));
+    p.set(o.x + d.x * sc.x * (.92 + hash(i, seed, 3) * .14), o.y + d.y * sc.y * (.92 + hash(i, seed, 3) * .14), o.z + d.z * sc.z * (.92 + hash(i, seed, 3) * .14));
+    nn.set(d.x + (hash(i, seed, 4) - .5) * .9, d.y + (hash(i, seed, 5) - .5) * .9 + .25, d.z + (hash(i, seed, 6) - .5) * .9).normalize();
+    t1.crossVectors(nn, Math.abs(nn.y) > .95 ? new THREE.Vector3(1, 0, 0) : up).normalize(); t2.crossVectors(nn, t1);
+    const rot = hash(i, seed, 7) * Math.PI, cr = Math.cos(rot), sr = Math.sin(rot), a1 = t1.clone().multiplyScalar(cr).addScaledVector(t2, sr), a2 = t2.clone().multiplyScalar(cr).addScaledVector(t1, -sr), h = size * (.8 + hash(i, seed, 8) * .4) / 2;
+    const C = [[-1, -1, 0, 0], [1, -1, 1, 0], [1, 1, 1, 1], [-1, 1, 0, 1]].map(([a, b, uu, vv]) => [p.clone().addScaledVector(a1, a * h).addScaledVector(a2, b * h), uu, vv]);
+    const c = colorFn(p.x, p.y, p.z, d.y);
+    for (const k of [0, 1, 2, 0, 2, 3]) { const [q, uu, vv] = C[k]; acc.pos.push(q.x, q.y, q.z); acc.col.push(c.r, c.g, c.b); acc.nor.push(d.x, d.y, d.z); acc.uv.push(uu, vv); } }
+}
+// leaf texture: a spray of pointed leaves with midribs on a transparent card (near-white greens: the tree's own colours tint it)
+function leafTexture() {
+  const S = 256, c = document.createElement('canvas'); c.width = c.height = S; const g = c.getContext('2d');
+  for (let i = 0; i < 22; i++) { const x = 30 + hash(i, 1, 9) * (S - 60), y = 30 + hash(i, 2, 9) * (S - 60), a = hash(i, 3, 9) * Math.PI * 2, L = 40 + hash(i, 4, 9) * 34, W = L * (.32 + hash(i, 5, 9) * .12);
+    g.save(); g.translate(x, y); g.rotate(a); const l = 78 + hash(i, 6, 9) * 18;
+    g.fillStyle = `hsl(${88 + hash(i, 7, 9) * 18},${30 + hash(i, 8, 9) * 20}%,${l}%)`; g.beginPath(); g.moveTo(-L / 2, 0); g.quadraticCurveTo(0, -W, L / 2, 0); g.quadraticCurveTo(0, W, -L / 2, 0); g.fill();
+    g.strokeStyle = `hsla(90,30%,${l - 22}%,.7)`; g.lineWidth = 1.4; g.beginPath(); g.moveTo(-L / 2, 0); g.lineTo(L / 2, 0); g.stroke(); g.restore(); }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
+}
+
 const M = (x = 0, y = 0, z = 0, sx = 1, sy = sx, sz = sx, ry = 0, rz = 0, rx = 0) =>
   new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz, 'YXZ')), new THREE.Vector3(sx, sy, sz));
 
@@ -100,8 +130,11 @@ function bananaLo() { const a = new Acc(); seg(a, [0, 0, 0], [0, .52, 0], .05, .
 function bambooLo() { const a = new Acc(); a.add(blob(1, .22, 4), M(0, .5, 0, .36, .5, .36), canopyCol(col('#4f7a2c'), col('#9fbc5e'), 0, 1), true); return a.geo(); }
 
 function buildGeos() {
+  // detailed models: broad-leaved species also get a leaf-card layer (coconut and banana fronds are already leaf-shaped)
+  const leaf = [], hi = [broadHi, coconutHi, shrubHi, rainHi, mangoHi, bananaHi, bambooHi].map((fn, k) => { const cards = [0, 2, 3, 4, 6].includes(k); CARDS = cards ? new CardAcc() : null;
+    const g = fn(); leaf[k] = cards ? CARDS.geo() : null; CARDS = null; return g; });
   return {
-    hi: [broadHi(), coconutHi(), shrubHi(), rainHi(), mangoHi(), bananaHi(), bambooHi()],
+    hi, leaf,
     lo: [domeLo('#2c5529', '#78a649', .45, .7, .3, .28), coconutLo(), (() => { const a = new Acc(); a.add(blob(0, .2, 7), M(0, .45, 0, .5, .45, .5), canopyCol(col('#35602e'), col('#6f9a45'), 0, 1), true); return a.geo(); })(),
       domeLo('#3c6a2e', '#9cc25c', .5, .8, .6, .2), domeLo('#1b3f22', '#4f8236', .3, .62, .42, .36), bananaLo(), bambooLo()],
   }; }
@@ -114,6 +147,7 @@ function coconutHi() { const a = new Acc(), bend = .1, curve = t => [bend * t * 
   const g = sub.geo(); g.applyMatrix4(M(bend, .92, 0)); mergeRaw(a, g); return a.geo(); }
 
 /* ---------- instancing with level of detail ---------- */
+let LEAFMAT = null;
 export function buildTrees(T, opts = {}) {
   const NHI = opts.hiBudget || 4000;
   const out = new THREE.Group(), geos = buildGeos();
@@ -128,7 +162,9 @@ export function buildTrees(T, opts = {}) {
   const meshes = SPECIES.map((_, k) => { const cnt = idx[k].length; if (!cnt) return null;
     const hi = new THREE.InstancedMesh(geos.hi[k], mat, Math.max(1, Math.min(cnt, NHI))), lo = new THREE.InstancedMesh(geos.lo[k], mat, cnt);
     for (const m of [hi, lo]) { m.frustumCulled = false; m.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(m.count * 3), 3); m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); out.add(m); }
-    return {hi, lo, cap: hi.count}; });
+    let leaf = null; if (geos.leaf[k]) { leaf = new THREE.InstancedMesh(geos.leaf[k], LEAFMAT || (LEAFMAT = new THREE.MeshLambertMaterial({vertexColors: true, map: leafTexture(), alphaTest: .45, side: THREE.DoubleSide})), hi.count);
+      leaf.instanceMatrix = hi.instanceMatrix; leaf.instanceColor = hi.instanceColor; leaf.frustumCulled = false; out.add(leaf); }   // shares the detailed trees' instance data
+    return {hi, lo, leaf, cap: hi.count}; });
   const near = new Uint8Array(n), d2 = new Float32Array(n);
   function update(fx, fy, R) { // detailed models for the trees nearest the focus point, up to the budget
     near.fill(0); const R2 = R * R, cand = [];
@@ -139,7 +175,7 @@ export function buildTrees(T, opts = {}) {
     SPECIES.forEach((_, s) => { const me = meshes[s]; if (!me) return; let h = 0, l = 0; const hm = me.hi.instanceMatrix.array, lm = me.lo.instanceMatrix.array, hc = me.hi.instanceColor.array, lc = me.lo.instanceColor.array;
       for (const i of idx[s]) { if (near[i]) { hm.set(mats.subarray(i * 16, i * 16 + 16), h * 16); hc.set(cols.subarray(i * 3, i * 3 + 3), h * 3); h++; }
         else { lm.set(mats.subarray(i * 16, i * 16 + 16), l * 16); lc.set(cols.subarray(i * 3, i * 3 + 3), l * 3); l++; } }
-      me.hi.count = h; me.lo.count = l; me.hi.instanceMatrix.needsUpdate = me.lo.instanceMatrix.needsUpdate = me.hi.instanceColor.needsUpdate = me.lo.instanceColor.needsUpdate = true; });
+      me.hi.count = h; me.lo.count = l; if (me.leaf) me.leaf.count = h; me.hi.instanceMatrix.needsUpdate = me.lo.instanceMatrix.needsUpdate = me.hi.instanceColor.needsUpdate = me.lo.instanceColor.needsUpdate = true; });
   }
   update(0, 0, 0);
   const tris = SPECIES.map((s, k) => [s, idx[k].length, geos.hi[k].attributes.position.count / 3, geos.lo[k].attributes.position.count / 3]);

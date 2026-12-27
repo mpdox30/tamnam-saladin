@@ -1,6 +1,5 @@
-// Atmosphere for the 2.5D scene: light that follows the real time of day in Ban Saladin (sun position for 13.81°N 100.27°E),
-// sky colours and distance haze, live water (ripples, sky reflection, sun glints), wind in the plants, grass along the banks,
-// lit windows at night. Everything here is presentation; none of it is measured data.
+// Atmosphere for the 2.5D scene: midday light in Ban Saladin (sun position for 13.81°N 100.27°E at noon today),
+// sky colours and distance haze, live water (ripples, sky reflection, sun glints), wind in the plants, grass along the banks. Everything here is presentation; none of it is measured data.
 import * as THREE from 'three';
 
 const RAD = Math.PI / 180, LAT = 13.81, LON = 100.27;
@@ -160,26 +159,6 @@ export function buildBanks(flat, {hi = true} = {}) {
       m.setColorAt(i, C.setRGB(1, 1, 1).multiplyScalar(.82 + rnd() * .3)); });
     m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; group.add(m); });
   return group;
-}
-
-/* ---------- lit windows at night: small warm panes on the long walls of houses (opacity follows the night) ---------- */
-export function buildWindows(features) {
-  let s = 31; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
-  const skip = new Set(['dryer', 'museum', 'cafe', 'openshed', 'hoop', 'workshed', 'pavilion', 'kiosk', 'learning', 'toiletpair', 'nethouse', 'pier', 'lotusLanding', 'shed']);
-  const list = [];
-  for (const f of features) { const p = f.properties; if (!p.rect || skip.has(p.k) || p.pav || !(p.eave > 2.2)) continue;
-    const r = p.rect; for (let e = 0; e < 4; e++) { const a = r[e], b = r[(e + 1) % 4], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L < 4.5) continue;
-      const c = [(r[0][0] + r[2][0]) / 2, (r[0][1] + r[2][1]) / 2], dx = (b[0] - a[0]) / L, dy = (b[1] - a[1]) / L; let nx = dy, ny = -dx;
-      const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2; if ((mx - c[0]) * nx + (my - c[1]) * ny < 0) { nx = -nx; ny = -ny; }
-      const nWin = Math.min(4, Math.floor(L / 3.2)); for (let k = 0; k < nWin; k++) { if (rnd() < .45) continue; const t = (k + .5) / nWin;
-        list.push([a[0] + dx * L * t + nx * .06, a[1] + dy * L * t + ny * .06, Math.atan2(ny, nx), Math.min(1.7, p.eave * .55), p.base || 0]); } } }
-  const geo = new THREE.PlaneGeometry(.75, .85); geo.rotateY(Math.PI / 2);
-  const mat = new THREE.MeshBasicMaterial({color: 0xffc56a, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide});
-  const m = new THREE.InstancedMesh(geo, mat, Math.max(1, list.length)); m.count = list.length; m.frustumCulled = false; m.visible = false;
-  const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), V = new THREE.Vector3(), S = new THREE.Vector3(1, 1, 1), C = new THREE.Color();
-  list.forEach(([x, y, ang, h, b], i) => { Q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), ang); M.compose(V.set(x, b + h, -y), Q, S); m.setMatrixAt(i, M); m.setColorAt(i, C.set(rnd() < .3 ? 0xfff0c8 : 0xffc56a)); });
-  m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true;
-  return {mesh: m, set(k) { m.visible = k > .02; mat.opacity = Math.min(1, k) * .95; }};
 }
 
 /* ---------- haze, tint and vignette over the map canvas (under the markers): distance haze grows with the pitch ---------- */

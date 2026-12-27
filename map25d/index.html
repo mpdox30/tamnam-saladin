@@ -30,7 +30,6 @@ button{font:inherit;color:inherit;cursor:pointer}
 #layers{position:fixed;right:16px;top:64px;padding:10px 12px;z-index:5;font-size:13px;display:grid;gap:6px}
 #layers label{display:flex;gap:8px;align-items:center;cursor:pointer}
 #layers input{accent-color:var(--acc)}
-#layers .tod{gap:6px;justify-content:space-between}#layers .tod select{font:inherit;font-size:12px;padding:2px 4px;border-radius:6px;border:1px solid #cfd8d0;background:#fff}
 @media (pointer:fine){.maplibregl-canvas{filter:saturate(1.06) contrast(1.03)}}
 #legend{display:none;border-top:1px solid var(--line);padding-top:6px;font-size:12px;gap:3px}
 #legend.on{display:grid}#legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-2px}
@@ -161,7 +160,6 @@ body.wbOn #brand .ic{background:linear-gradient(135deg,#e08a2e,#a35a10)}
   <label><input type="checkbox" id="L_royal"><span></span></label>
   <label><input type="checkbox" id="L_labels" checked><span></span></label>
   <label><input type="checkbox" id="L_life" checked><span></span></label>
-  <label class="tod"><span id="todL"></span><select id="todSel"></select></label>
   <div id="legend"></div>
   <!-- "พิมพ์ QR" link hidden for now (not ready, Dec 2026): <a id="qrLink" href="qr.html" target="_blank" rel="noopener"></a> -->
 </div>
@@ -174,6 +172,6 @@ body.wbOn #brand .ic{background:linear-gradient(135deg,#e08a2e,#a35a10)}
 <div id="toast"></div>
 <div id="att"></div>
 <div id="loading">กำลังโหลดแผนที่…</div>
-<script type="module" src="app.js?v=20261280"></script>
+<script type="module" src="app.js?v=20261281"></script>
 </body>
 </html>

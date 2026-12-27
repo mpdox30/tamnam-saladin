@@ -3,12 +3,13 @@
 // an operator's plastic chair with control levers, low stainless side rails, the engine / hydraulic power unit in a stainless frame at the stern,
 // and the green hydraulic drive on the transom. Real-world size in metres; the water surface is h = 0.
 import * as THREE from 'three';
+import {withShadow} from './life_models.js?v=20261281';
 
 const P = (x, y, h = 0) => new THREE.Vector3(x, h, -y);   // local frame: x = towards the bow, y = to port, h = up
 
 export function buildHarvester({x, y, heading = 0, scale = 1}) {
-  const parts = {};
-  const add = (k, g) => (parts[k] ||= []).push(g);
+  const parts = {}, armParts = {}, loadParts = {}; let cur = parts;   // the arms, basket and load move together (life.js raises and lowers them)
+  const add = (k, g) => (cur[k] ||= []).push(g);
   const box = (k, x0, y0, h0, x1, y1, h1) => { const g = new THREE.BoxGeometry(Math.abs(x1 - x0), Math.abs(h1 - h0), Math.abs(y1 - y0)); g.translate((x0 + x1) / 2, (h0 + h1) / 2, -(y0 + y1) / 2); add(k, g); };
   const tube = (k, a, b, r = .03, seg = 6) => { const A = P(...a), B = P(...b), d = B.clone().sub(A), L = d.length(); if (L < 1e-3) return;
     const g = new THREE.CylinderGeometry(r, r, L, seg, 1); g.translate(0, L / 2, 0); g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize())); g.translate(A.x, A.y, A.z); add(k, g); };
@@ -53,7 +54,7 @@ export function buildHarvester({x, y, heading = 0, scale = 1}) {
   /* ---------- bow: two teal hydraulic arms carrying the stainless rake basket ---------- */
   const AW = .72;                                    // half spacing of the arms
   for (const s of [-1, 1]) { const yy = s * AW;
-    box('teal', 1.0, yy - .14, DK, 1.35, yy + .14, DK + .55);                                   // pivot tower
+    cur = parts; box('teal', 1.0, yy - .14, DK, 1.35, yy + .14, DK + .55); cur = armParts;              // pivot tower (fixed), then the moving boom
     bar('teal', [1.15, yy, DK + .5], [2.3, yy, 1.75], .16, .22); bar('teal', [2.3, yy, 1.75], [3.25, yy, 1.55], .16, .2);   // curved boom
     bar('teal', [3.25, yy, 1.55], [3.9, yy, .85], .15, .18);
     tube('ram', [1.5, yy, DK + .3], [2.6, yy, 1.55], .045, 6); tube('ramRod', [2.6, yy, 1.55], [3.0, yy, 1.6], .025, 6); }
@@ -68,18 +69,24 @@ export function buildHarvester({x, y, heading = 0, scale = 1}) {
   for (let j = -3; j <= 3; j++) { const [xa, ha] = fl(0), [xb, hb] = fl(1); tube('steel', [xa, j * bw / 3.5, ha], [xb, j * bw / 3.5, hb], .012, 4); }
   tube('steel', [bx0, -bw, bh0 + top], [bx0, bw, bh0 + top], .025);
   // a load of hyacinth in the basket
-  { const g = new THREE.SphereGeometry(1, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2); g.scale(.95, .35, .85); g.translate(5.0, .45, 0); add('weed', g); }
+  cur = loadParts; { const g = new THREE.SphereGeometry(1, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2); g.scale(.95, .35, .85); add('weed', g);
+    for (let i = 0; i < 14; i++) { const a = i * 2.4, r = .25 + (i % 4) * .17, l = new THREE.SphereGeometry(.13, 7, 5); l.scale(1, .25, 1.1); l.rotateZ(.8); l.rotateY(-a); l.translate(Math.cos(a) * r, .22 + (i % 3) * .04, Math.sin(a) * r * .85); add('weedLeaf', l); } }
+  cur = parts;
 
   const col = {hull: 0xa9adab, hullDark: 0x7d8280, cleat: 0x5c6163, hatch: 0x9a9f9d, steel: 0xd7dcde, sheet: 0xc9ced0, engine: 0x2f7a3e, engineTop: 0x3a3f42, radiator: 0x8a9094,
     tank: 0xe2e6e8, valve: 0x222527, motor: 0xd7a52a, hose: 0x2f6fd0, drive: 0x2f7a3e, chair: 0xd9c9a3, chairLeg: 0xd9c9a3, levers: 0x2a2d30, lever: 0x111111, pink: 0xe85aa8,
-    teal: 0x1f9a96, ram: 0x2a2d30, ramRod: 0xe0e4e6, weed: 0x4f8f3a};
-  const group = new THREE.Group();
-  for (const [k, geos] of Object.entries(parts)) {
+    teal: 0x1f9a96, ram: 0x2a2d30, ramRod: 0xe0e4e6, weed: 0x4f8f3a, weedLeaf: 0x3f8a32};
+  const build = (dict, group, off) => { for (const [k, geos] of Object.entries(dict)) {
     const list = geos.map(g => g.index ? g.toNonIndexed() : g); let n = 0; for (const g of list) n += g.attributes.position.count;
     const pos = new Float32Array(n * 3), nor = new Float32Array(n * 3); let o = 0;
     for (const g of list) { if (!g.attributes.normal) g.computeVertexNormals(); pos.set(g.attributes.position.array, o); nor.set(g.attributes.normal.array, o); o += g.attributes.position.array.length; }
     const m = new THREE.BufferGeometry(); m.setAttribute('position', new THREE.BufferAttribute(pos, 3)); m.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
-    const mesh = new THREE.Mesh(m, new THREE.MeshLambertMaterial({color: col[k] ?? 0xcccccc, side: k === 'hull' ? THREE.DoubleSide : THREE.FrontSide})); mesh.frustumCulled = false; group.add(mesh); }
-  const placed = new THREE.Group(); placed.add(group); placed.position.copy(P(x, y, 0)); placed.rotation.y = heading; placed.scale.setScalar(scale);
+    if (off) m.translate(-off.x, -off.y, -off.z);
+    const mesh = new THREE.Mesh(m, new THREE.MeshLambertMaterial({color: col[k] ?? 0xcccccc, side: k === 'hull' ? THREE.DoubleSide : THREE.FrontSide})); mesh.frustumCulled = false; group.add(mesh); } return group; };
+  const group = build(parts, new THREE.Group());
+  const pivot = P(1.15, 0, DK + .5), arm = build(armParts, new THREE.Group(), pivot); arm.position.copy(pivot); arm.rotation.z = .3; group.add(arm);
+  const lc = P(5.0, 0, .45), load = build(loadParts, new THREE.Group()); load.position.copy(lc).sub(pivot); load.visible = false; arm.add(load);
+  withShadow(group, 8.6, 3.0, -.02);
+  const placed = new THREE.Group(); placed.add(group); placed.userData = {arm, load}; placed.position.copy(P(x, y, 0)); placed.rotation.y = heading; placed.scale.setScalar(scale);
   return placed;
 }
