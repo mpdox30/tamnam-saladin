@@ -2343,6 +2343,10 @@ const TOPICS = [
   src:{th:'เอกสารแปลงเกษตรคุณวรรณา',en:'Khun Wanna’s farm document'}},
 
  {id:'ratoon',introPics:[{th:'นาข้าวในแปลงเกษตรคุณวรรณา',en:'Rice in Khun Wanna’s field'}],group:'dry',icon:'rice',module:'ratoon',map:false,
+  posterLast:true,
+  poster:{t:{th:'การทำนาข้าวล้มตอซัง ร่นเวลา ลดต้นทุน ใช้น้ำน้อยลง',en:'Ratoon rice: less time, lower cost, less water'},
+          s:{th:'อินโฟกราฟิกสรุปขั้นตอน ผลผลิต 3 รอบ และต้นทุนต่อไร่ จากเอกสารการทำนาแบบล้มตอซัง บ้านศาลาดิน (ภาพประกอบสร้างด้วย AI)',
+             en:'Infographic of the steps, the three harvests and the cost per rai, from the Ban Saladin ratoon rice document (illustrations made with AI).'}},
   title:{th:'ข้าวล้มตอซัง',en:'Ratoon rice'},
   hook:{th:'หว่านครั้งเดียว เก็บเกี่ยวได้ถึง 3 รอบ ต้นทุนลดลง 2,040 บาท/ไร่',en:'Sow once, harvest up to three times, and cut costs by 2,040 baht a rai'},
   intro:{th:'การทำนาแบบล้มตอซัง (ไว้ตอ) คือหลังเกี่ยวข้าวรอบหว่านแล้ว ตัดหรือย่ำตอซังให้ราบ ปล่อยให้หน่อข้าวแตกขึ้นมาใหม่แล้วเลี้ยงเป็นข้าวรอบต่อไป โดยไม่ต้องทำเทือกและไม่ต้องซื้อเมล็ดพันธุ์ใหม่ ชาวนาบ้านศาลาดินใช้เทคนิคนี้ในพื้นที่ที่น้ำไม่ท่วมและควบคุมน้ำได้ ช่วยร่นเวลาเก็บเกี่ยว และใช้น้ำ ยา และแรงงานน้อยลง',
@@ -2518,7 +2522,7 @@ const GT_PHOTOS = [{"src": "assets/48d4b41f4a22.jpg", "c": {"th": "ร้าน�
 const WANNA_AERIAL = 'assets/3c7fdbec1fa2.webp';
 const WANNA_GEO = {"zones": {"zone3": [[154.4, 76.9], [1249.4, 77.0], [1260.7, 148.2], [1150.7, 148.2], [1148.2, 98.2], [198.2, 104.4], [175.7, 200.7], [129.4, 200.7]], "gh": [[995.7, 229.4], [1039.4, 225.7], [1056.9, 379.4], [1010.7, 383.2]], "rice": [[145.7, 224.4], [935.7, 211.9], [960.7, 410.7], [114.4, 426.9]], "home": [[1141.9, 201.9], [1269.4, 201.9], [1294.4, 398.2], [1160.7, 400.7]], "pond": [[219.4, 119.4], [1108.2, 114.4], [1114.4, 185.7], [194.4, 205.7]], "left": [[114.4, 69.4], [135.7, 73.2], [51.9, 479.4], [14.4, 473.1]], "bottom": [[116.9, 438.1], [1041.9, 438.2], [1041.9, 469.4], [116.9, 469.4]], "rightT": [[1051.9, 213.2], [1111.9, 213.2], [1116.9, 410.7], [1204.4, 410.7], [1206.9, 450.7], [1046.9, 453.2], [1046.9, 408.2]]}, "labels": {"zone3": [[476.9, 20.7], [1086.9, 76.9]], "pond": [[423.2, 129.4], [846.9, 181.9]], "rice": [[388.2, 303.2], [609.4, 356.9]], "home": [[1151.9, 241.9], [1285.7, 338.2]], "legend": [[504.4, 488.1], [961.9, 541.9]]}, "arrows": [{"p": "317,451 306,438 302,443 259,444 259,457 302,457 303,462", "d": [1, 0]}, {"p": "99,448 88,438 86,443 58,443 57,453 58,456 86,456 88,461", "d": [1, 0]}, {"p": "654,446 643,434 641,434 639,439 597,439 598,453 639,453 641,458", "d": [1, 0]}, {"p": "1059,438 1047,428 1046,433 1003,433 1002,444 1044,446 1048,452", "d": [1, 0]}, {"p": "1189,432 1201,446 1203,439 1246,439 1246,427 1203,427 1202,422 1199,422", "d": [-1, 0]}, {"p": "1293,432 1306,446 1308,439 1351,438 1351,427 1308,426 1306,421", "d": [-1, 0]}, {"p": "48,371 44,376 41,398 34,399 43,413 56,406 52,398 57,373", "d": [0, 1]}, {"p": "1096,366 1086,378 1089,378 1092,382 1094,422 1106,422 1108,419 1104,378 1109,376", "d": [0, -1]}, {"p": "1084,263 1074,277 1078,276 1081,282 1083,319 1096,319 1093,276 1098,273", "d": [0, -1]}, {"p": "86,263 74,263 69,289 64,289 72,303 86,294 81,292", "d": [0, 1]}, {"p": "1072,167 1062,181 1066,181 1068,184 1071,223 1076,224 1084,222 1081,181 1086,177", "d": [0, -1]}, {"p": "112,158 102,157 96,184 91,186 98,198 112,191 107,187", "d": [0, 1]}, {"p": "241,153 251,166 253,161 282,161 281,148 253,148 249,144", "d": [-1, 0]}, {"p": "129,153 139,166 142,161 171,161 171,148 142,148 139,143", "d": [-1, 0]}, {"p": "958,149 969,162 972,157 1016,156 1014,143 972,143 971,138", "d": [-1, 0]}]};
 const CERT_IMG='assets/ff49f5a2756a.webp';
-const POSTERS={grease:{th:'assets/e24cb6ba28f0.webp',en:'assets/01f36c62491d.webp'},solar:{th:'assets/02f709b43155.webp',en:'assets/b235defd2453.webp'},hyacinth:{th:'assets/d66fa7995cc7.webp',en:'assets/7d3d068fdcfe.webp'}};
+const POSTERS={ratoon:{th:'assets/ea59d4077905.webp'},grease:{th:'assets/e24cb6ba28f0.webp',en:'assets/01f36c62491d.webp'},solar:{th:'assets/02f709b43155.webp',en:'assets/b235defd2453.webp'},hyacinth:{th:'assets/d66fa7995cc7.webp',en:'assets/7d3d068fdcfe.webp'}};
 const STAGE_IMG={flush:[['assets/9ba244354a36.webp','assets/07183251eb92.webp'],['assets/5270151f8b81.webp','assets/117562eff21d.webp'],['assets/cbda60c97103.webp','assets/c651876ba3b9.webp']]};
 const GALLERY_IMG={flood54:['assets/f000b1063bf6.webp','assets/b283418c9e68.webp','assets/954d53548254.webp','assets/de4b7b133d22.webp','assets/953599238af8.webp','assets/e0ebabc269f0.webp','assets/55a32c5515e3.webp']};
 const RES_MAP={flush:{map:'assets/e7439280628b.webp',legend:'assets/f83818e24838.webp',full:'assets/307c5609f909.webp'}};
@@ -3095,6 +3099,8 @@ function openTopic(id, keep, from) {
       <figure class="resmap"><button type="button" id="resMapBtn"><img src="${rm.map}" alt="${esc(L(t.resMap.t))}"></button>
       <img class="leg" src="${rm.legend}" alt=""><figcaption><b>${esc(L(t.resMap.t))}</b>${esc(L(t.resMap.s))} · ${esc(L(UI.zoomFull))}</figcaption></figure>` : ''}</div>` : '';
   const pp = t.poster && POSTERS[t.id], pSrc = pp && ((LANG === 'en' && pp.en) || pp.th), pThOnly = pp && LANG === 'en' && !pp.en;
+  const posterHtml = pSrc ? `<div class="dr-sec"><h4>${esc(L(UI.secPoster))}</h4><button type="button" class="poster" id="posterBtn">
+      <img src="${pSrc}" alt="${esc(L(t.poster.t))}"><span><b>${esc(L(t.poster.t))}</b><small>${esc(L(t.poster.s))}${pThOnly ? ' ' + esc(L(UI.posterTh)) : ''}</small><em>${esc(L(UI.zoomFull))} →</em></span></button></div>` : '';
   const body = $('#drBody'); body.style.setProperty('--c', g.hex);
   body.innerHTML = `
     <div class="dr-sec"><h4>${esc(L(UI.secIntro))}</h4><p class="intro">${esc(L(t.intro))}</p>${t.introPics && INTRO_IMG[t.id] ? `<div class="ipics${INTRO_IMG[t.id].length >= 4 ? ' many' : ''}">${INTRO_IMG[t.id].map((src, i) =>
@@ -3107,10 +3113,10 @@ function openTopic(id, keep, from) {
       <div class="seg3" role="tablist">${t.stages.steps.map((st, i) => `<button type="button" role="tab" data-i="${i}"${i ? '' : ' class="on" aria-selected="true"'}><b>${i + 1}</b>${esc(L(st.k))}</button>`).join('<i aria-hidden="true">→</i>')}</div>
       <div class="stg-pics">${t.stages.cols.map((c, j) => `<figure><button type="button" class="stg-img" data-j="${j}"><img alt=""></button><figcaption>${esc(L(c))}</figcaption></figure>`).join('')}</div>
       <p class="stg-d" aria-live="polite"></p></div></div>` : ''}
-    ${pSrc ? `<div class="dr-sec"><h4>${esc(L(UI.secPoster))}</h4><button type="button" class="poster" id="posterBtn">
-      <img src="${pSrc}" alt="${esc(L(t.poster.t))}"><span><b>${esc(L(t.poster.t))}</b><small>${esc(L(t.poster.s))}${pThOnly ? ' ' + esc(L(UI.posterTh)) : ''}</small><em>${esc(L(UI.zoomFull))} →</em></span></button></div>` : ''}
+    ${pSrc && !t.posterLast ? posterHtml : ''}
     <div class="dr-sec"><h4>${esc(L(UI.secSteps))}</h4><ol class="steps">${t.steps.map(s => `<li>${esc(L(s)).replace(/thaiwater\.net/i, m => `<a href="https://www.thaiwater.net/" target="_blank" rel="noopener">${m}</a>`)}</li>`).join('')}</ol></div>
     ${res}
+    ${pSrc && t.posterLast ? posterHtml : ''}
     <div class="dr-sec btns">${muLoc(id) ? `<button type="button" class="btn" id="goMap">${esc(L(UI.onMap))}</button>` : ''}${id === 'hyacinth' ? `<a class="btn hy-entry" href="entry.html" target="_blank" rel="noopener" title="${esc(T('สำหรับผู้จดบันทึกข้อมูลของชุมชน', 'For community record-keepers'))}">${esc(T('บันทึกยอดรับซื้อผักตบชวา', 'Record hyacinth purchases'))}</a>` : ''}<button type="button" class="btn ghost" id="drClose2">${esc(L(UI.close))}</button></div>`;
   if (mod && mod.init) mod.init($('#mod'), t);
   if (!keep) body.scrollTop = 0;
@@ -3902,7 +3908,7 @@ MODULES.ratoon = {
     const vs = $('#rtValSec', r), btns = document.querySelector('#drBody .dr-sec.btns');
     if (vs && btns) { const sec = document.createElement('div'); sec.className = 'dr-sec';
       sec.innerHTML = `<h4>${esc(T('มูลค่าข้าว 1 กก. เมื่อแปรรูป (บาท)', 'What 1 kg of rice is worth once processed (baht)'))}</h4><div class="box mod rt"></div>`;
-      sec.lastChild.appendChild(vs); btns.before(sec); }
+      sec.lastChild.appendChild(vs); const pz = document.querySelector('#drBody #posterBtn'); (pz ? pz.closest('.dr-sec') : btns).before(sec); }
   }
 };
 
