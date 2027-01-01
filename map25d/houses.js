@@ -89,5 +89,21 @@ export function roofTexture() {
   g.fillStyle = '#ffffff'; g.fillRect(0, 0, 64, 64);
   for (let x = 0; x < 64; x += 16) { const gr = g.createLinearGradient(x, 0, x + 16, 0); gr.addColorStop(0, '#d9d9d9'); gr.addColorStop(.35, '#ffffff'); gr.addColorStop(.7, '#f2f2f2'); gr.addColorStop(1, '#d9d9d9'); g.fillStyle = gr; g.fillRect(x, 0, 16, 64); }
   g.fillStyle = 'rgba(0,0,0,.10)'; g.fillRect(0, 62, 64, 2); // sheet lap line
-  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; t.colorSpace = THREE.SRGBColorSpace; return t;
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; t.colorSpace = THREE.SRGBColorSpace; t.userData.roof = true; return t;
 }
+// (Three.js version) normal map that matches the ribs above: the sheets are corrugated for real in the light (4 ribs per tile, the lap line at the bottom)
+let ROOFN = null;
+export function roofNormalMap() { if (ROOFN) return ROOFN;
+  const S = 128, c = document.createElement('canvas'); c.width = c.height = S; const g = c.getContext('2d'), im = g.createImageData(S, S);
+  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const ph = x / S * 4 * Math.PI * 2, dh = Math.cos(ph) * .9, lap = y >= S - 4 ? (y === S - 4 ? -.8 : y === S - 1 ? .8 : 0) : 0;
+    const n = [-dh, lap, 1], l = Math.hypot(...n), i = (y * S + x) * 4; im.data[i] = (n[0] / l * .5 + .5) * 255; im.data[i + 1] = (n[1] / l * .5 + .5) * 255; im.data[i + 2] = (n[2] / l * .5 + .5) * 255; im.data[i + 3] = 255; }
+  g.putImageData(im, 0, 0); ROOFN = new THREE.CanvasTexture(c); ROOFN.wrapS = ROOFN.wrapT = THREE.RepeatWrapping; ROOFN.anisotropy = 8; return ROOFN; }
+// plaster for house walls: fine mottling, a darker splash band at the foot of the wall, faint rain streaks (tile 4 m wide, 6 m high)
+let PLASTER = null;
+export function plasterTexture() { if (PLASTER) return PLASTER;
+  const W = 256, H = 384, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'); g.fillStyle = '#ffffff'; g.fillRect(0, 0, W, H);
+  let sd = 7; const r = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 2600; i++) { const x = r() * W, y = r() * H, rr = .6 + r() * 2.2, v = 225 + r() * 30; g.fillStyle = `rgba(${v},${v},${v - 4},${.25 + r() * .3})`; g.beginPath(); g.arc(x, y, rr, 0, 7); g.fill(); }
+  for (let i = 0; i < 26; i++) { const x = r() * W, y0 = r() * H * .6, len = 30 + r() * 110, gr = g.createLinearGradient(0, y0, 0, y0 + len); gr.addColorStop(0, 'rgba(120,118,108,.10)'); gr.addColorStop(1, 'rgba(120,118,108,0)'); g.fillStyle = gr; g.fillRect(x, y0, 1.5 + r() * 3, len); }
+  const gb = g.createLinearGradient(0, H, 0, H - 40); gb.addColorStop(0, 'rgba(95,88,70,.45)'); gb.addColorStop(1, 'rgba(95,88,70,0)'); g.fillStyle = gb; g.fillRect(0, H - 40, W, 40);   // splash band at the bottom (v = 0)
+  PLASTER = new THREE.CanvasTexture(c); PLASTER.wrapS = PLASTER.wrapT = THREE.RepeatWrapping; PLASTER.colorSpace = THREE.SRGBColorSpace; PLASTER.anisotropy = 8; return PLASTER; }

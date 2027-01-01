@@ -102,15 +102,19 @@ export function buildTrees(T) {
 }
 
 /* ---------- building walls drawn in Three.js (high quality: so they cast and receive sun shadows; the map's own extrusions are hidden) ---------- */
-export function buildWalls(features, toLocal) {
-  const pos = [], col = [], C = new THREE.Color();
+export function buildWalls(features, toLocal, {map = null} = {}) {
+  const pos = [], col = [], uv = [], C = new THREE.Color();
   for (const f of features) { const p = f.properties, g = f.geometry; if (!g || !(p.eave > p.base)) continue;
     const polys = g.type === 'Polygon' ? [g.coordinates] : g.type === 'MultiPolygon' ? g.coordinates : [];
     for (const rings of polys) { const pts = rings.map(r => r.map(c => toLocal(c[0], c[1])));
       const sh = new THREE.Shape(pts[0].map(q => new THREE.Vector2(q[0], q[1]))); for (const h of pts.slice(1)) sh.holes.push(new THREE.Path(h.map(q => new THREE.Vector2(q[0], q[1]))));
       const H = p.eave - (p.base || 0), eg = new THREE.ExtrudeGeometry(sh, {depth: H, bevelEnabled: false}); eg.rotateX(-Math.PI / 2); eg.translate(0, p.base || 0, 0);
       const ng = eg.index ? eg.toNonIndexed() : eg, a = ng.attributes.position; const wc = new THREE.Color(p.wall || '#e8e2d6');
-      for (let i = 0; i < a.count; i++) { const y = a.getY(i), k = .8 + .2 * Math.min(1, Math.max(0, (y - (p.base || 0)) / Math.max(1, H))); C.copy(wc).multiplyScalar(k); pos.push(a.getX(i), y, a.getZ(i)); col.push(C.r, C.g, C.b); } } }
-  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); geo.computeVertexNormals();
-  const m = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({vertexColors: true})); m.frustumCulled = false; m.name = 'walls'; return m;
+      for (let i = 0; i < a.count; i++) { const y = a.getY(i), k = .8 + .2 * Math.min(1, Math.max(0, (y - (p.base || 0)) / Math.max(1, H))); C.copy(wc).multiplyScalar(k); pos.push(a.getX(i), y, a.getZ(i)); col.push(C.r, C.g, C.b); }
+      // texture coordinates (Three.js version): along each wall face horizontally (4 m per tile) and by height above the wall foot (6 m per tile)
+      for (let i = 0; i < a.count; i += 3) { const ax = a.getX(i), az = a.getZ(i), bx = a.getX(i + 1), bz = a.getZ(i + 1), cx = a.getX(i + 2), cz = a.getZ(i + 2);
+        const ux = bx - ax || cx - ax, uz = bz - az || cz - az, ul = Math.hypot(ux, uz) || 1, tx = ux / ul, tz = uz / ul, vert = Math.abs(a.getY(i) - a.getY(i + 1)) > .01 || Math.abs(a.getY(i) - a.getY(i + 2)) > .01;
+        for (let k = 0; k < 3; k++) { const x = a.getX(i + k), z = a.getZ(i + k), y = a.getY(i + k); if (vert) uv.push((x * tx + z * tz) / 4, (y - (p.base || 0)) / 6); else uv.push(x / 4, z / 4); } } } }
+  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); geo.computeVertexNormals();
+  const m = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({vertexColors: true, map})); m.frustumCulled = false; m.name = 'walls'; return m;
 }

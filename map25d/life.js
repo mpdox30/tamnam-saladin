@@ -9,7 +9,7 @@
 // Places from the community (Dec 2026); timings, routes and figures are illustrative. Local metres: x east, y north, h up.
 import * as THREE from 'three';
 import {humpH, HUMP_RAMP} from './models.js?v=20261281';
-import {tourBoatHi, vendorBoatHi, carHi, busHi, songthaewHi, motorbikeHi, makePeopleHi, paddleBoatHi, hyacinthClumpHi, withShadow} from './life_models.js?v=20261281';
+import {tourBoatHi, vendorBoatHi, carHi, busHi, songthaewHi, motorbikeHi, makePeopleHi, paddleBoatHi, hyacinthClumpHi, withShadow} from './life_models.js?v=20270103';
 
 export const LOOP = 180;
 const P = (x, y, h = 0) => new THREE.Vector3(x, h, -y);
@@ -73,10 +73,34 @@ function hyacinthClump(scale = 1) {   // floating rosettes with a few lilac flow
   for (let i = 0; i < 3; i++) { const a = r() * 6.28, d = r() * .35 * scale; L.push([0xb79be0, cy(.05, .07, .3, Math.cos(a) * d, .32, Math.sin(a) * d, 6)]); }
   return meshOf(L);
 }
+// egret (นกยางโทนน้อย): slim white body, S-shaped neck, yellow bill, long black legs; wings in two parts (arm and hand) so the beat bends like a real wing
+const EGRET_WHITE = 0xf7f7f4;
 function egret() {
-  const g = meshOf([[0xfafafa, sp(.22, 0, 0, 0, 2.0, .7, .8)], [0xfafafa, cy(.03, .05, .5, .5, .18, 0, 6, 0, -.9)], [0xe0b030, bx(.25, .03, .03, .78, .33, 0)], [0x222222, bx(.6, .02, .02, -.6, -.05, 0)]]);
-  const wing = sg => meshOf([[0xf4f4f4, bx(.5, .03, .9, 0, 0, .45 * sg)]]);
-  const wl = wing(1), wr = wing(-1); g.add(wl, wr); g.userData.w = [wl, wr]; return g;
+  const g = new THREE.Group(); g.rotation.order = 'YXZ';
+  const body = meshOf([[EGRET_WHITE, sp(.2, 0, 0, 0, 2.1, .72, .78)], [EGRET_WHITE, cy(.035, .05, .26, .42, .08, 0, 8, 0, -1.1)], [EGRET_WHITE, cy(.03, .035, .22, .6, .1, 0, 8, 0, -1.9)],
+    [EGRET_WHITE, sp(.055, .72, .1, 0, 1.3, .9, .9)], [0xe2b33a, cy(.004, .018, .2, .86, .09, 0, 6, 0, -Math.PI / 2)], [0x1b1b1b, sp(.012, .74, .12, .035)], [0x1b1b1b, sp(.012, .74, .12, -.035)],
+    [EGRET_WHITE, bx(.22, .04, .16, -.44, .02, 0)], [0x1e1e1e, cy(.01, .01, .62, -.62, -.04, .04, 5, 0, Math.PI / 2 - .12)], [0x1e1e1e, cy(.01, .01, .62, -.62, -.04, -.04, 5, 0, Math.PI / 2 - .12)]]);
+  g.add(body);
+  const wing = sg => { const sh = new THREE.Group(), wr = new THREE.Group(); sh.position.set(.05, .06, .09 * sg);
+    const inner = new THREE.Shape([new THREE.Vector2(.14, 0), new THREE.Vector2(.1, .46), new THREE.Vector2(-.2, .46), new THREE.Vector2(-.24, 0)]);
+    const outer = new THREE.Shape([new THREE.Vector2(.1, 0), new THREE.Vector2(.02, .42), new THREE.Vector2(-.12, .5), new THREE.Vector2(-.2, .3), new THREE.Vector2(-.2, 0)]);
+    const mk = shp => { const geo = new THREE.ShapeGeometry(shp); geo.rotateX(Math.PI / 2); if (sg < 0) geo.scale(1, 1, -1); return new THREE.Mesh(geo, new THREE.MeshLambertMaterial({color: 0xf4f4f1, side: THREE.DoubleSide})); };
+    sh.add(mk(inner)); wr.position.set(0, 0, .46 * sg); wr.add(mk(outer)); sh.add(wr); g.add(sh); return {sh, wr, sg}; };
+  g.userData.w = [wing(1), wing(-1)];
+  g.userData.flap = (t, ph) => {   // a few beats, then a glide with the wings held slightly up
+    const cyc = (t * .32 + ph) % 1, glide = cyc > .62, a = glide ? .16 : Math.sin(t * 15 + ph * 6) * .62, lag = glide ? -.05 : Math.sin(t * 15 + ph * 6 - .9) * .45;
+    for (const W of g.userData.w) { W.sh.rotation.x = -W.sg * a; W.wr.rotation.x = -W.sg * lag; }
+    body.position.y = glide ? 0 : -Math.sin(t * 15 + ph * 6) * .03; };
+  return g;
+}
+// an egret standing in a field or at the water's edge, now and then dipping its head to feed
+function egretStanding() {
+  const g = new THREE.Group();
+  g.add(meshOf([[EGRET_WHITE, sp(.18, 0, .72, 0, 1.55, .78, .72)], [0x1e1e1e, cy(.011, .011, .5, .02, .25, .035, 5)], [0x1e1e1e, cy(.011, .011, .5, -.03, .25, -.035, 5)], [EGRET_WHITE, bx(.2, .05, .14, -.32, .7, 0, 0, .4)]]));
+  const neck = new THREE.Group(); neck.position.set(.22, .8, 0);
+  neck.add(meshOf([[EGRET_WHITE, cy(.03, .042, .26, .03, .12, 0, 8, 0, -.25)], [EGRET_WHITE, cy(.026, .03, .22, .13, .32, 0, 8, 0, .5)], [EGRET_WHITE, sp(.05, .1, .45, 0, 1.3, .9, .9)],
+    [0xe2b33a, cy(.004, .017, .18, .24, .43, 0, 6, 0, -Math.PI / 2 - .15)], [0x1b1b1b, sp(.011, .12, .47, .032)], [0x1b1b1b, sp(.011, .12, .47, -.032)]]));
+  g.add(neck); g.userData.neck = neck; return g;
 }
 function trainCar(loco) {
   const body = loco ? 0x2b4f9a : 0xece4cf, band = loco ? 0xf0c030 : 0x8a2f2f;
@@ -205,6 +229,7 @@ export function createLife({data, harvester, mobile = false, season = null, brid
     return {m, pth, spawn, life: tc - spawn, spin: rnd() * 6}; });
   const hwake = wakeMesh(); hwake.scale.set(.6, 1, .6); group.add(hwake);
   const hrip = high && harvester ? ripplesFor(7, 2.6, .03) : null; if (hrip) harvester.add(hrip);
+  if (harvester) harvester.userData.bob = {roll: .012, pitch: .008, heave: .0};
   const heap = mkClump(1.8, 99); heap.scale.set(1, 1.6, 1); heap.position.copy(P(H.heap[0], H.heap[1], 0)); group.add(heap);
   // drying yard: 12 mats of hyacinth that turn from green to brown
   const yq = H.yard, yAt = (u, v) => [yq[0][0] + (yq[1][0] - yq[0][0]) * u + (yq[3][0] - yq[0][0]) * v, yq[0][1] + (yq[1][1] - yq[0][1]) * u + (yq[3][1] - yq[0][1]) * v];
@@ -261,6 +286,12 @@ export function createLife({data, harvester, mobile = false, season = null, brid
 
   /* extras */
   const birds = Array.from({length: mobile ? 3 : 6}, (_, i) => { const b = egret(); group.add(b); return {b, r: 22 + i * 6, ph: i * 1.1, h: 9 + (i % 3) * 2.2, c: [-282 + (i % 2) * 18, 392 - (i % 3) * 10], sp: .16 + (i % 3) * .03}; });
+  const stand = [];
+  { const inPoly = (x, y, poly) => { let c = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const [xi, yi] = poly[i], [xj, yj] = poly[j]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c; } return c; };
+    let sd = 99; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+    const drop = (poly, n, h) => { if (!poly) return; const xs = poly.map(p => p[0]), ys = poly.map(p => p[1]); for (let k = 0, m = 0; k < 300 && m < n; k++) { const x = Math.min(...xs) + rnd() * (Math.max(...xs) - Math.min(...xs)), y = Math.min(...ys) + rnd() * (Math.max(...ys) - Math.min(...ys));
+      if (!inPoly(x, y, poly)) continue; const b = egretStanding(); b.scale.setScalar(.9 + rnd() * .2); group.add(b); stand.push({b, x, y, h, rot: rnd() * 6.28, ph: rnd() * 10}); m++; } };
+    drop(data.wannaRice, mobile ? 1 : 3, .05); (data.lotusFields || []).forEach(F => drop(F, mobile ? 1 : 3, .35)); }
   const busM = withShadow(hi ? busHi() : (() => { const g = carModel(0xf4f4f2, false); g.scale.set(2.7, 1.7, 1.4); return g; })(), 13.2, 3.2); group.add(busM);
   const busP = new Path(data.bus);
   const rail = new Path(data.rail), cars = [trainCar(true), trainCar(false), trainCar(false), trainCar(false), trainCar(false)]; cars.forEach(c => group.add(c));
@@ -281,14 +312,18 @@ export function createLife({data, harvester, mobile = false, season = null, brid
     w.position.copy(P(x + 1.6, y, WY + .35)); group.add(w); return w; });
   const tl = data.tele, led = new THREE.Mesh(new THREE.SphereGeometry(.07, 8, 6), new THREE.MeshBasicMaterial({color: 0x30ff60})); led.position.copy(P(tl[0] - .15, tl[1] - .08, 1.72)); group.add(led);
 
-  const place = (obj, x, y, ang, h = 0) => { obj.position.set(x, h, -y); obj.rotation.set(0, ang, 0); };
+  let NOW = 0;
+  const spin = (obj, x, y) => { const W = obj.userData.wheels; if (!W) return; const lp = obj.userData.lastXY; obj.userData.lastXY = [x, y]; if (!lp) return; const d = Math.hypot(x - lp[0], y - lp[1]); if (d > 8) return;
+    for (const w of W) w.rotation.z -= d / w.userData.wheelR; };
+  const place = (obj, x, y, ang, h = 0) => { obj.position.set(x, h, -y); obj.rotation.set(0, ang, 0); spin(obj, x, y);
+    const bo = obj.userData.bob; if (bo) { const ph = obj.id * .7; obj.rotation.order = 'YXZ'; obj.rotation.x = Math.sin(NOW * 1.3 + ph) * bo.roll; obj.rotation.z = Math.sin(NOW * .9 + ph * 1.7) * bo.pitch; obj.position.y += Math.sin(NOW * 1.1 + ph) * bo.heave; } };
   // humped road bridges over the boat canal (same profile as models.js): road vehicles ride over the deck and tilt with it
   const humps = (bridges || []).filter(rb => rb.arch && rb.rails.length === 2).map(rb => { let [[a0, b0], [a1, b1]] = rb.rails; if (Math.hypot(a0[0] - a1[0], a0[1] - a1[1]) < Math.hypot(a0[0] - b1[0], a0[1] - b1[1])) [a1, b1] = [b1, a1];
     const A = [(a0[0] + b1[0]) / 2, (a0[1] + b1[1]) / 2], B = [(b0[0] + a1[0]) / 2, (b0[1] + a1[1]) / 2], L = Math.hypot(B[0] - A[0], B[1] - A[1]);
     const W = (Math.hypot(a0[0] - b1[0], a0[1] - b1[1]) + Math.hypot(b0[0] - a1[0], b0[1] - a1[1])) / 2, ux = [(B[0] - A[0]) / L, (B[1] - A[1]) / L]; return {A, L, W, ux, H: rb.arch}; });
   const deckH = (x, y) => { for (const b of humps) { const dx = x - b.A[0], dy = y - b.A[1], s = dx * b.ux[0] + dy * b.ux[1], v = -dx * b.ux[1] + dy * b.ux[0];
       if (Math.abs(v) < b.W / 2 + 1.2 && s > -HUMP_RAMP && s < b.L + HUMP_RAMP) return humpH(s, b.L, b.H) + .1; } return 0; };
-  const placeV = (obj, x, y, ang) => { const h = deckH(x, y); obj.position.set(x, h, -y);
+  const placeV = (obj, x, y, ang) => { const h = deckH(x, y); obj.position.set(x, h, -y); spin(obj, x, y);
     if (!h && !deckH(x + Math.cos(ang) * 2, y + Math.sin(ang) * 2) && !deckH(x - Math.cos(ang) * 2, y - Math.sin(ang) * 2)) { obj.rotation.set(0, ang, 0); return; }
     const d = 1.2, hf = deckH(x + Math.cos(ang) * d, y + Math.sin(ang) * d), hb = deckH(x - Math.cos(ang) * d, y - Math.sin(ang) * d); obj.rotation.set(0, ang, Math.atan2(hf - hb, 2 * d)); };
 
@@ -304,7 +339,7 @@ export function createLife({data, harvester, mobile = false, season = null, brid
   const rain = new THREE.LineSegments(rgeo, new THREE.LineBasicMaterial({color: 0xe3ebf0, transparent: true, opacity: .8, depthWrite: false})); rain.frustumCulled = false; rain.visible = false; group.add(rain);
   let rainCenter = [0, 0];
   const umbCols = [0x2f6fb0, 0xd23c3c, 0xf2c14e, 0x2a9d8f, 0x6d4c9e, 0x222222, 0xe8833a];
-  function update(t, dt = 0) {
+  function update(t, dt = 0) { NOW = t;
     t = ((t % LOOP) + LOOP) % LOOP;
     // tour boat
     for (const B of boats) { const tb = ((t - B.off) % LOOP + LOOP) % LOOP;
@@ -355,8 +390,11 @@ export function createLife({data, harvester, mobile = false, season = null, brid
       people.set(T0 + k, {umb: raining && v.z.h === 0 ? umbCols[k % umbCols.length] : null, x: x + nx, y: y + ny, h: v.z.h, ang: v.wait > 0 ? (v.pose === 'photo' ? v.face : dir) : dir, walk: v.wait > 0 ? null : v.phase, pose: v.wait > 0 ? v.pose : 'stand', hat: v.hat}); });
     people.flush();
     // egrets
-    birds.forEach(q => { const a = t * q.sp + q.ph, x = q.c[0] + Math.cos(a) * q.r, y = q.c[1] + Math.sin(a) * q.r * .7; place(q.b, x, y, a + Math.PI / 2, q.h + Math.sin(t * .7 + q.ph) * .8);
-      const f = Math.sin(t * 7 + q.ph) * .7; q.b.userData.w[0].rotation.x = f; q.b.userData.w[1].rotation.x = -f; });
+    birds.forEach(q => { const a = t * q.sp + q.ph, x = q.c[0] + Math.cos(a) * q.r, y = q.c[1] + Math.sin(a) * q.r * .7, nx = -Math.sin(a) * q.r, ny = Math.cos(a) * q.r * .7;
+      q.b.position.set(x, q.h + Math.sin(t * .7 + q.ph) * .8, -y); q.b.rotation.set(-.32, Math.atan2(ny, nx), 0); q.b.userData.flap(t, q.ph); });   // heading along the circle, banked into the turn
+    stand.forEach(q => { const k = (t * .21 + q.ph) % 1, peck = k > .8 ? Math.sin((k - .8) / .2 * Math.PI) : 0, look = Math.sin(t * .5 + q.ph * 3) * .35;
+      q.b.userData.neck.rotation.set(0, look, -peck * 1.35); q.b.userData.neck.position.y = .8 - peck * .08;
+      const drift = Math.sin(t * .05 + q.ph) * .6; q.b.position.set(q.x + drift * Math.cos(q.rot), q.h, -(q.y + drift * Math.sin(q.rot))); q.b.rotation.y = q.rot + (drift > 0 ? 0 : Math.PI); });
     // train: crosses from east to west once a loop
     const tu = span(t, 86, 150), on = t >= 86 && t < 150;
     cars.forEach((c, k) => { const s = (rail.len + 140) * (1 - tu) + k * 18.6 - 100; c.visible = on && s > 0 && s < rail.len; if (!c.visible) return; const [x, y, a] = rail.at(s); place(c, x, y, a + Math.PI, .3); });

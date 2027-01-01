@@ -67,12 +67,30 @@ export function windify(material, {amp = .03, freq = 1.3, mode = 'y', y0 = 0, y1
 export const WATER_LEVEL = {canal: -1.2, pond: -.9, ditch: -.5}, BANK_RUN = {canal: 1.6, pond: 1.2, ditch: .4};
 export function buildWater(polys, {hi = true, occ = []} = {}) {
   const U = {uTime: WIND.uTime, uCam: {value: new THREE.Vector3(0, 300, 0)}, uSun: {value: new THREE.Vector3(-.5, .7, .4).normalize()}, uSunCol: {value: new THREE.Color(1, .95, .88)},
-    uSky: {value: new THREE.Color('#8fc3e8')}, uHor: {value: new THREE.Color('#eef3f1')}, uAmb: {value: 1}, uNight: {value: 0}};
+    uSky: {value: new THREE.Color('#8fc3e8')}, uHor: {value: new THREE.Color('#eef3f1')}, uAmb: {value: 1}, uNight: {value: 0},
+    tRefl: {value: null}, uReflMat: {value: new THREE.Matrix4()}, uReflOn: {value: 0}, uCloud: {value: null}, uCloudOff: {value: new THREE.Vector2()}, uCloudK: {value: 0}, uCloudTile: {value: 1400}};   // (Three.js version) real reflections, when the high setting provides them
   const tints = {canal: '#2a7c80', pond: '#2e8378', ditch: '#34816f'};   // clear blue-green water (community choice, Dec 2026)
   const group = new THREE.Group(); group.name = 'water';
-  const vs = `varying vec3 vW; void main() { vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`;
+  // (Three.js version) the water also takes the sun shadows of roofs, boats and trees, and the distance haze
+  const vs = `#include <common>
+    #include <fog_pars_vertex>
+    #include <shadowmap_pars_vertex>
+    uniform mat4 uReflMat; varying vec4 vRefl;
+    varying vec3 vW; void main() { vec3 transformedNormal = normalMatrix * vec3(0.0, 1.0, 0.0); vec4 worldPosition = modelMatrix * vec4(position, 1.0); vW = worldPosition.xyz;
+      vRefl = uReflMat * worldPosition;
+      vec4 mvPosition = viewMatrix * worldPosition; gl_Position = projectionMatrix * mvPosition;
+      #include <shadowmap_vertex>
+      #include <fog_vertex>
+    }`;
   const fs = `uniform float uTime, uAmb, uNight; uniform vec3 uCam, uSun, uSunCol, uSky, uHor, uDeep;
-    varying vec3 vW;
+    varying vec3 vW; uniform sampler2D tRefl; uniform float uReflOn; varying vec4 vRefl; uniform sampler2D uCloud; uniform vec2 uCloudOff; uniform float uCloudK, uCloudTile;
+    #include <common>
+    #include <packing>
+    #include <fog_pars_fragment>
+    #include <bsdfs>
+    #include <lights_pars_begin>
+    #include <shadowmap_pars_fragment>
+    #include <shadowmask_pars_fragment>
     float h2(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
     float n2(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(h2(i), h2(i + vec2(1, 0)), f.x), mix(h2(i + vec2(0, 1)), h2(i + vec2(1, 1)), f.x), f.y); }
     vec2 waves(vec2 p, float t) {
@@ -90,15 +108,20 @@ export function buildWater(polys, {hi = true, occ = []} = {}) {
       vec3 v = normalize(uCam - vW);
       float fr = pow(1. - max(dot(n, v), 0.), 4.);
       vec3 refl = mix(uHor, uSky, clamp(reflect(-v, n).y * 1.6, 0., 1.));
+      float rk = 0.;
+      if (uReflOn > .5) { vec2 ruv = vRefl.xy / vRefl.w + vec2(n.x, -n.z) * .045; refl = texture2D(tRefl, clamp(ruv, .001, .999)).rgb; rk = 1.; }
       float mottle = n2(p * .08) * .5 + n2(p * .31) * .5;
       vec3 deep = uDeep * (.85 + .3 * mottle) * uAmb;
-      vec3 col = mix(deep, refl * mix(.85, .4, uNight), .08 + .45 * fr);
+      vec3 col = mix(deep, refl * mix(.85, .4, uNight), mix(.08 + .45 * fr, .12 + .58 * fr, rk));
       vec3 hdir = normalize(uSun + v);
       float sp = pow(max(dot(n, hdir), 0.), 300.) * 1.4 + pow(max(dot(n, hdir), 0.), 40.) * .06;
       col *= .92 + .16 * smoothstep(-.12, .12, g.x + g.y);
-      col += uSunCol * sp * step(0., uSun.y);
+      float shw = getShadowMask(); if (uCloudK > 0.) shw = min(shw, 1. - uCloudK * texture2D(uCloud, p / uCloudTile + uCloudOff).r * 1.6);
+      col *= mix(.62, 1., shw);
+      col += uSunCol * sp * step(0., uSun.y) * shw;
       gl_FragColor = vec4(col, 1.);
       #include <colorspace_fragment>
+      #include <fog_fragment>
     }`;
   const bankPos = [], bankCol = [], shadePos = [], shadeCol = [];
   const C = c => new THREE.Color(c);
@@ -125,8 +148,8 @@ export function buildWater(polys, {hi = true, occ = []} = {}) {
   for (const w of polys) {
     const sh = new THREE.Shape(w.o.map(q => new THREE.Vector2(q[0], q[1]))); for (const h of w.h || []) sh.holes.push(new THREE.Path(h.map(q => new THREE.Vector2(q[0], q[1]))));
     const g = new THREE.ShapeGeometry(sh); g.rotateX(-Math.PI / 2);
-    const m = new THREE.ShaderMaterial({uniforms: {...U, uDeep: {value: new THREE.Color(tints[w.k] || tints.canal)}}, vertexShader: vs, fragmentShader: fs});
-    const mesh = new THREE.Mesh(g, m); mesh.position.y = WATER_LEVEL[w.k] ?? -.9; mesh.frustumCulled = false; mesh.renderOrder = -2; group.add(mesh);
+    const m = new THREE.ShaderMaterial({uniforms: Object.assign(THREE.UniformsUtils.merge([THREE.UniformsLib.lights, THREE.UniformsLib.fog]), U, {uDeep: {value: new THREE.Color(tints[w.k] || tints.canal)}}), vertexShader: vs, fragmentShader: fs, lights: true, fog: true});
+    const mesh = new THREE.Mesh(g, m); mesh.position.y = WATER_LEVEL[w.k] ?? -.9; mesh.frustumCulled = false; mesh.renderOrder = -2; mesh.receiveShadow = true; group.add(mesh);
     bankRing(w.o, w.ow, w.k, false); (w.h || []).forEach((h, i) => bankRing(h, (w.hw || [])[i], w.k, true)); }
   { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(bankPos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(bankCol, 3)); g.computeVertexNormals();
     const m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({vertexColors: true, side: THREE.DoubleSide})); m.frustumCulled = false; m.name = 'bankFaces'; group.add(m); }
