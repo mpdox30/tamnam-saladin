@@ -8,8 +8,8 @@
 // · extras: vendor boats, egrets over the lotus field, a train, motorbikes, the solar aerators' paddle wheels, the telemetry light
 // Places from the community (Dec 2026); timings, routes and figures are illustrative. Local metres: x east, y north, h up.
 import * as THREE from 'three';
-import {humpH, HUMP_RAMP} from './models.js?v=20261281';
-import {tourBoatHi, vendorBoatHi, carHi, busHi, songthaewHi, motorbikeHi, makePeopleHi, paddleBoatHi, hyacinthClumpHi, withShadow} from './life_models.js?v=20270103';
+import {humpH, HUMP_RAMP} from './models.js?v=20270110';
+import {tourBoatHi, vendorBoatHi, carHi, busHi, songthaewHi, motorbikeHi, makePeopleHi, paddleBoatHi, hyacinthClumpHi, withShadow} from './life_models.js?v=20270110';
 
 export const LOOP = 180;
 const P = (x, y, h = 0) => new THREE.Vector3(x, h, -y);

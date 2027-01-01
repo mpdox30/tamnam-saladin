@@ -3,7 +3,7 @@
 // an operator's plastic chair with control levers, low stainless side rails, the engine / hydraulic power unit in a stainless frame at the stern,
 // and the green hydraulic drive on the transom. Real-world size in metres; the water surface is h = 0.
 import * as THREE from 'three';
-import {withShadow} from './life_models.js?v=20261281';
+import {withShadow} from './life_models.js?v=20270110';
 
 const P = (x, y, h = 0) => new THREE.Vector3(x, h, -y);   // local frame: x = towards the bow, y = to port, h = up
 

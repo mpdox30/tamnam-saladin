@@ -49,6 +49,13 @@ export function createEngine({container, toLocal, LL, high = false, test = false
   // moving things (boats, cars, people, birds; layer 2) cast real shadows from a second, zero-intensity light that follows the view: its small shadow map is redrawn
   // every frame and darkens the ground and water (their shaders multiply every shadow map), so only the moving things are re-rendered each frame
   let dyn = null;
+  /* three.js picks shadow casters by the MAIN camera's layers, not the shadow camera's, so each map filters its own casters here:
+     a mesh draws into the sun's map only if it has layer 1 (static things; that map is redrawn only when the view settles)
+     and into the moving-things map only if it has layer 2 (redrawn every frame). Others draw nothing (an empty draw range) for that map. */
+  let shCut = -1;
+  THREE.Object3D.prototype.onBeforeShadow = function (r, o, cam, shc, geo) { const L = shc === sun.shadow.camera ? 1 : dyn && shc === dyn.shadow.camera ? 2 : 0;
+    if (L && !o.layers.isEnabled(L)) { shCut = geo.drawRange.count; geo.drawRange.count = 0; } };
+  THREE.Object3D.prototype.onAfterShadow = function (r, o, cam, shc, geo) { if (shCut !== -1) { geo.drawRange.count = shCut; shCut = -1; } };
   if (high) { dyn = new THREE.DirectionalLight(0xffffff, 0); dyn.castShadow = true; dyn.shadow.mapSize.set(2048, 2048); dyn.shadow.camera.layers.set(2);
     dyn.shadow.bias = -.0006; dyn.shadow.normalBias = .04; dyn.shadow.radius = 2; dyn.shadow.intensity = .85; scene.add(dyn, dyn.target); }
   const hemi = new THREE.HemisphereLight(0xdfe9ff, 0x6f6a55, .35); scene.add(hemi);       // a little fill under the IBL (kept for the palette code)
